@@ -7,7 +7,7 @@
   var app = document.getElementById('app');
 
   var ROUTES = {
-    '': 'home', map: 'home', lesson: 'lesson', research: 'research', glossary: 'glossary', credits: 'credits'
+    '': 'home', map: 'home', lesson: 'lesson', project: 'project', research: 'research', glossary: 'glossary', credits: 'credits'
   };
 
   CC.render = function () {

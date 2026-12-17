@@ -11,12 +11,14 @@
 - Claude Code 기능 설명은 공식 문서(code.claude.com)와 대조. 모르면 "확인 필요" 표시. 지어내지 않기.
 - 톤: 한국어 반말, 친근하게. 한 카드 = 개념 1개 = 행동 1개 이상. 긴 문단 금지.
 - 리더보드·스트릭(연속 출석) 넣지 않기 (조사 결과 반영).
+- **모든 레슨에 예시 프로젝트 "버디챗"(채팅앱) 카드(type `project`)를 1장 이상.** "이건 이거다"로 끝내지 말고 "버디챗 만들 때 이렇게 쓴다"까지 (사용자 요청). 프로젝트 정의는 `content/project.js` 한 곳에서.
 - `reference/` 는 교재 원본(별도 git). 수정·커밋하지 않음.
 
 ## 구조
 - `content/curriculum.js` 전체 목차(지도). 모듈 열기 = status `'ready'`
-- `content/lessons/<id>.js` 레슨 카드. 카드 type: reveal, twin, quiz, sort, tiles, terminal, path, boss
+- `content/lessons/<id>.js` 레슨 카드. 카드 type: reveal, twin, quiz, sort, tiles, terminal, path, boss, cmds, match, typein, project(버디챗 단계), mdlab(마크다운 실습)
 - `content/missions.js` 가짜 터미널 미션 (`check(s)` 함수)
+- `content/project.js` 예시 프로젝트 버디챗(폴더 구조 + 개발 일지). 페이지 `#/project`
 - `content/research.js` 조사 결과
 - `js/core/` 공통(글 변환, 진도 저장, 툴팁, 퀴즈) / `js/widgets/` 터미널·분류게임·카드 / `js/pages.js` 화면 / `js/app.js` 라우터
 
@@ -33,6 +35,6 @@
 - 실행: `index.html` 더블클릭 (맥: `open index.html`). 진도는 브라우저마다 따로 저장.
 
 ## 진행 상황 (2026-12-17)
-- 완료: 지도, 레슨 `p1-first-steps` · `p1-commands`(미션 12개) · `p4-tools`(winget·Homebrew), 조사 결과, 용어 사전, 출처.
-- 다음 후보: `p1-paths`, `p1-two-ways`, `p4-node`(Node·npm). 사용자가 고른 순서대로 한 모듈씩.
+- 완료: 지도, 레슨 `p1-first-steps` · `p1-commands`(미션 12개) · `p4-tools`(winget·Homebrew) · `p4-node`(Node·npm) · `p2-memory`(CLAUDE.md와 마크다운), 버디챗 페이지, 조사 결과, 용어 사전, 출처.
+- 다음 후보: `p1-paths`, `p1-two-ways`, `p4-git`, `p4-github`. 사용자가 고른 순서대로 한 모듈씩.
 - 확인 필요: 데스크톱 사이드바 "Group and sort" 옵션(사용자 스크린샷 대기), 권한 모드 메뉴 윈도우 단축키, "서브에이전트를 스킬로 합치라" 영상 주장.

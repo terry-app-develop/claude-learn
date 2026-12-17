@@ -237,5 +237,59 @@ window.GLOSSARY = {
     def: '자바스크립트를 브라우저 밖(내 컴퓨터)에서 돌려주는 프로그램. 웹 개발 도구 대부분이 이 위에서 돈다.',
     analogy: '여러 개발 도구가 올라타는 엔진. npm이라는 부품 가게가 같이 따라온다.',
     example: 'node -v 로 설치 확인. 초보는 LTS(장기 지원) 버전!'
+  },
+  npm: {
+    term: 'npm',
+    def: 'Node Package Manager. 자바스크립트 부품(패키지)을 받아오는 도구. Node.js를 깔면 같이 온다.',
+    analogy: '프로젝트 하나를 위한 부품 가게.',
+    example: 'npm install dayjs · npm run dev'
+  },
+  packagejson: {
+    term: 'package.json',
+    def: 'Node 프로젝트의 설명서 파일. 필요한 부품 목록(dependencies)과 실행 단축키(scripts)가 적혀 있다.',
+    analogy: '장보기 목록 + 냉장고 문에 붙은 메모.',
+    example: '"scripts": { "dev": "vite" } → npm run dev 로 실행'
+  },
+  nodemodules: {
+    term: 'node_modules',
+    def: 'npm이 받아온 부품이 실제로 저장되는 폴더. 아주 크고, npm install 로 언제든 다시 만들 수 있다.',
+    analogy: '장 봐 온 물건이 가득 찬 냉장고. 목록만 있으면 다시 채울 수 있다.',
+    example: '.gitignore 에 넣어서 GitHub엔 안 올린다.'
+  },
+  localhost: {
+    term: 'localhost',
+    def: '"내 컴퓨터 자신"을 가리키는 주소. 개발 중인 사이트를 나만 미리 볼 때 쓴다.',
+    analogy: '가게 오픈 전, 문 닫아 놓고 직원끼리 해보는 리허설 매장.',
+    example: 'http://localhost:5173/ (뒤의 숫자는 포트 번호)'
+  },
+  markdown: {
+    term: '마크다운 (Markdown, .md)',
+    def: '# 나 - 같은 기호 몇 개로 제목·목록을 표시하는 글 쓰는 방식. 파일 끝이 .md.',
+    analogy: '메모장에 쓴 글인데, GitHub에 올리면 워드 문서처럼 예쁘게 보이는 마법.',
+    example: '# 버디챗 → 큰 제목, - 할 일 → 목록, **중요** → 굵게.'
+  },
+  readme: {
+    term: 'README.md',
+    def: '프로젝트 폴더 맨 위에 두는 사람용 안내문. GitHub 저장소 첫 화면에 자동으로 보여.',
+    analogy: '가전제품 상자 맨 위의 "먼저 읽어 주세요" 안내서.',
+    example: '"버디챗은 뭐고, 어떻게 실행해?"를 적는 곳.'
+  },
+  claudemd: {
+    term: 'CLAUDE.md',
+    def: 'Claude Code가 세션을 시작할 때마다 읽는 지시 파일. 매번 다시 설명할 내용을 적어 둬.',
+    analogy: '새로 온 직원 책상에 놓아두는 업무 매뉴얼 겸 인수인계서.',
+    example: '"서버 실행은 npm run dev", ".env 는 절대 커밋 금지" 같은 규칙.'
+  },
+  gitignore: {
+    term: '.gitignore',
+    def: 'Git·GitHub에 올리지 않을 파일·폴더 목록. 한 줄에 하나씩.',
+    analogy: '이삿짐 쌀 때 붙이는 "이 상자는 옮기지 마세요" 스티커.',
+    example: 'node_modules/, .env, CLAUDE.local.md'
+  },
+  execpolicy: {
+    term: '실행 정책 (Execution Policy)',
+    def: '윈도우 PowerShell이 스크립트(.ps1) 실행을 허용할지 정하는 보안 설정. 일반 윈도우 PC는 기본적으로 막혀 있다.',
+    analogy: '회사 출입 규정. 기본은 "외부인 출입 금지", 필요하면 "사내 직원은 통과"로 바꾼다.',
+    example: 'Set-ExecutionPolicy -Scope CurrentUser RemoteSigned'
   }
 };

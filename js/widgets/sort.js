@@ -9,7 +9,7 @@
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
   CC.sortGame = function (container, cfg) {
-    var items = shuffle(cfg.items.map(function (it, i) { return { text: it.text, bucket: it.bucket, i: i, placed: false }; }));
+    var items = shuffle(cfg.items.map(function (it, i) { return { text: it.text, bucket: it.bucket, hint: it.hint, i: i, placed: false }; }));
     var picked = null, left = items.length;
 
     container.innerHTML =
@@ -56,7 +56,8 @@
         }
       } else {
         it.el.classList.remove('nope'); void it.el.offsetWidth; it.el.classList.add('nope');
-        msg.className = 'sort-msg bad'; msg.textContent = '음… 다른 상자일 것 같아. 다시 생각해 봐!';
+        msg.className = 'sort-msg bad';
+        if (it.hint) msg.innerHTML = '🤔 ' + CC.mdInline(it.hint); else msg.textContent = '음… 다른 상자일 것 같아. 다시 생각해 봐!';
       }
     }
 

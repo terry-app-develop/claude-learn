@@ -131,13 +131,13 @@
     rm: 'rm', del: 'rm', erase: 'rm', rmdir: 'rm', rd: 'rm', ri: 'rm', 'remove-item': 'rm',
     echo: 'echo', 'write-output': 'echo',
     help: 'help', '?': 'help', claude: 'claude', whoami: 'whoami',
-    winget: 'winget', node: 'bin', npm: 'bin', npx: 'bin', git: 'bin', code: 'bin', gh: 'bin', exit: 'exit'
+    winget: 'winget', node: 'bin', npm: 'npm', 'npm.cmd': 'npm', npx: 'npx', git: 'bin', code: 'bin', gh: 'bin', exit: 'exit'
   };
   var MAC = {
     pwd: 'pwd', ls: 'ls', cd: 'cd', mkdir: 'mkdir', touch: 'touch', cat: 'cat',
     open: 'open', clear: 'clear', rm: 'rm', rmdir: 'rmdir', echo: 'echo',
     help: 'help', claude: 'claude', whoami: 'whoami',
-    brew: 'brew', sudo: 'sudo', node: 'bin', npm: 'bin', npx: 'bin', git: 'bin', code: 'bin', gh: 'bin', exit: 'exit',
+    brew: 'brew', sudo: 'sudo', node: 'bin', npm: 'npm', npx: 'npx', git: 'bin', code: 'bin', gh: 'bin', exit: 'exit',
     eval: 'eval', '/bin/bash': 'bash', bash: 'bash', curl: 'bash'
   };
 
@@ -457,8 +457,19 @@
       this.hint('만들 폴더 이름을 같이 적어야 해. 예) `mkdir my-app`');
       return { ok: false };
     }
+    var names = a.rest;
+    if (this.os === 'win') {
+      // PowerShell: 여러 개는 쉼표로 (mkdir a, b). 띄어쓰기로 나열하면 에러 (직접 확인함)
+      var joined = a.rest.join(' ');
+      if (joined.indexOf(',') >= 0) names = joined.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+      else if (a.rest.length > 1) {
+        this.err("mkdir : '" + a.rest[1] + "' 인수를 허용하는 위치 매개 변수를 찾을 수 없습니다.");
+        this.hint('PowerShell은 이름에 **띄어쓰기**가 있으면 에러가 나 (맥은 반대로 폴더가 여러 개 생겨). 하나로 만들려면 `my-app` 처럼 - 를, 여러 개를 한 번에 만들려면 쉼표: `mkdir ios, server`');
+        return { ok: false };
+      }
+    }
     var made = [], ok = true;
-    a.rest.forEach(function (n) {
+    names.forEach(function (n) {
       var r = self.mkOne(n, self.os === 'win' || a.flags.indexOf('-p') >= 0);
       if (r.ok) made.push(r); else ok = false;
     });
@@ -467,7 +478,7 @@
       made.forEach(function (r) { var k = r.parent.join('/'); (byParent[k] = byParent[k] || { segs: r.parent, rows: [] }).rows.push({ name: r.base, dir: true }); });
       Object.keys(byParent).forEach(function (k) { self.psTable(byParent[k].segs, byParent[k].rows); });
     }
-    if (a.rest.length > 1 && made.length > 1) {
+    if (this.os === 'mac' && a.rest.length > 1 && made.length > 1) {
       this.hint('폴더가 **' + made.length + '개** 생겼어! 띄어쓰기는 "이름이 여러 개"라는 뜻이야. 하나로 만들려면 `my-app` 처럼 띄어쓰기 대신 - 를 써.');
     }
     return { ok: ok && made.length > 0 };
@@ -835,7 +846,176 @@
     return { ok: false };
   };
 
+  /* npm (Node.js와 같이 설치됨) — 가짜 패키지 가게
+     실제 npm 출력 모양을 따라 하되, 숫자·버전은 예시 */
+  var NPM_REG = {
+    dayjs: { v: '1.11.13', deps: [] },
+    lodash: { v: '4.17.21', deps: [] },
+    vite: { v: '6.0.0', deps: ['esbuild', 'rollup', 'postcss', 'nanoid'], bin: 'vite' },
+    express: { v: '5.0.0', deps: ['body-parser', 'cookie', 'debug', 'send'] },
+    prettier: { v: '3.4.0', deps: [], bin: 'prettier' },
+    cowsay: { v: '1.6.0', deps: ['yargs'], bin: 'cowsay' },
+    '@anthropic-ai/claude-code': { v: '2.x.x', deps: [], global: 'claude' }
+  };
+  TerminalSim.prototype.readPJ = function () {
+    var n = this.fs.find(this.cwd.concat('package.json'));
+    if (!n || n.type !== 'file') return null;
+    try { return JSON.parse(n.content); } catch (e) { return {}; }
+  };
+  TerminalSim.prototype.writePJ = function (pj) {
+    var p = this.fs.find(this.cwd), txt = JSON.stringify(pj, null, 2);
+    if (p.children['package.json']) { p.children['package.json'].content = txt; this.fs.emit(); }
+    else this.fs.add(this.cwd, 'package.json', file(txt));
+  };
+  TerminalSim.prototype.npmNoPJ = function () {
+    var p = (this.os === 'win' ? winPath(this.cwd) + '\\' : macPath(this.cwd) + '/') + 'package.json';
+    this.err('npm error code ENOENT\nnpm error syscall open\nnpm error path ' + p + '\nnpm error errno -' + (this.os === 'win' ? '4058' : '2') + '\nnpm error enoent Could not read package.json');
+    this.hint('여긴 **package.json 이 없는 폴더**야. 프로젝트 폴더 안으로 `cd` 했는지 확인해 봐 (`ls` 로 package.json 이 보여야 해).');
+  };
+  // node_modules 안에 패키지 폴더 넣기 (fresh 반짝임 없이 한 번에)
+  TerminalSim.prototype.npmPut = function (name) {
+    var self = this, r = NPM_REG[name], count = 0;
+    [name].concat(r ? r.deps : []).forEach(function (d) {
+      var segs = self.cwd.concat(['node_modules'].concat(d.split('/')));
+      if (!self.fs.find(segs)) { self.fs.put(segs, dir({ 'package.json': file('{ "name": "' + d + '" }') })); count++; }
+    });
+    return count;
+  };
+  TerminalSim.prototype.c_npm = function (args, _r, name) {
+    if (this.binState('npm') !== 'ready') return this.c_bin(args, null, 'npm');
+    var self = this, sub = (args[0] || '').toLowerCase(), rest = args.slice(1);
+    var flags = rest.filter(function (a) { return a.charAt(0) === '-'; }).map(function (f) { return f.toLowerCase(); });
+    var names = rest.filter(function (a) { return a.charAt(0) !== '-'; });
+    var global = flags.indexOf('-g') >= 0 || flags.indexOf('--global') >= 0;
+    var dev = flags.indexOf('-d') >= 0 || flags.indexOf('--save-dev') >= 0;
+    if (!sub || sub === 'help') { this.line('npm <명령>\n\n  npm init -y        package.json 만들기\n  npm install        package.json 목록대로 전부 설치\n  npm install 이름    부품 하나 설치\n  npm run 스크립트    package.json 의 scripts 실행 (예: npm run dev)\n  npm list           설치된 부품 목록'); return; }
+    if (sub === '-v' || sub === '--version' || sub === 'version') { this.line(VERS.npm); return; }
+
+    if (sub === 'init') {
+      if (this.readPJ()) { this.line('(이미 package.json 이 있어! cat package.json 으로 봐)', 'info'); return; }
+      var pj = { name: (this.cwd[this.cwd.length - 1] || 'my-app').toLowerCase(), version: '1.0.0', description: '', main: 'index.js',
+        scripts: { test: 'echo "Error: no test specified" && exit 1' }, keywords: [], author: '', license: 'ISC' };
+      if (flags.indexOf('-y') < 0 && flags.indexOf('--yes') < 0) this.line('(진짜에선 이름·버전 등 질문을 여러 개 해. 전부 Enter 쳐도 돼. 연습장에선 -y 처럼 기본값으로 만들게)', 'dim');
+      this.writePJ(pj);
+      this.line('Wrote to ' + (this.os === 'win' ? winPath(this.cwd) + '\\' : macPath(this.cwd) + '/') + 'package.json:\n\n' + JSON.stringify(pj, null, 2));
+      return;
+    }
+
+    if (sub === 'install' || sub === 'i' || sub === 'add') {
+      if (global) {
+        if (!names.length) { this.err('npm error -g 뒤에 설치할 이름이 필요해요.'); return { ok: false }; }
+        var g = names[0].replace(/@latest$/, ''), gr = NPM_REG[g];
+        if (!gr) { this.err('npm error code E404\nnpm error 404 Not Found - GET https://registry.npmjs.org/' + g + ' - Not found'); return { ok: false }; }
+        if (gr.global) this.pkg[this.os].installed[gr.global] = 'ready';
+        this.line('\nadded 1 package in 3s');
+        this.hint('`-g` = 이 컴퓨터 **전체**에 설치 (프로젝트 폴더가 아니라). 명령어로 쓰는 도구를 깔 때 써.');
+        return;
+      }
+      var pj2 = this.readPJ();
+      if (!names.length) {
+        if (!pj2) { this.npmNoPJ(); return { ok: false }; }
+        var all = Object.keys(pj2.dependencies || {}).concat(Object.keys(pj2.devDependencies || {}));
+        var added = 0; all.forEach(function (n) { added += self.npmPut(n); });
+        this.fs.emit();
+        if (!this.fs.find(this.cwd.concat('package-lock.json'))) this.fs.add(this.cwd, 'package-lock.json', file('{ "lockfileVersion": 3 }'));
+        this.line(added ? '\nadded ' + added + ' packages, and audited ' + (added + 1) + ' packages in 4s\n\nfound 0 vulnerabilities' : '\nup to date, audited ' + (all.length + 1) + ' packages in 1s\n\nfound 0 vulnerabilities');
+        if (added) this.hint('package.json 의 **장보기 목록**대로 node_modules(냉장고)를 다시 채웠어!');
+        return;
+      }
+      var ok = true, total = 0;
+      names.forEach(function (n) {
+        var base = n.replace(/@[^@/]*$/, '') || n, r = NPM_REG[base];
+        if (!r || r.global) {
+          self.err('npm error code E404\nnpm error 404 Not Found - GET https://registry.npmjs.org/' + base + ' - Not found');
+          var near = Object.keys(NPM_REG).filter(function (k) { return lev(k, base) <= 2; })[0];
+          self.hint(near ? '혹시 `' + near + '` ? ⚠️ 이름 한 글자 다른 **가짜 패키지**도 실제로 있어. 철자를 꼭 확인!' : '그런 이름의 패키지가 없어. 철자를 확인해 봐.');
+          ok = false; return;
+        }
+        if (!pj2) { pj2 = { name: (self.cwd[self.cwd.length - 1] || 'my-app').toLowerCase(), version: '1.0.0' }; self.hint('package.json 이 없어서 npm이 새로 만들었어. 보통은 `npm init -y` 를 먼저 해.'); }
+        var key = dev ? 'devDependencies' : 'dependencies';
+        pj2[key] = pj2[key] || {}; pj2[key][base] = '^' + r.v;
+        total += self.npmPut(base);
+      });
+      if (!total && !ok) return { ok: false };
+      this.writePJ(pj2);
+      if (!this.fs.find(this.cwd.concat('package-lock.json'))) this.fs.add(this.cwd, 'package-lock.json', file('{ "lockfileVersion": 3 }'));
+      this.fs.emit();
+      this.line(total ? '\nadded ' + total + ' package' + (total > 1 ? 's' : '') + ', and audited ' + (total + 1) + ' packages in 2s\n\nfound 0 vulnerabilities' : '\nup to date, audited 1 package in 1s');
+      return { ok: ok };
+    }
+
+    if (sub === 'uninstall' || sub === 'remove' || sub === 'rm' || sub === 'un') {
+      var pj3 = this.readPJ(), nm = this.fs.find(this.cwd.concat('node_modules'));
+      if (!pj3) { this.npmNoPJ(); return { ok: false }; }
+      names.forEach(function (n) {
+        ['dependencies', 'devDependencies'].forEach(function (k) { if (pj3[k]) delete pj3[k][n]; });
+        if (nm && nm.children[n]) delete nm.children[n];
+      });
+      this.writePJ(pj3);
+      this.line('\nremoved ' + names.length + ' package' + (names.length > 1 ? 's' : '') + ', and audited 1 package in 1s');
+      return;
+    }
+
+    if (sub === 'list' || sub === 'ls') {
+      var pj4 = this.readPJ();
+      if (!pj4) { this.line('(empty)'); return; }
+      var deps = Object.assign({}, pj4.dependencies || {}, pj4.devDependencies || {}), nm2 = this.fs.find(this.cwd.concat('node_modules'));
+      var ks = Object.keys(deps);
+      this.line(pj4.name + '@' + pj4.version + ' ' + (this.os === 'win' ? winPath(this.cwd) : macPath(this.cwd)) +
+        (ks.length ? '\n' + ks.map(function (k, i) { return (i === ks.length - 1 ? '└── ' : '├── ') + (nm2 && nm2.children[k] ? k + '@' + (NPM_REG[k] ? NPM_REG[k].v : '?') : 'UNMET DEPENDENCY ' + k); }).join('\n') : '\n└── (empty)'));
+      return;
+    }
+
+    if (sub === 'run' || sub === 'start' || sub === 'test' || sub === 'run-script') {
+      var script = sub === 'start' || sub === 'test' ? sub : names[0];
+      var pj5 = this.readPJ();
+      if (!pj5) { this.npmNoPJ(); return { ok: false }; }
+      var sc = pj5.scripts || {};
+      if (!script) { this.line('Scripts available in ' + pj5.name + ' via `npm run-script`:\n' + Object.keys(sc).map(function (k) { return '  ' + k + '\n    ' + sc[k]; }).join('\n')); return; }
+      if (!sc[script]) {
+        this.err('npm error Missing script: "' + script + '"\nnpm error\nnpm error To see a list of scripts, run:\nnpm error   npm run');
+        this.hint('package.json 의 **scripts** 에 "' + script + '" 가 없어. `cat package.json` 으로 어떤 이름이 있는지 봐.');
+        return { ok: false };
+      }
+      var cmd = sc[script], prog = cmd.split(' ')[0];
+      this.line('\n> ' + pj5.name + '@' + pj5.version + ' ' + script + '\n> ' + cmd + '\n');
+      if (prog === 'echo') { this.line(cmd.replace(/^echo\s+"?([^"]*)"?.*$/, '$1')); return { ok: !/exit 1/.test(cmd) }; }
+      var nmBin = this.fs.find(this.cwd.concat(['node_modules', prog]));
+      if (!nmBin) {
+        if (this.os === 'win') this.err("'" + prog + "'은(는) 내부 또는 외부 명령, 실행할 수 있는 프로그램, 또는\n배치 파일이 아닙니다.");
+        else this.err('sh: ' + prog + ': command not found');
+        this.hint('`' + prog + '` 부품이 아직 node_modules 에 없어! GitHub에서 받은 프로젝트는 node_modules 가 빠져 있어서, **`npm install` 을 먼저** 해야 해.');
+        return { ok: false };
+      }
+      if (prog === 'vite') {
+        this.line('  VITE  ready in 312 ms\n\n  ➜  Local:   http://localhost:5173/\n  ➜  Network: use --host to expose', 'ok');
+        this.line('(진짜라면 이 주소를 브라우저에서 열면 내 사이트가 보여. 서버는 계속 켜져 있고, 끄려면 Ctrl+C. 연습장에선 바로 끝낼게)', 'dim');
+        return;
+      }
+      this.line('(' + prog + ' 실행 완료 — 연습장이라 결과는 생략)', 'info');
+      return;
+    }
+
+    this.err('Unknown command: "' + args[0] + '"');
+    this.hint('npm 뒤에는 `init` · `install` · `run` · `list` 같은 말이 와. `npm help` 로 목록을 봐.');
+    return { ok: false };
+  };
+  TerminalSim.prototype.c_npx = function (args) {
+    if (this.binState('npx') !== 'ready') return this.c_bin(args, null, 'npx');
+    var n = (args[0] || '').replace(/@latest$/, ''), r = NPM_REG[n];
+    if (!n) { this.err('npm error npx 뒤에 실행할 패키지 이름이 필요해요.'); return { ok: false }; }
+    if (!r || !r.bin) { this.err('npm error code E404\nnpm error 404 Not Found - GET https://registry.npmjs.org/' + n + ' - Not found'); return { ok: false }; }
+    if (!this.fs.find(this.cwd.concat(['node_modules', n]))) this.line('Need to install the following packages:\n' + n + '@' + r.v + '\nOk to proceed? (y) y   ← (연습장: 자동으로 y)');
+    if (n === 'cowsay') this.line(' ' + new Array(args.slice(1).join(' ').length + 3).join('_') + '\n< ' + (args.slice(1).join(' ') || 'moo') + ' >\n ' + new Array(args.slice(1).join(' ').length + 3).join('-') + '\n        \\   ^__^\n         \\  (oo)\\_______\n            (__)\\       )\\/\\\n                ||----w |\n                ||     ||');
+    else this.line('(' + n + ' 한 번 실행 완료 — 설치는 안 남아)', 'info');
+  };
+
   TerminalSim.prototype.c_sudo = function (args) {
+    if (args[0] === 'npm') {
+      this.err('(멈춤!) sudo npm 은 쓰지 마.');
+      this.hint('Claude Code 공식 문서도 `sudo npm install -g` 를 **하지 말라**고 해 (권한 문제·보안 위험). sudo 없이 쳐!');
+      return { ok: false };
+    }
     if (args[0] === 'brew') {
       this.err('Error: Running Homebrew as root is extremely dangerous and no longer supported.');
       this.hint('Homebrew는 **sudo 없이** 써! sudo = "관리자 권한으로 실행"인데, brew는 위험해서 일부러 막아놨어.');

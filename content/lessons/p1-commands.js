@@ -87,7 +87,10 @@ window.LESSONS['p1-commands'] = {
             win: 'PS C:\\Users\\me\\projects> mkdir study\n\n    디렉터리: C:\\Users\\me\\projects\n\nMode     Name\n----     ----\nd-----   study',
             mac: 'me@MacBook projects % mkdir study\nme@MacBook projects %'
           },
-          tip: '이름에 **띄어쓰기 금지!** `mkdir my app` 을 치면 my, app **폴더 2개**가 생겨. `my-app` 처럼 - 를 써.'
+          tip: {
+            win: '이름에 **띄어쓰기 금지!** PowerShell에서 `mkdir my app` 은 **에러**가 나. `my-app` 처럼 - 를 써. 여러 개를 한 번에 만들 땐 쉼표: `mkdir ios, server`',
+            mac: '이름에 **띄어쓰기 금지!** `mkdir my app` 을 치면 my, app **폴더 2개**가 생겨. `my-app` 처럼 - 를 써. (여러 개를 일부러 만들 땐 이게 편해: `mkdir ios server`)'
+          }
         },
         {
           win: 'New-Item notes.txt', mac: 'touch notes.txt', say: '**빈 파일(메모지) 만들기**',
@@ -128,10 +131,10 @@ window.LESSONS['p1-commands'] = {
     {
       type: 'quiz',
       q: '`mkdir my app` 을 치면 어떻게 될까?',
-      options: ['"my app" 폴더 1개가 생긴다', 'my 폴더와 app 폴더, 2개가 생긴다', '에러가 나고 아무것도 안 생긴다'],
+      options: ['"my app" 폴더 1개가 생긴다', '맥은 폴더 2개(my, app), 윈도우 PowerShell은 에러 — 어느 쪽이든 원한 결과가 아니다', '윈도우·맥 모두 아무 문제 없다'],
       answer: 1,
-      explain: '터미널에서 **띄어쓰기 = 구분선**이야. "이름 2개"로 알아들어서 폴더가 2개 생겨. 그래서 폴더 이름은 `my-app` 처럼!',
-      hint: 'mkdir 줄을 펼쳤을 때 나온 팁을 떠올려 봐.',
+      explain: '터미널에서 **띄어쓰기 = 구분선**이야. 맥은 "이름 2개"로 알아들어 폴더를 2개 만들고, PowerShell은 "뭔지 모를 값"이라며 에러를 내. 그래서 폴더 이름은 `my-app` 처럼!',
+      hint: 'mkdir 줄을 펼쳤을 때 나온 팁을 윈도우·맥 둘 다 봐.',
       back: 4
     },
 
@@ -182,6 +185,21 @@ window.LESSONS['p1-commands'] = {
     },
 
     /* ---------- 마무리 ---------- */
+    {
+      type: 'project',
+      title: '버디챗 2단계: 뼈대 세우기',
+      body: '방금 배운 명령으로 **버디챗의 기본 구조**를 만들어 보자. 단계마다 왼쪽 폴더 그림에 새 폴더·파일이 생겨.',
+      tree: ['buddy-chat/'],
+      steps: [
+        { say: '지난번에 만든 버디챗 폴더로 이동. `~` 는 홈 폴더라는 뜻이야 (윈도우 PowerShell·맥 둘 다 OK).', cmd: 'cd ~/projects/buddy-chat', focus: ['buddy-chat/'] },
+        { say: '채팅앱은 **앱 + 서버** 두 덩어리야. 폴더 세 개를 한 번에 만들자.\n\n- `ios` — 아이폰 앱 (내 폰에 보이는 화면)\n- `server` — 메시지를 받아서 상대에게 배달하는 컴퓨터\n- `docs` — 계획·할 일 문서\n\n윈도우는 **쉼표**, 맥은 **띄어쓰기**로 나열해.', cmd: { win: 'mkdir ios, server, docs', mac: 'mkdir ios server docs' }, add: ['buddy-chat/ios/', 'buddy-chat/server/', 'buddy-chat/docs/'] },
+        { say: '사람용 안내판 **README.md** 빈 파일. 내용은 "CLAUDE.md와 마크다운" 레슨에서 채울 거야.', cmd: { win: 'New-Item README.md', mac: 'touch README.md' }, add: ['buddy-chat/README.md'] },
+        { say: '잘 만들어졌는지 목록 확인.', cmd: { win: 'dir', mac: 'ls' }, focus: ['buddy-chat/ios/', 'buddy-chat/server/', 'buddy-chat/docs/', 'buddy-chat/README.md'] },
+        { say: '마우스로도 보고 싶으면 창으로 열기.', cmd: { win: 'explorer .', mac: 'open .' } },
+        { say: '⚠️ **실전 상황:** 나중에 Claude가 "`rm -r server` 를 실행해도 될까요?" 라고 물으면? **서버 코드가 통째로 사라지는 명령**이야. 왜 지우는지 이해될 때만 승인!', focus: ['buddy-chat/server/'] }
+      ],
+      done: '뼈대 완성! 다음은 **도구 장보기**(winget·Homebrew)와 **CLAUDE.md 세팅**.'
+    },
     {
       type: 'match',
       kicker: '복습 · 짝맞추기',

@@ -192,5 +192,57 @@ window.MISSIONS = {
     why: '버전 숫자가 나오면 = 설치 성공 증명서.',
     check: function (s) { return s.last && s.last.ok && s.last.cmd === 'node' && /^(-v|--version)$/.test(s.last.args[0] || ''); },
     hints: { mac: ['`node -v` (v = version)'] }
+  },
+
+  /* ===== P4 Node · npm ===== */
+  // 실습 1: 새 프로젝트 (시작: projects)
+  'n-ver': {
+    goal: 'Node.js와 npm이 있는지 버전부터 확인해',
+    why: 'npm은 Node.js를 깔면 같이 따라와.',
+    check: function (s) { return s.last && s.last.ok && /^npm(\.cmd)?$/i.test(s.last.cmd) && /^(-v|--version)$/.test(s.last.args[0] || ''); },
+    hints: { win: ['이번엔 node 말고 npm 의 버전!', '`npm -v`'], mac: ['이번엔 node 말고 npm 의 버전!', '`npm -v`'] }
+  },
+  'n-mk': {
+    goal: 'hello-node 폴더를 만들고 그 안으로 들어가',
+    why: '앱 하나 = 폴더 하나. 기본 명령어 레슨 기억나지?',
+    check: function (s) { return s.inHome('projects/hello-node'); },
+    hints: { win: ['`mkdir hello-node`', '`cd hello-node`'], mac: ['`mkdir hello-node`', '`cd hello-node`'] }
+  },
+  'n-init': {
+    goal: '이 폴더를 Node 프로젝트로 만들어 (package.json 생성)',
+    why: 'package.json = 이 프로젝트의 "장보기 목록 + 메모장".',
+    check: function (s) { var n = s.at('projects/hello-node/package.json'); return !!n && n.type === 'file'; },
+    hints: { win: ['npm + 시작하다(init) + 전부 예(-y)', '`npm init -y`'], mac: ['npm + 시작하다(init) + 전부 예(-y)', '`npm init -y`'] }
+  },
+  'n-dayjs': {
+    goal: '날짜 계산 부품 dayjs 를 설치해',
+    why: '날짜 계산을 직접 짜지 않고 남이 만든 부품을 빌려 쓰기.',
+    check: function (s) { var n = s.at('projects/hello-node/node_modules/dayjs'); return !!n; },
+    hints: { win: ['npm + install + 부품 이름', '`npm install dayjs` (철자 주의! d·a·y·j·s)'], mac: ['npm + install + 부품 이름', '`npm install dayjs` (철자 주의! d·a·y·j·s)'] }
+  },
+  'n-cat': {
+    goal: 'package.json 을 열어서 dayjs 가 적혔는지 봐',
+    why: '설치하면 장보기 목록(dependencies)에 자동으로 적혀.',
+    check: function (s) { return s.last && s.last.ok && s.last.canon === 'cat' && /package\.json$/i.test(s.last.args.join(' ')); },
+    hints: { win: ['파일 읽기 명령, 기억나?', '`cat package.json`'], mac: ['파일 읽기 명령, 기억나?', '`cat package.json`'] }
+  },
+  // 실습 2: GitHub에서 받은 프로젝트 (시작: projects, fx-site 가 깔려 있음)
+  'n-fail': {
+    goal: 'fx-site 폴더로 들어가서 npm run dev 를 쳐봐 (에러가 날 거야!)',
+    why: '남의 프로젝트를 받으면 제일 먼저 만나는 에러. 미리 겪어보기.',
+    check: function (s) { return s.last && /^npm/i.test(s.last.cmd) && /^run$/i.test(s.last.args[0] || '') && s.last.args[1] === 'dev' && s.inHome('projects/fx-site'); },
+    hints: { win: ['`cd fx-site`', '`npm run dev`'], mac: ['`cd fx-site`', '`npm run dev`'] }
+  },
+  'n-restore': {
+    goal: 'package.json 목록대로 부품을 전부 설치해',
+    why: 'node_modules 는 GitHub에 안 올라가. 받은 쪽에서 다시 채워야 해.',
+    check: function (s) { return !!s.at('projects/fx-site/node_modules/vite'); },
+    hints: { win: ['이름 없이 install 만!', '`npm install`'], mac: ['이름 없이 install 만!', '`npm install`'] }
+  },
+  'n-dev': {
+    goal: '다시 npm run dev 로 사이트를 켜',
+    why: 'localhost 주소가 나오면 성공. 내 컴퓨터 안에 웹사이트가 열린 거야.',
+    check: function (s) { return s.last && s.last.ok && /^npm/i.test(s.last.cmd) && s.last.args[1] === 'dev'; },
+    hints: { win: ['↑ 키를 누르면 아까 친 명령이 다시 나와!', '`npm run dev`'], mac: ['↑ 키를 누르면 아까 친 명령이 다시 나와!', '`npm run dev`'] }
   }
 };

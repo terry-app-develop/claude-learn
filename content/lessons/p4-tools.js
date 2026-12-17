@@ -107,6 +107,20 @@ window.LESSONS['p4-tools'] = {
       missions: ['t-m-try', 't-m-install', 't-m-path', 't-m-node', 't-m-check']
     },
     {
+      type: 'project',
+      title: '버디챗에 필요한 도구 장보기',
+      body: '버디챗을 만들려면 뭘 깔아야 할까? **폴더별로** 필요한 도구를 보자. 단계마다 왼쪽에서 그 도구를 쓰는 폴더가 강조돼.',
+      tree: ['buddy-chat/', 'buddy-chat/ios/', 'buddy-chat/server/', 'buddy-chat/docs/', 'buddy-chat/README.md'],
+      steps: [
+        { say: '💾 **Git** — 버디챗 전체의 세이브 포인트 + GitHub 백업. 윈도우에서 만들다가 맥에서 이어서 하려면 필수!', cmd: { win: 'winget install --id Git.Git -e', mac: 'brew install git' }, focus: ['buddy-chat/'] },
+        { say: '🟩 **Node.js** — `server/` 의 채팅 서버가 돌아가는 엔진. (npm도 같이 와)', cmd: { win: 'winget install --id OpenJS.NodeJS.LTS -e', mac: 'brew install node' }, focus: ['buddy-chat/server/'] },
+        { say: '🦅 **Xcode** — `ios/` 의 아이폰 앱을 만드는 도구. **맥 전용**이고 Homebrew가 아니라 **Mac App Store**에서 받아. 그래서 아이폰 화면 작업은 맥에서 해야 해.', focus: ['buddy-chat/ios/'] },
+        { say: '🤖 **Claude Code** — 같이 만들 동료. 공식 문서의 패키지 관리자 설치 명령이야 (공식 추천은 네이티브 설치).', cmd: { win: 'winget install Anthropic.ClaudeCode', mac: 'brew install --cask claude-code' }, focus: ['buddy-chat/'] },
+        { say: '✅ 확인! 버전이 나오면 성공. 윈도우는 **터미널을 새로 열고** 확인해 (PATH 직원 명단!).', cmd: { win: 'node -v; git --version', mac: 'node -v; git --version' } }
+      ],
+      done: '장보기 끝! 다음은 **CLAUDE.md 세팅**, 그리고 server 폴더에서 **Node·npm**으로 서버 시작.'
+    },
+    {
       type: 'sort',
       kicker: '연습 · 안전한 설치 습관',
       title: '괜찮아? 멈춰?',

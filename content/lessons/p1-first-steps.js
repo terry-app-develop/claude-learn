@@ -98,6 +98,20 @@ window.LESSONS['p1-first-steps'] = {
       body: '폴더마다 주소가 있어. 이걸 [[path]]라고 해. 왼쪽 폴더를 눌러서 **my-app의 주소**를 만들어 봐. 윈도우와 맥이 어떻게 다른지 비교해 봐.'
     },
     {
+      type: 'project',
+      title: '버디챗 1단계: 프로젝트 폴더 만들기',
+      body: '지금까지 배운 걸로 **채팅앱 "버디챗"**의 첫 단추를 끼워 보자. 버튼을 눌러 한 단계씩 진행해. 왼쪽 폴더 그림이 같이 바뀌어.',
+      tree: [],
+      steps: [
+        { say: '버디챗을 만들기로 했어! 어떤 앱이든 첫 단계는 **폴더 만들기**야. **앱 하나 = 폴더 하나.** 먼저 터미널을 열고 지금 어디인지 확인.', cmd: 'pwd' },
+        { say: '모든 앱을 모아둘 **projects** 폴더로 이동.', cmd: 'cd projects' },
+        { say: '버디챗 폴더 만들기. 이름엔 띄어쓰기 대신 **-** 를 써.', cmd: 'mkdir buddy-chat', add: ['buddy-chat/'] },
+        { say: '들어가기. 이제 이 폴더의 **경로**가 버디챗의 주소야.\n\n🪟 `C:\\Users\\me\\projects\\buddy-chat`\n🍎 `/Users/me/projects/buddy-chat`', cmd: 'cd buddy-chat', focus: ['buddy-chat/'] },
+        { say: '🤖 나중에 Claude Code를 쓸 때도 **이 폴더를 골라서** 열어야 해. Claude는 연 폴더 안의 파일을 보고 일하거든. 엉뚱한 폴더(예: 바탕화면)에서 열면 버디챗 파일을 못 찾아.', focus: ['buddy-chat/'] }
+      ],
+      done: '다음 레슨 **기본 명령어 10개**에서 버디챗의 뼈대(ios · server · docs)를 세울 거야.'
+    },
+    {
       type: 'boss',
       kicker: '보스 퀴즈',
       title: '보스 퀴즈 👑',

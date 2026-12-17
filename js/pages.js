@@ -33,7 +33,7 @@
       '<div class="hero-stats"><span class="chip accent">모듈 ' + pr.done + ' / ' + pr.total + '</span><span class="chip warn">⭐ ' + st.xp + ' XP</span><span class="chip good">배지 ' + st.badges.length + '개</span></div>' +
       '</div><div class="hero-cta">' + cta + '<a class="btn" href="#/research">🔬 조사 결과 보기</a></div></section>' +
 
-      '<div class="callout warn" style="margin-top:16px">🚧 <strong>지금은 시제품이야.</strong> 첫 레슨(터미널 첫걸음)과 조사 결과만 열려 있어. 눌러보고 "여기 바꿔줘" 의견을 주면, 그걸 반영해서 나머지 모듈을 만들 거야.</div>' +
+      '<a class="callout proj-cta" href="#/project" style="margin-top:16px;display:block;text-decoration:none;color:inherit">💬 <strong>모든 레슨은 채팅앱 "버디챗" 하나를 만드는 과정으로 설명해.</strong> 레슨 속 "버디챗에선?" 카드가 그 조각이야. <span class="small">→ 전체 그림 보기</span></a>' +
 
       '<div class="map-title"><h2>🗺️ 학습 지도</h2><span class="small muted">섬을 눌러서 안을 들여다봐</span></div>' +
       '<div class="worldmap">' + window.CURRICULUM.map(function (p) {
@@ -69,7 +69,7 @@
         b.addEventListener('click', function () {
           var id = b.getAttribute('data-m'), f = findModule(id);
           if (f.mod.status === 'ready' && window.LESSONS[id]) location.hash = '#/lesson/' + id;
-          else CC.toast('🔒 "' + f.mod.title + '"은(는) 시제품 확인 후에 만들 거야!');
+          else CC.toast('🔒 "' + f.mod.title + '"은(는) 아직 만드는 중이야!');
         });
       });
     }

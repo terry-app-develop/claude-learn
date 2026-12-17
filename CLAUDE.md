@@ -1,0 +1,25 @@
+# Claude Code 101 — 프로젝트 안내 (Claude용)
+
+코딩 초보(본업 FX 세일즈, 윈도우+맥 사용)를 위한 개인용 인터랙티브 학습 웹앱.
+
+## 절대 규칙
+- 순수 HTML/CSS/JS. 빌드 없음. `index.html` 더블클릭(file://)으로 동작해야 함.
+  - `type="module"`, `fetch`, 외부 CDN·폰트 금지. 데이터는 `.js` 파일에 `window.XXX = ...` 로.
+  - 화면 이동은 해시 주소(`#/lesson/id/3`)만.
+- 콘텐츠와 화면 코드 분리: 내용은 `content/`, 화면은 `js/`.
+- 용어는 전부 `content/glossary.js` 한 곳에서. 본문에서는 `[[키]]` 로 툴팁.
+- Claude Code 기능 설명은 공식 문서(code.claude.com)와 대조. 모르면 "확인 필요" 표시. 지어내지 않기.
+- 톤: 한국어 반말, 친근하게. 한 카드 = 개념 1개 = 행동 1개 이상. 긴 문단 금지.
+- 리더보드·스트릭(연속 출석) 넣지 않기 (조사 결과 반영).
+- `reference/` 는 교재 원본(별도 git). 수정·커밋하지 않음.
+
+## 구조
+- `content/curriculum.js` 전체 목차(지도). 모듈 열기 = status `'ready'`
+- `content/lessons/<id>.js` 레슨 카드. 카드 type: reveal, twin, quiz, sort, tiles, terminal, path, boss
+- `content/missions.js` 가짜 터미널 미션 (`check(s)` 함수)
+- `content/research.js` 조사 결과
+- `js/core/` 공통(글 변환, 진도 저장, 툴팁, 퀴즈) / `js/widgets/` 터미널·분류게임·카드 / `js/pages.js` 화면 / `js/app.js` 라우터
+
+## 작업 방식
+- 모듈 하나 끝날 때마다 브라우저로 확인 → 사용자 확인 → git commit.
+- 명령어 실행 전에 "뭘, 왜" 한 줄 설명 (사용자에게 공부가 됨).

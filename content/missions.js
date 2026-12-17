@@ -35,5 +35,162 @@ window.MISSIONS = {
       win: ['3단계야: ① projects로 들어가기 ② my-app 만들기 ③ my-app으로 들어가기', '① cd projects', '② mkdir my-app', '③ cd my-app'],
       mac: ['3단계야: ① projects로 들어가기 ② my-app 만들기 ③ my-app으로 들어가기', '① cd projects', '② mkdir my-app', '③ cd my-app']
     }
+  },
+
+  /* ===== P1-2 기본 명령어 10개 (12개) =====
+     s.at('홈 기준 경로') = 그 파일/폴더 (없으면 null), s.inHome('경로') = 지금 거기 있나? */
+  // 1단계 · 둘러보기
+  'c-pwd': {
+    goal: '지금 위치부터 확인해',
+    why: '모든 일의 시작. 지도 앱의 📍 내 위치 버튼.',
+    check: function (s) { return s.last && s.last.ok && s.last.canon === 'pwd'; },
+    hints: { win: ['세 글자: p·w·d', '`pwd`'], mac: ['세 글자: p·w·d', '`pwd`'] }
+  },
+  'c-cd-docs': {
+    goal: 'Documents 폴더로 들어가',
+    why: '폴더 이동 = 서랍 열고 들어가기.',
+    check: function (s) { return s.inHome('Documents'); },
+    hints: {
+      win: ['"폴더 이동" 명령 + 띄어쓰기 + 폴더 이름', '`Doc` 까지만 치고 **Tab** 키를 눌러봐 (자동완성)', '`cd Documents`'],
+      mac: ['"폴더 이동" 명령 + 띄어쓰기 + 폴더 이름', '`Doc` 까지만 치고 **Tab** 키를 눌러봐 (자동완성)', '`cd Documents`']
+    }
+  },
+  'c-ls-docs': {
+    goal: 'Documents 안에 뭐가 있는지 봐',
+    why: '들어왔으면 둘러봐야지!',
+    check: function (s) { return s.last && s.last.ok && s.last.canon === 'ls' && s.inHome('Documents'); },
+    hints: { win: ['목록 보기 명령 (두 개 다 돼)', '`dir` 또는 `ls`'], mac: ['목록 보기 명령, 두 글자', '`ls`'] }
+  },
+  'c-up': {
+    goal: '한 칸 위(me 폴더)로 돌아와',
+    why: '들어갔으면 나올 줄도 알아야 해.',
+    check: function (s) { return s.last && s.last.canon === 'cd' && s.inHome(''); },
+    hints: { win: ['"한 칸 위" = 점 두 개', '`cd ..` (띄어쓰기 주의)'], mac: ['"한 칸 위" = 점 두 개', '`cd ..` (cd 와 .. 사이 띄어쓰기 필수!)'] }
+  },
+  // 2단계 · 만들기와 보기
+  'c-cat': {
+    goal: 'hello.txt 파일 내용을 읽어 봐',
+    why: '파일을 열지 않고 터미널에서 바로 보기.',
+    check: function (s) { return s.last && s.last.ok && s.last.canon === 'cat'; },
+    hints: { win: ['고양이(cat) 같은 명령 + 파일 이름', '`cat hello.txt` (또는 `type hello.txt`)'], mac: ['고양이(cat) 같은 명령 + 파일 이름', '`cat hello.txt`'] }
+  },
+  'c-mk-study': {
+    goal: 'projects 폴더 안에 study 폴더를 만들어',
+    why: '공부 자료를 모을 방 만들기.',
+    check: function (s) { var n = s.at('projects/study'); return !!n && n.type === 'dir'; },
+    hints: {
+      win: ['먼저 projects 로 들어가고, 거기서 폴더를 만들어', '`cd projects`', '`mkdir study`'],
+      mac: ['먼저 projects 로 들어가고, 거기서 폴더를 만들어', '`cd projects`', '`mkdir study`']
+    }
+  },
+  'c-in-study': {
+    goal: '방금 만든 study 폴더로 들어가',
+    why: '만들었으면 들어가서 일해야지.',
+    check: function (s) { return s.inHome('projects/study'); },
+    hints: { win: ['폴더 이동 명령!', '`cd study` (projects 안에 있다면)'], mac: ['폴더 이동 명령!', '`cd study` (projects 안에 있다면)'] }
+  },
+  'c-touch': {
+    goal: 'study 안에 notes.txt 빈 파일을 만들어',
+    why: '빈 메모지 한 장 꺼내기.',
+    check: function (s) { var n = s.at('projects/study/notes.txt'); return !!n && n.type === 'file'; },
+    hints: {
+      win: ['윈도우엔 touch 가 없어! PowerShell식 이름은 "새 항목"', '`New-Item notes.txt`'],
+      mac: ['"톡 건드리기"라는 뜻의 명령', '`touch notes.txt`']
+    }
+  },
+  'c-open': {
+    goal: 'study 폴더를 탐색기/Finder 창으로 열어',
+    why: '터미널 ↔ 마우스 세상을 오가는 다리.',
+    check: function (s) { return s.last && s.last.ok && s.last.canon === 'open' && s.inHome('projects/study'); },
+    hints: { win: ['점(.) = 지금 이 폴더', '`explorer .`'], mac: ['점(.) = 지금 이 폴더', '`open .`'] }
+  },
+  // 3단계 · 치우기 (시작: projects 폴더, 연습용 파일이 깔려 있음)
+  'c-clear': {
+    goal: '화면 글씨를 싹 지워',
+    why: '화이트보드 지우개. 파일은 안 지워져!',
+    check: function (s) { return s.last && s.last.canon === 'clear'; },
+    hints: { win: ['세 글자, c로 시작', '`cls` (또는 `clear`)'], mac: ['다섯 글자, "깨끗한"', '`clear`'] }
+  },
+  'c-rm-file': {
+    goal: 'old-test.txt 만 지워 (report-final.txt 는 절대 지우면 안 돼!)',
+    why: '진짜 터미널에선 휴지통이 없어. 이름을 두 번 확인!',
+    check: function (s) { return !s.at('projects/old-test.txt') && !!s.at('projects/report-final.txt'); },
+    hints: {
+      win: ['먼저 `ls` 로 이름을 정확히 확인', '`rm old-test.txt`', '실수로 보고서를 지웠다면 위의 ↺ 버튼으로 처음 상태로!'],
+      mac: ['먼저 `ls` 로 이름을 정확히 확인', '`rm old-test.txt`', '실수로 보고서를 지웠다면 위의 ↺ 버튼으로 처음 상태로!']
+    }
+  },
+  'c-rm-dir': {
+    goal: 'temp 폴더를 안에 든 것까지 통째로 지워',
+    why: '폴더 삭제는 한 단계 더 확인하게 되어 있어.',
+    check: function (s) { return !s.at('projects/temp') && !!s.at('projects/report-final.txt'); },
+    hints: {
+      win: ['그냥 `rm temp` 를 치면 어떻게 되는지 먼저 봐도 좋아', '"안쪽까지 전부" 옵션: -Recurse', '`rm temp -Recurse`'],
+      mac: ['그냥 `rm temp` 를 치면 어떻게 되는지 먼저 봐도 좋아', '"안쪽까지 전부" 옵션: -r', '`rm -r temp`']
+    }
+  },
+
+  /* ===== P4 설치 도구: winget (윈도우 고정) ===== */
+  't-w-search': {
+    goal: 'winget으로 Node.js를 찾아봐',
+    why: '설치 전에 정확한 이름(ID)부터 확인.',
+    check: function (s) { return s.last && s.last.ok && s.last.canon === 'winget' && /^(search|find)$/i.test(s.last.args[0] || ''); },
+    hints: { win: ['winget + 찾기(search) + 이름', '`winget search node`'] }
+  },
+  't-w-install': {
+    goal: 'Node.js LTS를 설치해',
+    why: 'LTS = 오래 지원하는 안정판. 초보는 늘 LTS!',
+    check: function (s) { return !!(s.pkg.installed.node || s.pkg.installed.nodecur); },
+    hints: { win: ['`winget install node` 만 치면 후보가 여러 개라 멈출 거야. 한번 쳐봐도 좋아', 'ID로 콕 집기: --id ID -e', '`winget install --id OpenJS.NodeJS.LTS -e`'] }
+  },
+  't-w-check': {
+    goal: '잘 깔렸는지 버전을 확인해',
+    why: '버전 숫자가 나오면 = 설치 성공 증명서.',
+    check: function (s) { return s.last && s.last.ok && s.last.cmd.toLowerCase() === 'node' && /^(-v|--version)$/i.test(s.last.args[0] || ''); },
+    hints: { win: ['`node -v` (v = version)', '"인식되지 않습니다"가 나오면? 이 창은 설치 전에 열린 창이야', '`exit` 로 창을 새로 연 다음 `node -v`'] }
+  },
+  't-w-upcheck': {
+    goal: '업데이트할 프로그램이 있는지 확인해',
+    why: '은행 앱 업데이트처럼, 개발 도구도 가끔 챙겨줘야 해.',
+    check: function (s) { return s.last && s.last.ok && s.last.canon === 'winget' && /^upgrade$/i.test(s.last.args[0] || ''); },
+    hints: { win: ['winget + 업그레이드', '`winget upgrade`'] }
+  },
+  't-w-upall': {
+    goal: '업데이트 가능한 걸 전부 업데이트해',
+    why: '한 줄로 전부. 이게 패키지 관리자의 힘!',
+    check: function (s) { return !!s.pkg.upgraded; },
+    hints: { win: ['"전부"는 영어로 all', '`winget upgrade --all`'] }
+  },
+
+  /* ===== P4 설치 도구: Homebrew (맥 고정) ===== */
+  't-m-try': {
+    goal: '먼저 brew 를 쳐봐 (아직 없을 거야!)',
+    why: '"command not found" = 아직 안 깔렸다는 신호. 겁먹지 않기 연습.',
+    check: function (s) { return s.last && s.last.cmd === 'brew'; },
+    hints: { mac: ['그냥 `brew` 네 글자만 치고 Enter'] }
+  },
+  't-m-install': {
+    goal: 'Homebrew를 설치해 (brew.sh 공식 명령)',
+    why: '맥은 패키지 관리자를 직접 한 번 깔아야 해.',
+    check: function (s) { return !!s.pkg.brew; },
+    hints: { mac: ['위 카드 설명의 명령을 복사해서 붙여넣어 (아래 명령을 눌러도 입력돼)', '`/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"`'] }
+  },
+  't-m-path': {
+    goal: 'Next steps 3줄로 brew를 등록해',
+    why: '설치만 하고 이걸 빼먹으면 "command not found"가 계속 떠. 제일 흔한 실수!',
+    check: function (s) { return !!(s.pkg.brewPath && s.pkg.brewProfile); },
+    hints: { mac: ['설치 끝에 나온 Next steps 3줄을 순서대로 (아래를 눌러 입력)', '① `echo >> /Users/me/.zprofile`', '② `echo \'eval "$(/opt/homebrew/bin/brew shellenv zsh)"\' >> /Users/me/.zprofile`', '③ `eval "$(/opt/homebrew/bin/brew shellenv zsh)"`'] }
+  },
+  't-m-node': {
+    goal: 'brew로 Node.js를 설치해',
+    why: '이제 한 줄이면 끝.',
+    check: function (s) { return !!s.pkg.installed.node; },
+    hints: { mac: ['brew + install + 이름', '`brew install node`'] }
+  },
+  't-m-check': {
+    goal: '잘 깔렸는지 버전을 확인해',
+    why: '버전 숫자가 나오면 = 설치 성공 증명서.',
+    check: function (s) { return s.last && s.last.ok && s.last.cmd === 'node' && /^(-v|--version)$/.test(s.last.args[0] || ''); },
+    hints: { mac: ['`node -v` (v = version)'] }
   }
 };

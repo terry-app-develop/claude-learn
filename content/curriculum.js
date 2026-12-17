@@ -11,9 +11,9 @@ window.CURRICULUM = [
     modules: [
       { id: 'p1-first-steps', title: '터미널 첫걸음', status: 'ready', mins: 10,
         learn: '터미널이란 · CLI vs GUI · 셸 3형제 · 첫 명령 · 경로 맛보기' },
-      { id: 'p1-commands', title: '기본 명령어 10개', status: 'locked', mins: 15,
+      { id: 'p1-commands', title: '기본 명령어 10개', status: 'ready', mins: 15,
         learn: 'pwd · ls/dir · cd · mkdir · New-Item/touch · cat · explorer/open · cls/clear · rm(위험!)',
-        teaser: '미션 12개 이상 · 윈도우/맥 둘 다' },
+        teaser: '미션 12개 · 짝맞추기 · 직접 쳐보기' },
       { id: 'p1-paths', title: '경로 완전 정복', status: 'locked', mins: 10,
         learn: '절대/상대경로 · ~ · . 과 .. · \\ 와 / · C:\\Users\\내이름 구조' },
       { id: 'p1-two-ways', title: 'Claude Code 두 가지 사용법', status: 'locked', mins: 10,
@@ -56,7 +56,10 @@ window.CURRICULUM = [
       { id: 'p4-vscode', title: 'VS Code vs 데스크톱 앱', status: 'locked', mins: 8, learn: '언제 뭘 쓰나 · 내장 터미널' },
       { id: 'p4-git', title: 'Git = 세이브 포인트', status: 'locked', mins: 10, learn: 'commit · branch · 타임라인 애니메이션' },
       { id: 'p4-github', title: 'GitHub = 클라우드 백업', status: 'locked', mins: 8, learn: 'push · pull · clone' },
-      { id: 'p4-tools', title: 'winget · Homebrew · Node · npm', status: 'locked', mins: 8, learn: '설치 도구와 패키지' },
+      { id: 'p4-tools', title: '설치 도구: winget · Homebrew', status: 'ready', mins: 12,
+        learn: '터미널 속 앱스토어 · 찾기/설치/업데이트 · Homebrew 설치와 PATH · 안전한 설치 습관',
+        teaser: '가짜 터미널로 Homebrew 설치 체험' },
+      { id: 'p4-node', title: 'Node · npm · 패키지', status: 'locked', mins: 8, learn: 'Node.js가 뭐고 왜 필요해? · npm install · package.json' },
       { id: 'p4-web', title: 'localhost와 배포', status: 'locked', mins: 6, learn: '내 컴퓨터 안의 웹사이트 vs 세상에 공개' },
       { id: 'p4-errors', title: '에러 메시지 읽기', status: 'locked', mins: 8, learn: '빨간 글씨 겁먹지 않기' },
       { id: 'p4-asking', title: 'Claude에게 질문 잘하기', status: 'locked', mins: 6, learn: '막혔을 때 쓰는 질문 공식' }

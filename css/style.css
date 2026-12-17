@@ -403,7 +403,56 @@ main { max-width: 1040px; margin: 0 auto; padding: 24px 20px 80px; outline: none
 .tree .node.here.fresh { background: var(--accent); }
 @keyframes grow { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 .tree .file { color: var(--ink-2); }
-.tree .flash { animation: flash 1s; }
+.tree .flash, .tree.flash { animation: flash 1s; }
+
+/* 설치된 도구 패널 */
+.pkgs { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.pkgs .pk { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 7px 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-weight: 700; }
+.pkgs .pk .st { font-size: .8rem; font-weight: 700; color: var(--ink-3); white-space: nowrap; }
+.pkgs .pk.ready { background: var(--good-soft); border-color: color-mix(in srgb, var(--good) 35%, transparent); }
+.pkgs .pk.ready .st { color: var(--good); }
+.pkgs .pk.newwin, .pkgs .pk.nopath { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 35%, transparent); }
+.pkgs .pk.newwin .st, .pkgs .pk.nopath .st { color: var(--warn); }
+.pkgs .pk.fresh { animation: grow .6s cubic-bezier(.2, 1.6, .4, 1); }
+.mhint code, .term-hint code { cursor: pointer; }
+.mhint code:hover, .term-hint code:hover { outline: 2px solid var(--accent); }
+
+/* 명령어 줄 펼치기 */
+.cmd-os { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+.cmdlist { display: grid; gap: 8px; margin-top: 12px; }
+.cmdrow { border: 1px solid var(--line); background: var(--surface-2); border-radius: 14px; padding: 12px 14px; cursor: pointer; transition: border-color .15s, transform .15s; }
+.cmdrow:hover { border-color: var(--accent); transform: translateY(-1px); }
+.cmdrow.open { background: var(--surface); cursor: default; transform: none; }
+.cmdrow.danger { border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
+.cmdrow.danger.open { background: var(--bad-soft); }
+.cmdtop { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.cmdtop code.big { font-size: 1.05rem; font-weight: 800; padding: 4px 10px; border-radius: 9px; background: var(--term-bg); color: var(--term-ink); }
+.cmdtop .say { font-weight: 700; color: var(--ink-2); }
+.cmdrow:not(.open) .say { color: var(--ink-3); }
+.cmdmore { margin-top: 10px; display: grid; gap: 6px; animation: rise .25s; }
+.cmdtip { padding: 8px 12px; border-radius: 10px; background: var(--accent-soft); }
+.cmdrow.danger .cmdtip { background: var(--surface); }
+.mini-term { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--term-bg); color: var(--term-ink); font-family: var(--mono); font-size: 13px; white-space: pre; overflow-x: auto; }
+
+/* 짝맞추기 */
+.match { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+.mcol { display: grid; gap: 8px; align-content: start; }
+.mlab { font-weight: 800; font-size: .85rem; color: var(--ink-3); }
+.mbtn { text-align: left; border: 2px solid var(--line); background: var(--surface-2); border-radius: 12px; padding: 10px 12px; cursor: pointer; font: inherit; color: var(--ink); }
+.mbtn code { font-size: .98rem; font-weight: 700; background: none; padding: 0; }
+.mbtn:hover { border-color: var(--accent); }
+.mbtn.armed { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+.mbtn.matched { border-color: var(--good); background: var(--good-soft); cursor: default; opacity: .8; }
+.mbtn.shake { animation: shake .35s; border-color: var(--bad); }
+@keyframes shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+.match-msg { min-height: 1.6em; margin-top: 10px; font-weight: 700; }
+.match-msg.good { color: var(--good); }
+.match-msg.bad { color: var(--bad); }
+
+/* 직접 쳐보기 */
+.tlist { display: grid; gap: 0; }
+.tprompt { font-family: var(--mono); font-weight: 800; align-self: center; padding: 0 2px; color: var(--ink-3); }
+.challenge input:disabled { opacity: .85; }
 @keyframes flash { 30% { box-shadow: 0 0 0 4px var(--warn); } }
 
 /* GUI vs CLI 쌍둥이 */
@@ -563,6 +612,9 @@ main { max-width: 1040px; margin: 0 auto; padding: 24px 20px 80px; outline: none
   .steps .step-dot { width: 14px; }
   .steps .step-dot.current { width: 24px; }
   .os-note { grid-template-columns: 1fr; }
+  .match { gap: 8px; }
+  .mbtn { padding: 8px; }
+  .mbtn code { font-size: .85rem; }
   .lesson-top .lsub { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {

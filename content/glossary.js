@@ -195,5 +195,47 @@ window.GLOSSARY = {
     def: '며칠 연속으로 했는지 세는 장치. 동기 부여도 되지만 의무감·압박이 되기도 한다.',
     analogy: '"연속 출석 30일" 도장. 하루 빠지면 0으로 돌아가는 압박.',
     example: '이 앱은 조사 결과에 따라 일부러 넣지 않았다.'
+  },
+  flag: {
+    term: '옵션(플래그)',
+    def: '명령어 뒤에 - 나 -- 로 붙여서 "어떻게" 할지 정하는 추가 설정.',
+    analogy: '커피 주문의 "샷 추가", "얼음 적게". 기본 주문(명령)은 같고 방식만 바뀐다.',
+    example: 'rm -r temp 의 -r, winget install --id … -e 의 --id 와 -e'
+  },
+  pkgmgr: {
+    term: '패키지 관리자',
+    def: '프로그램 찾기·설치·업데이트·삭제를 명령어 한 줄로 해주는 도구.',
+    analogy: '터미널 속 앱스토어. 또는 창구 대신 모바일뱅킹 한 화면.',
+    example: '윈도우 winget, 맥 Homebrew(brew), 자바스크립트 세계의 npm'
+  },
+  winget: {
+    term: 'winget',
+    def: '마이크로소프트가 만든 윈도우용 패키지 관리자. 윈도우 10/11엔 보통 이미 들어 있다.',
+    analogy: '윈도우 본점 앱스토어의 터미널 창구.',
+    example: 'winget install --id OpenJS.NodeJS.LTS -e'
+  },
+  homebrew: {
+    term: 'Homebrew (brew)',
+    def: '맥에서 가장 널리 쓰는 무료 패키지 관리자. 맥엔 기본으로 없어서 brew.sh 에서 한 번 설치한다.',
+    analogy: '맥의 동네 단골 가게. 이름만 말하면 물건(프로그램)을 가져다준다.',
+    example: 'brew install node · brew upgrade'
+  },
+  envpath: {
+    term: 'PATH (환경 변수)',
+    def: '터미널이 명령어를 받았을 때 프로그램을 찾아보는 "폴더 목록". 창을 열 때 읽는다.',
+    analogy: '아침에 받은 직원 명단. 오후에 입사한 사람은 다음 날 명단에 올라간다.',
+    example: '설치 직후 "인식되지 않습니다" → 터미널을 새로 열면 해결되는 이유'
+  },
+  sudo: {
+    term: 'sudo',
+    def: '맥·리눅스에서 명령을 관리자 권한으로 실행하는 말머리. 비밀번호를 묻는다.',
+    analogy: '지점장 결재 도장. 꼭 필요할 때만, 뭘 결재하는지 알 때만 찍는다.',
+    example: 'Homebrew는 sudo brew … 를 일부러 막아 둔다.'
+  },
+  nodejs: {
+    term: 'Node.js',
+    def: '자바스크립트를 브라우저 밖(내 컴퓨터)에서 돌려주는 프로그램. 웹 개발 도구 대부분이 이 위에서 돈다.',
+    analogy: '여러 개발 도구가 올라타는 엔진. npm이라는 부품 가게가 같이 따라온다.',
+    example: 'node -v 로 설치 확인. 초보는 LTS(장기 지원) 버전!'
   }
 };

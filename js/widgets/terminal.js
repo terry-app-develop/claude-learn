@@ -64,6 +64,16 @@
     var p = this.find(parent), k = p && this.keyOf(p, name);
     if (k != null) { delete p.children[k]; this.emit(); }
   };
+  // 조용히 넣기 (미리 깔아둘 파일용: 초록 반짝임 없음, 중간 폴더 자동 생성)
+  VFS.prototype.put = function (segs, node) {
+    var n = this.root;
+    for (var i = 0; i < segs.length - 1; i++) {
+      var k = this.keyOf(n, segs[i]);
+      if (k == null) { n.children[segs[i]] = dir(); k = segs[i]; }
+      n = n.children[k];
+    }
+    n.children[segs[segs.length - 1]] = node;
+  };
   VFS.prototype.on = function (fn) { this.listeners.push(fn); };
   VFS.prototype.emit = function () { this.listeners.forEach(function (f) { f(); }); };
   VFS.prototype.isFresh = function (p) { var t = this.fresh[p]; return !!t && Date.now() - t < 2000; };
@@ -120,13 +130,31 @@
     cls: 'clear', clear: 'clear',
     rm: 'rm', del: 'rm', erase: 'rm', rmdir: 'rm', rd: 'rm', ri: 'rm', 'remove-item': 'rm',
     echo: 'echo', 'write-output': 'echo',
-    help: 'help', '?': 'help', claude: 'claude', whoami: 'whoami'
+    help: 'help', '?': 'help', claude: 'claude', whoami: 'whoami',
+    winget: 'winget', node: 'bin', npm: 'bin', npx: 'bin', git: 'bin', code: 'bin', gh: 'bin', exit: 'exit'
   };
   var MAC = {
     pwd: 'pwd', ls: 'ls', cd: 'cd', mkdir: 'mkdir', touch: 'touch', cat: 'cat',
     open: 'open', clear: 'clear', rm: 'rm', rmdir: 'rmdir', echo: 'echo',
-    help: 'help', claude: 'claude', whoami: 'whoami'
+    help: 'help', claude: 'claude', whoami: 'whoami',
+    brew: 'brew', sudo: 'sudo', node: 'bin', npm: 'bin', npx: 'bin', git: 'bin', code: 'bin', gh: 'bin', exit: 'exit',
+    eval: 'eval', '/bin/bash': 'bash', bash: 'bash', curl: 'bash'
   };
+
+  /* ---------------- 가짜 패키지 저장소 (winget / Homebrew) ----------------
+     버전 숫자는 전부 예시. 실제 최신 버전은 설치할 때 화면에 나온다. */
+  var PKGS = {
+    node: { win: 'OpenJS.NodeJS.LTS', winName: 'Node.js (LTS)', brew: 'node', bins: ['node', 'npm', 'npx'] },
+    nodecur: { win: 'OpenJS.NodeJS', winName: 'Node.js', brew: null, bins: ['node', 'npm', 'npx'] },
+    git: { win: 'Git.Git', winName: 'Git', brew: 'git', bins: ['git'] },
+    vscode: { win: 'Microsoft.VisualStudioCode', winName: 'Microsoft Visual Studio Code', brew: 'visual-studio-code', cask: true, bins: ['code'] },
+    gh: { win: 'GitHub.cli', winName: 'GitHub CLI', brew: 'gh', bins: ['gh'] },
+    claude: { win: 'Anthropic.ClaudeCode', winName: 'Claude Code', brew: 'claude-code', cask: true, bins: ['claude'] },
+    ytdlp: { win: 'yt-dlp.yt-dlp', winName: 'yt-dlp', brew: 'yt-dlp', bins: ['yt-dlp'] }
+  };
+  var VERS = { node: 'v22.12.0', npm: '10.9.0', npx: '10.9.0', git: 'git version 2.47.1', code: '1.96.0', gh: 'gh version 2.65.0', claude: '2.x.x (Claude Code)', 'yt-dlp': '2026.12.12' };
+  var BREW_INSTALL = '/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"';
+  CC.BREW_INSTALL = BREW_INSTALL;
   // 반대 OS 명령을 쳤을 때 알려줄 힌트
   var ON_MAC_TYPED_WIN = { dir: 'ls', cls: 'clear', explorer: 'open .', 'new-item': 'touch 파일이름', ni: 'touch 파일이름', type: 'cat 파일이름', 'cd..': 'cd ..', del: 'rm', md: 'mkdir', 'get-childitem': 'ls' };
   var ON_WIN_TYPED_MAC = { touch: 'New-Item 파일이름', open: 'explorer .' };
@@ -142,6 +170,9 @@
     this.history = []; this.hIdx = 0;
     this.missions = (opts.missions || []).map(function (id) { return { id: id, m: window.MISSIONS[id], done: false }; });
     this.mIdx = 0; this.hintLevel = 0; this.fails = 0;
+    this.resetPkg();
+    this.applySeed();
+    if (opts.lockOs) this.os = opts.lockOs;
     this.build();
     var self = this;
     this.fs.on(function () { self.renderTree(); });
@@ -151,9 +182,11 @@
     var o = this.opts, self = this;
     this.root.innerHTML =
       (o.hideToolbar ? '' :
-        '<div class="term-toolbar"><div class="seg" role="group" aria-label="운영체제 선택">' +
-        '<button type="button" data-os="win">🪟 Windows</button><button type="button" data-os="mac">🍎 Mac</button></div>' +
-        (this.ownFs ? '<button type="button" class="btn sm ghost reset">↺ 폴더 처음 상태로</button>' : '') + '</div>') +
+        '<div class="term-toolbar">' +
+        (o.lockOs ? '<span class="chip">' + (o.lockOs === 'win' ? '🪟 윈도우 전용 실습' : '🍎 맥 전용 실습') + '</span>' :
+          '<div class="seg" role="group" aria-label="운영체제 선택">' +
+          '<button type="button" data-os="win">🪟 Windows</button><button type="button" data-os="mac">🍎 Mac</button></div>') +
+        (this.ownFs ? '<button type="button" class="btn sm ghost reset">↺ 처음 상태로</button>' : '') + '</div>') +
       (this.missions.length ? '<div class="mission"></div>' : '') +
       '<div class="term-wrap' + (o.hideTree ? ' no-tree' : '') + '">' +
       '<div class="terminal"><div class="term-titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span></div>' +
@@ -175,9 +208,16 @@
     var rs = this.root.querySelector('.reset');
     if (rs) rs.addEventListener('click', function () {
       self.fs = new VFS(); self.fs.on(function () { self.renderTree(); });
-      self.cwd = self.fs.home.slice(); self.out.innerHTML = ''; self.welcome(); self.renderTree(); self.input.focus();
+      self.resetPkg(); self.applySeed();
+      self.cwd = (o.startCwd || self.fs.home).slice(); self.out.innerHTML = ''; self.welcome(); self.updatePrompt(); self.renderTree(); self.input.focus();
     });
     this.body.addEventListener('click', function () { if (!getSelection().toString()) self.input.focus(); });
+    // 힌트 속 `코드`를 누르면 입력창에 넣어준다 (긴 설치 명령 따라 치기용)
+    this.root.addEventListener('click', function (e) {
+      var c = e.target.closest('.mhint code, .term-hint code');
+      if (!c) return;
+      self.input.value = c.textContent; self.input.focus();
+    });
     this.input.addEventListener('keydown', function (e) { self.onKey(e); });
 
     this.applyOs();
@@ -272,8 +312,12 @@
     if (!line) return;
     this.history.push(line); this.hIdx = this.history.length;
 
-    var toks = tokenize(line), redirect = null, gt = toks.indexOf('>');
-    if (gt >= 0) { redirect = toks[gt + 1]; toks = toks.slice(0, gt); }
+    this.lastRaw = line;
+    var toks = tokenize(line), redirect = null, gt = toks.indexOf('>'), gtt = toks.indexOf('>>');
+    this.append = false;
+    if (gtt >= 0) { redirect = toks[gtt + 1]; toks = toks.slice(0, gtt); this.append = true; }
+    else if (gt >= 0) { redirect = toks[gt + 1]; toks = toks.slice(0, gt); }
+    if (!toks.length) return;
     var name = toks[0], args = toks.slice(1), win = this.os === 'win';
     var key = win ? name.toLowerCase() : name;
     if (win && key === 'cd..') { key = 'cd'; args = ['..']; }
@@ -291,11 +335,14 @@
     this.checkMission();
   };
 
+  TerminalSim.prototype.notCmd = function (name) {
+    if (this.os === 'win') this.err(name + " : '" + name + "' 용어가 cmdlet, 함수, 스크립트 파일 또는 실행할 수 있는 프로그램 이름으로 인식되지 않습니다.");
+    else this.err('zsh: command not found: ' + name);
+  };
   TerminalSim.prototype.unknown = function (name) {
     var win = this.os === 'win', low = name.toLowerCase();
-    if (win) this.err(name + " : '" + name + "' 용어가 cmdlet, 함수, 스크립트 파일 또는 실행할 수 있는 프로그램 이름으로 인식되지 않습니다.");
-    else this.err('zsh: command not found: ' + name);
-    if (!win && MAC[low]) this.hint('맥은 **대소문자를 구분**해. 소문자로 `' + low + '` 라고 쳐봐.');
+    this.notCmd(name);
+    if (!win && MAC[low]) this.hint('맥 명령어는 **소문자**로 쳐. `' + low + '` 라고 쳐봐.');
     else if (!win && ON_MAC_TYPED_WIN[low]) this.hint('`' + name + '` 은(는) 윈도우 명령이야. 맥에서는 `' + ON_MAC_TYPED_WIN[low] + '` 를 써.');
     else if (win && ON_WIN_TYPED_MAC[low]) this.hint('`' + name + '` 은(는) 맥 명령이야. 윈도우 PowerShell에서는 `' + ON_WIN_TYPED_MAC[low] + '` 를 써.');
     else {
@@ -351,6 +398,8 @@
     if (!node) { this.notFound(this.os === 'win' ? cmd : 'ls', segs, target); return { ok: false }; }
     if (node.type === 'file') { this.line(target); return; }
     var names = Object.keys(node.children).sort(function (x, y) { return x.localeCompare(y); });
+    // 맥: 점(.)으로 시작하는 숨김 파일은 ls -a 를 붙여야 보인다
+    if (this.os === 'mac' && !a.flags.some(function (f) { return /^-[a-z]*a/.test(f); })) names = names.filter(function (n) { return n.charAt(0) !== '.'; });
     if (!names.length) { this.line('(빈 폴더라서 아무것도 안 나와)', 'dim'); return; }
     if (this.os === 'win') {
       var dirs = names.filter(function (n) { return node.children[n].type === 'dir'; });
@@ -522,15 +571,21 @@
       var p = this.fs.find(parent);
       if (!p || p.type !== 'dir') { this.err('폴더가 없어서 파일을 못 만들었어: ' + redirect); return { ok: false }; }
       var k = this.fs.keyOf(p, base);
-      if (k != null && p.children[k].type === 'file') { p.children[k].content = text; this.fs.emit(); }
+      if (k != null && p.children[k].type === 'file') {
+        var f = p.children[k];
+        f.content = this.append ? (f.content ? f.content + '\n' : '') + text : text;
+        this.fs.emit();
+      }
       else this.fs.add(parent, base, file(text));
+      if (this.os === 'mac' && /\.zprofile$/.test(base) && /brew shellenv/.test(text)) this.pkg.mac.brewProfile = true;
       return;
     }
     this.line(text);
   };
 
   TerminalSim.prototype.c_whoami = function () { this.line(this.os === 'win' ? 'my-pc\\me' : 'me'); };
-  TerminalSim.prototype.c_claude = function () {
+  TerminalSim.prototype.c_claude = function (args) {
+    if (this.opts.pkg) return this.c_bin(args, null, 'claude');
     this.line('(여기는 연습장이라 Claude Code가 없어. 진짜 터미널에서 claude 를 치면 실행돼. 파트 1 "Claude Code 두 가지 사용법"에서 자세히!)', 'info');
   };
   TerminalSim.prototype.c_help = function () {
@@ -544,14 +599,303 @@
       ['mkdir 이름', '폴더 만들기'], ['touch 이름', '빈 파일 만들기'], ['cat 파일이름', '파일 내용 보기'],
       ['open .', '지금 폴더를 Finder로 열기'], ['clear', '화면 지우기'], ['rm 이름', '⚠️ 삭제 (휴지통 안 거침)']
     ];
+    if (this.opts.pkg) rows = rows.slice(0, 3).concat(win ? [
+      ['winget search 이름', '패키지 찾기 (ID 확인)'], ['winget install --id ID -e', '설치'], ['winget list', '설치된 목록'],
+      ['winget upgrade', '업데이트 확인 (--all = 전부)'], ['winget uninstall --id ID', '삭제'], ['node -v', '버전 확인 = 설치 확인'], ['exit', '창 닫기 (연습장: 새 창 열기)']
+    ] : [
+      ['brew install 이름', '설치'], ['brew search 이름', '패키지 찾기'], ['brew list', '설치된 목록'],
+      ['brew upgrade', '전부 업데이트'], ['brew uninstall 이름', '삭제'], ['node -v', '버전 확인 = 설치 확인'], ['exit', '창 닫기 (연습장: 새 창 열기)']
+    ]);
     this.line((win ? '🪟 PowerShell' : '🍎 맥 zsh') + ' 명령어 (시뮬레이터 도움말)', 'info');
     this.line(rows.map(function (r) { return '  ' + (r[0] + '                    ').slice(0, 18) + r[1]; }).join('\n'));
     this.line('⌨️  ↑ 키 = 이전 명령 다시 · Tab = 이름 자동완성', 'dim');
   };
 
+  /* ---------------- 설치 도구 흉내 (winget / Homebrew) ----------------
+     pkg[os].installed[key] = 'ready'(바로 사용) | 'newwin'(설치됐지만 새 창을 열어야 인식)
+     맥: brew(설치됨) · brewPath(지금 창이 brew 위치를 앎) · brewProfile(.zprofile에 적어 둠 → 새 창도 앎) */
+  TerminalSim.prototype.resetPkg = function () {
+    var p = this.opts.pkg || {};
+    function mk(o) {
+      var s = { installed: {}, brew: false, brewPath: false, brewProfile: false, upgraded: false };
+      ((o && o.installed) || []).forEach(function (k) { s.installed[k] = 'ready'; });
+      if (o && o.brew) { s.brew = s.brewPath = s.brewProfile = true; }
+      return s;
+    }
+    this.pkg = { win: mk(p.win), mac: mk(p.mac) };
+  };
+  TerminalSim.prototype.applySeed = function () {
+    var fs = this.fs, home = fs.home;
+    (this.opts.seed || []).forEach(function (s) { fs.put(home.concat(s.p.split('/')), s.dir ? dir() : file(s.c || '')); });
+  };
+  // 이 실행 파일(bin)을 가진 패키지의 상태
+  TerminalSim.prototype.binState = function (bin) {
+    var st = this.pkg[this.os], best = null;
+    Object.keys(PKGS).forEach(function (k) {
+      if (PKGS[k].bins.indexOf(bin) < 0 || !st.installed[k]) return;
+      if (st.installed[k] === 'ready' || !best) best = st.installed[k];
+    });
+    return best;
+  };
+  function pad(s, n) { s = String(s); return s + new Array(Math.max(1, n - s.length) + 1).join(' '); }
+  function verOf(k) { var b = PKGS[k].bins[0], v = VERS[b] || '1.0.0'; return v.replace(/^[^\d]*/, '').replace(/ .*$/, ''); }
+
+  TerminalSim.prototype.c_bin = function (args, _r, name) {
+    var bin = name.toLowerCase(), state = this.binState(bin), a = args[0] || '';
+    if (state === 'ready') {
+      if (/^(-v|--version|-version|version)$/i.test(a)) this.line(VERS[bin] || '1.0.0');
+      else if (!a && bin === 'node') this.line('Welcome to Node.js ' + VERS.node + '.\nType ".help" for more information.\n> (연습장에선 바로 빠져나왔어. 진짜에선 Ctrl+C 두 번으로 나와)');
+      else this.line('(' + name + (a ? ' ' + args.join(' ') : '') + ' — 연습장에선 실제 실행은 생략. 설치는 확인됐어 ✅)', 'info');
+      return { ok: true };
+    }
+    this.notCmd(name);
+    if (state === 'newwin') this.hint('설치는 됐어! 그런데 **이 창은 설치 전에 열린 창**이라 새 프로그램을 아직 몰라. 터미널 창을 닫고 새로 열어야 해 → 연습장에선 `exit` 를 치면 새 창이 열려.');
+    else this.hint('`' + name + '` 이(가) 아직 설치 안 됐다는 뜻이야. ' + (this.os === 'win' ? '`winget install`' : '`brew install`') + ' 로 먼저 설치해!');
+    return { ok: false };
+  };
+
+  TerminalSim.prototype.c_exit = function () {
+    var st = this.pkg[this.os];
+    Object.keys(st.installed).forEach(function (k) { if (st.installed[k] === 'newwin') st.installed[k] = 'ready'; });
+    if (this.os === 'mac') st.brewPath = st.brew && st.brewProfile;
+    this.out.innerHTML = '';
+    this.cwd = (this.opts.startCwd || this.fs.home).slice();
+    this.line('— 창을 닫고 새 ' + (this.os === 'win' ? 'PowerShell' : '터미널') + ' 창을 열었어 —', 'info');
+    this.welcome();
+  };
+
+  /* winget */
+  TerminalSim.prototype.wingetFind = function (q, exact) {
+    var low = String(q || '').toLowerCase();
+    var ex = Object.keys(PKGS).filter(function (k) { return PKGS[k].win && PKGS[k].win.toLowerCase() === low; });
+    if (ex.length || exact) return ex;
+    return Object.keys(PKGS).filter(function (k) {
+      var p = PKGS[k];
+      return p.win && (p.win.toLowerCase().indexOf(low) >= 0 || p.winName.toLowerCase().indexOf(low) >= 0);
+    });
+  };
+  TerminalSim.prototype.wingetTable = function (keys, cols) {
+    var self = this, st = this.pkg.win;
+    var head = pad('이름', 30) + pad('ID', 30) + pad('버전', 10) + (cols === 'upgrade' ? pad('사용 가능', 11) : '') + '원본';
+    var rows = keys.map(function (k) {
+      var p = PKGS[k], v = verOf(k);
+      if (cols === 'upgrade') return pad(p.winName, 30) + pad(p.win, 30) + pad('2.47.0', 10) + pad(v, 11) + 'winget';
+      return pad(p.winName, 30) + pad(p.win, 30) + pad(v, 10) + 'winget';
+    });
+    self.html(esc(head + '\n' + new Array(head.length + 6).join('-') + '\n' + rows.join('\n')), 'table');
+    return st;
+  };
+  TerminalSim.prototype.c_winget = function (args) {
+    var st = this.pkg.win, sub = (args[0] || '').toLowerCase(), q = null, exact = false, all = false;
+    for (var i = 1; i < args.length; i++) {
+      var a = args[i].toLowerCase();
+      if (a === '--id' || a === '-q' || a === '--query' || a === '--name') q = args[++i];
+      else if (a === '-e' || a === '--exact') exact = true;
+      else if (a === '--all' || a === '-r' || a === '--recurse') all = true;
+      else if (a.charAt(0) === '-') { /* --accept-... 같은 옵션은 무시 */ }
+      else if (q == null) q = args[i];
+    }
+    var self = this, keys;
+    if (sub === '--version' || sub === '-v') { this.line('v1.x.x (연습용 예시 숫자)'); return; }
+    if (!sub || sub === '--help' || sub === '-?' || sub === 'help') {
+      this.line('Windows 패키지 관리자 (winget)\n\n  search     패키지 찾기\n  install    설치\n  list       설치된 목록\n  upgrade    업데이트\n  uninstall  삭제\n  show       패키지 정보 보기');
+      return;
+    }
+    if (sub === 'search' || sub === 'find') {
+      if (!q) { this.err('찾을 이름이 빠졌습니다.'); this.hint('예) `winget search node`'); return { ok: false }; }
+      keys = this.wingetFind(q, exact);
+      if (!keys.length) { this.err('입력 조건과 일치하는 패키지를 찾을 수 없습니다.'); this.hint('철자를 확인해 봐. 예) `winget search node`'); return { ok: false }; }
+      this.wingetTable(keys);
+      this.hint('**ID 칸**을 봐! 설치할 땐 이 ID를 쓰면 정확해. 예) `winget install --id ' + PKGS[keys[0]].win + ' -e`');
+      return;
+    }
+    if (sub === 'install' || sub === 'add' || sub === 'i') {
+      if (!q) { this.err('설치할 패키지가 빠졌습니다.'); this.hint('예) `winget install --id OpenJS.NodeJS.LTS -e`'); return { ok: false }; }
+      keys = this.wingetFind(q, exact);
+      if (!keys.length) { this.err('입력 조건과 일치하는 패키지를 찾을 수 없습니다.'); this.hint('정확한 ID는 `winget search 이름` 으로 먼저 찾아봐.'); return { ok: false }; }
+      if (keys.length > 1) {
+        this.err('입력 조건과 일치하는 패키지를 여러 개 찾았습니다. 입력 내용을 구체화하세요.');
+        this.wingetTable(keys);
+        this.hint('후보가 여러 개야! 원하는 걸 **ID로 콕 집어** 설치해: `winget install --id ' + PKGS[keys[0]].win + ' -e` (-e = 정확히 이 이름)');
+        return { ok: false };
+      }
+      var k = keys[0], p = PKGS[k];
+      if (st.installed[k]) { this.line('기존 패키지가 이미 설치되어 있습니다. (' + p.winName + ')'); return; }
+      this.line('찾음 ' + p.winName + ' [' + p.win + '] 버전 ' + verOf(k) +
+        '\n이 응용 프로그램의 라이선스는 그 소유자가 사용자에게 부여했습니다.\nMicrosoft는 타사 패키지에 대한 책임을 지지 않고 라이선스를 부여하지도 않습니다.' +
+        '\n다운로드 중 https://... (연습장이라 생략)\n  ██████████████████████████████  100%\n설치 관리자 해시를 확인했습니다.\n패키지 설치를 시작하는 중...');
+      this.line('(진짜 PC에선 여기서 "이 앱이 디바이스를 변경하도록 허용하시겠어요?" 확인 창이 뜰 수 있어. 내가 설치하려던 프로그램이 맞는지 보고 [예])', 'dim');
+      this.line('설치 성공', 'ok');
+      st.installed[k] = 'newwin';
+      return { ok: true };
+    }
+    if (sub === 'list' || sub === 'ls') {
+      keys = Object.keys(st.installed);
+      if (!keys.length) { this.line('(이 연습장 PC엔 아직 winget으로 설치한 게 없어)', 'dim'); return; }
+      this.wingetTable(keys);
+      return;
+    }
+    if (sub === 'upgrade' || sub === 'update') {
+      var up = st.installed.git && !st.upgraded ? ['git'] : [];
+      if (!q && !all) {
+        if (!up.length) { this.line('사용 가능한 업그레이드가 없어. 전부 최신이야 ✨'); return; }
+        this.wingetTable(up, 'upgrade');
+        this.line(up.length + '개 업그레이드를 사용할 수 있습니다.');
+        this.hint('하나만: `winget upgrade --id Git.Git` · 전부: `winget upgrade --all`');
+        return;
+      }
+      if (!up.length || (q && this.wingetFind(q).indexOf('git') < 0)) { this.line('사용 가능한 업그레이드가 없어. 이미 최신이야 ✨'); return; }
+      this.line('찾음 Git [Git.Git] 버전 ' + verOf('git') + '\n다운로드 중 https://... (연습장이라 생략)\n설치 관리자 해시를 확인했습니다.\n패키지 설치를 시작하는 중...');
+      this.line('설치 성공', 'ok');
+      st.upgraded = true;
+      return { ok: true };
+    }
+    if (sub === 'uninstall' || sub === 'remove' || sub === 'rm') {
+      keys = q ? this.wingetFind(q, exact).filter(function (k) { return st.installed[k]; }) : [];
+      if (!keys.length) { this.err('입력 조건과 일치하는 설치된 패키지를 찾을 수 없습니다.'); this.hint('`winget list` 로 설치된 목록부터 봐.'); return { ok: false }; }
+      keys.forEach(function (k) { delete st.installed[k]; self.line('찾음 ' + PKGS[k].winName + ' [' + PKGS[k].win + ']\n패키지 제거를 시작하는 중...'); self.line('제거 성공', 'ok'); });
+      return { ok: true };
+    }
+    if (sub === 'show') {
+      keys = q ? this.wingetFind(q, exact) : [];
+      if (keys.length !== 1) { this.err(keys.length ? '여러 개가 일치합니다. --id 로 하나만 골라주세요.' : '입력 조건과 일치하는 패키지를 찾을 수 없습니다.'); return { ok: false }; }
+      var s = PKGS[keys[0]];
+      this.line('찾음 ' + s.winName + ' [' + s.win + ']\n버전: ' + verOf(keys[0]) + ' (연습용 예시)\n설치 관리자 종류: msi/exe\n💡 게시자와 홈페이지를 보고 "진짜"인지 확인하는 습관!');
+      return;
+    }
+    this.err("인식할 수 없는 명령: '" + args[0] + "'");
+    this.hint('winget 뒤에는 `search` · `install` · `list` · `upgrade` · `uninstall` 같은 동사가 와.');
+    return { ok: false };
+  };
+
+  /* Homebrew */
+  TerminalSim.prototype.brewKey = function (name) {
+    return Object.keys(PKGS).filter(function (k) { return PKGS[k].brew === name; })[0] || null;
+  };
+  TerminalSim.prototype.c_brew = function (args) {
+    var st = this.pkg.mac, self = this;
+    if (!st.brew) { this.notCmd('brew'); this.hint('"그런 명령 없어" = 아직 **Homebrew가 설치 안 됐다**는 뜻이야. 맥은 Homebrew를 직접 한 번 설치해야 해.'); return { ok: false }; }
+    if (!st.brewPath) { this.notCmd('brew'); this.hint('Homebrew는 설치됐는데, 이 창이 brew가 **어디 있는지(PATH)** 아직 몰라. 설치 끝에 나온 **Next steps** 명령을 실행해!'); return { ok: false }; }
+    var sub = args[0], names = args.slice(1).filter(function (a) { return a.charAt(0) !== '-'; });
+    if (!sub || sub === 'help' || sub === '--help') {
+      this.line('Example usage:\n  brew search 이름\n  brew install 이름\n  brew list\n  brew upgrade\n  brew uninstall 이름\n  brew doctor');
+      return;
+    }
+    if (sub === '--version' || sub === '-v') { this.line('Homebrew x.y.z (연습용 예시 숫자)'); return; }
+    if (sub === 'install') {
+      if (!names.length) { this.err('Error: Invalid usage: This command requires at least 1 formula or cask argument.'); this.hint('예) `brew install node`'); return { ok: false }; }
+      var ok = true;
+      names.forEach(function (n) {
+        var k = self.brewKey(n);
+        if (!k) {
+          self.err('Warning: No available formula or cask with the name "' + n + '".');
+          var near = Object.keys(PKGS).map(function (x) { return PKGS[x].brew; }).filter(function (b) { return b && lev(b, n) <= 2; })[0];
+          self.hint(near ? '오타 같아. 혹시 `brew install ' + near + '` ?' : '정확한 이름은 `brew search 이름` 으로 찾아봐.');
+          ok = false; return;
+        }
+        if (st.installed[k]) { self.line('Warning: ' + n + ' is already installed and up-to-date.'); return; }
+        if (PKGS[k].cask) self.line('==> Downloading ' + n + ' (연습장이라 생략)\n==> Installing Cask ' + n + '\n==> Moving App to \'/Applications\'');
+        else self.line('==> Fetching downloads for: ' + n + '\n==> Pouring ' + n + '--' + verOf(k) + '.bottle.tar.gz');
+        self.line('🍺  ' + (PKGS[k].cask ? n + ' was successfully installed!' : '/opt/homebrew/Cellar/' + n + '/' + verOf(k) + ': 설치 완료'), 'ok');
+        st.installed[k] = 'ready';
+      });
+      return { ok: ok };
+    }
+    if (sub === 'uninstall' || sub === 'remove' || sub === 'rm') {
+      if (!names.length) { this.err('Error: Invalid usage: This command requires at least 1 installed formula or cask argument.'); return { ok: false }; }
+      var ok2 = true;
+      names.forEach(function (n) {
+        var k = self.brewKey(n);
+        if (!k || !st.installed[k]) { self.err('Error: No such keg: /opt/homebrew/Cellar/' + n); ok2 = false; return; }
+        delete st.installed[k]; self.line('Uninstalling ' + n + '... (삭제 완료)');
+      });
+      return { ok: ok2 };
+    }
+    if (sub === 'list' || sub === 'ls') {
+      var f = [], c = [];
+      Object.keys(st.installed).forEach(function (k) { if (PKGS[k].brew) (PKGS[k].cask ? c : f).push(PKGS[k].brew); });
+      if (!f.length && !c.length) { this.line('(아직 brew로 설치한 게 없어)', 'dim'); return; }
+      this.line((f.length ? '==> Formulae\n' + f.join('    ') + '\n' : '') + (c.length ? '\n==> Casks\n' + c.join('    ') : ''));
+      return;
+    }
+    if (sub === 'search') {
+      var q = (names[0] || '').toLowerCase();
+      if (!q) { this.err('Error: This command requires at least 1 text or regex argument.'); return { ok: false }; }
+      var hit = Object.keys(PKGS).filter(function (k) { return PKGS[k].brew && PKGS[k].brew.indexOf(q) >= 0; });
+      if (!hit.length) { this.err('Error: No formulae or casks found for "' + q + '".'); return { ok: false }; }
+      var hf = hit.filter(function (k) { return !PKGS[k].cask; }), hc = hit.filter(function (k) { return PKGS[k].cask; });
+      this.line((hf.length ? '==> Formulae\n' + hf.map(function (k) { return PKGS[k].brew; }).join('\n') + '\n' : '') + (hc.length ? '\n==> Casks\n' + hc.map(function (k) { return PKGS[k].brew; }).join('\n') : ''));
+      return;
+    }
+    if (sub === 'upgrade') { this.line('==> Upgrading outdated packages...\n(연습장에선 전부 이미 최신이야 ✨)'); return; }
+    if (sub === 'update') { this.line('Already up-to-date.'); return; }
+    if (sub === 'doctor') { this.line('Your system is ready to brew.', 'ok'); return; }
+    this.err('Error: Unknown command: brew ' + sub);
+    this.hint('brew 뒤에는 `install` · `search` · `list` · `upgrade` · `uninstall` 같은 동사가 와.');
+    return { ok: false };
+  };
+
+  TerminalSim.prototype.c_sudo = function (args) {
+    if (args[0] === 'brew') {
+      this.err('Error: Running Homebrew as root is extremely dangerous and no longer supported.');
+      this.hint('Homebrew는 **sudo 없이** 써! sudo = "관리자 권한으로 실행"인데, brew는 위험해서 일부러 막아놨어.');
+      return { ok: false };
+    }
+    this.line('Password: (진짜 맥이라면 여기서 맥 로그인 비밀번호를 물어. 연습장에선 실행 안 할게)', 'dim');
+    this.hint('sudo = 관리자 권한으로 실행. **뭘 하는 명령인지 알 때만** 써야 해.');
+  };
+
+  TerminalSim.prototype.c_bash = function () {
+    var raw = this.lastRaw || '', st = this.pkg.mac;
+    if (!/Homebrew\/install/.test(raw) || !/install\.sh/.test(raw)) {
+      this.line('(연습장에선 인터넷에서 스크립트를 받아 실행하는 건 Homebrew 공식 설치 명령만 흉내 내)', 'dim');
+      this.hint('⚠️ `curl ... | bash` 처럼 **인터넷에서 받은 걸 바로 실행**하는 명령은 출처가 확실할 때만! (brew.sh 같은 공식 사이트)');
+      return { ok: false };
+    }
+    if (st.brew) { this.line('(이미 Homebrew가 설치돼 있어!)', 'info'); return; }
+    this.line('==> Checking for `sudo` access (which may request your password)...\nPassword:');
+    this.hint('진짜 맥에선 여기서 **맥 로그인 비밀번호**를 쳐. 쳐도 화면에 아무것도 안 보이는 게 정상이야(보안). 연습장에선 건너뛸게.');
+    this.line('==> This script will install:\n/opt/homebrew/bin/brew\n/opt/homebrew/share/doc/homebrew\n...\n==> The Xcode Command Line Tools will be installed.\n\nPress RETURN/ENTER to continue or any other key to abort:  (연습장: 자동으로 Enter)\n==> Downloading and installing Homebrew...\n...');
+    this.line('==> Installation successful!', 'ok');
+    this.line('==> Next steps:\n- Run these commands in your terminal to add Homebrew to your PATH:\n    echo >> /Users/me/.zprofile\n    echo \'eval "$(/opt/homebrew/bin/brew shellenv zsh)"\' >> /Users/me/.zprofile\n    eval "$(/opt/homebrew/bin/brew shellenv zsh)"');
+    this.hint('**Next steps 3줄**이 핵심이야! 앞의 두 줄 = "다음에 여는 창도 brew 위치를 기억해(.zprofile에 적기)", 마지막 줄 = "지금 이 창에 바로 적용". 한 줄씩 차례로 쳐.');
+    st.brew = true;
+    return { ok: true };
+  };
+
+  TerminalSim.prototype.c_eval = function (args) {
+    var st = this.pkg.mac, j = args.join(' ');
+    if (!/brew shellenv/.test(j)) { this.line('(연습장에선 eval 은 Homebrew 설정만 흉내 내)', 'dim'); return; }
+    if (!st.brew) { this.err('zsh: no such file or directory: /opt/homebrew/bin/brew'); this.hint('Homebrew가 아직 없어. 설치 명령부터!'); return { ok: false }; }
+    st.brewPath = true;
+    this.line('(아무 말 없으면 성공이야! 이제 이 창에서 brew 를 쓸 수 있어)', 'dim');
+  };
+
+  /* 설치된 도구 패널 */
+  TerminalSim.prototype.renderPkgs = function () {
+    var st = this.pkg[this.os], win = this.os === 'win', self = this, prev = this._pkgPrev || {}, now = {};
+    function row(key, label, state) {
+      now[key] = state;
+      var txt = state === 'ready' ? '✅ 사용 가능' : state === 'newwin' ? '🔄 설치됨 · 새 창 필요' : state === 'nopath' ? '⚠️ 설치됨 · 길(PATH) 등록 전' : '⬜ 없음';
+      var fresh = prev[key] !== undefined && prev[key] !== state;
+      return '<li class="pk ' + (state || 'none') + (fresh ? ' fresh' : '') + '"><span>' + label + '</span><span class="st">' + txt + '</span></li>';
+    }
+    var h = '<div class="thead">📦 이 ' + (win ? 'PC' : '맥') + '에 설치된 도구</div><ul class="pkgs">';
+    if (!win) h += row('brew', '🍺 Homebrew', st.brew ? (st.brewPath ? 'ready' : 'nopath') : null);
+    [['node', '🟩 Node.js'], ['git', '🌿 Git'], ['vscode', '📝 VS Code'], ['gh', '🐙 GitHub CLI'], ['claude', '🤖 Claude Code']].forEach(function (r) {
+      var s = st.installed[r[0]] || (r[0] === 'node' ? st.installed.nodecur : null) || null;
+      h += row(r[0], r[1], s);
+    });
+    h += '</ul><div class="small muted" style="margin-top:8px">버전 숫자는 전부 연습용 예시야.</div>';
+    this.treeEl.innerHTML = h;
+    this._pkgPrev = now;
+    void self;
+  };
+
   /* ---------------- 폴더 트리 ---------------- */
   TerminalSim.prototype.renderTree = function () {
     if (!this.treeEl) return;
+    if (this.opts.panel === 'pkgs') { this.renderPkgs(); return; }
     var self = this, win = this.os === 'win';
     function walk(node, segs, label) {
       var p = segs.join('/');
@@ -579,7 +923,7 @@
     }).join('') + '</div>';
     if (this.mIdx >= all) {
       this.missionEl.className = 'mission success';
-      this.missionEl.innerHTML = '<div class="mhead"><div><div class="mlabel">미션 완료</div><div class="mgoal">🎉 ' + all + '개 전부 성공! 윈도우↔맥을 바꿔서 한 번 더 쳐봐도 좋아.</div></div>' + chips + '</div>';
+      this.missionEl.innerHTML = '<div class="mhead"><div><div class="mlabel">미션 완료</div><div class="mgoal">🎉 ' + all + '개 전부 성공!' + (this.opts.lockOs ? ' 더 해보고 싶으면 <code>help</code> 로 다른 명령도 시험해 봐.' : ' 윈도우↔맥을 바꿔서 한 번 더 쳐봐도 좋아.') + '</div></div>' + chips + '</div>';
       return;
     }
     var cur = this.missions[this.mIdx].m, hints = cur.hints[this.os] || cur.hints.win;
@@ -596,7 +940,12 @@
   TerminalSim.prototype.checkMission = function () {
     if (!this.missions.length || this.mIdx >= this.missions.length) return;
     var self = this, cur = this.missions[this.mIdx];
-    var s = { fs: this.fs, cwd: this.cwd, last: this.last, os: this.os, cwdIs: function (segs) { var c = self.fs.canon(segs); return !!c && sameSegs(c, self.cwd); } };
+    var s = {
+      fs: this.fs, cwd: this.cwd, last: this.last, os: this.os, pkg: this.pkg[this.os], home: this.fs.home,
+      cwdIs: function (segs) { var c = self.fs.canon(segs); return !!c && sameSegs(c, self.cwd); },
+      at: function (p) { return self.fs.find(self.fs.home.concat(p.split('/'))); },  // 홈 기준 경로로 찾기
+      inHome: function (p) { return s.cwdIs(self.fs.home.concat(p ? p.split('/') : [])); }
+    };
     if (cur.m.check(s)) {
       cur.done = true;
       if (CC.store) { CC.store.markMission(cur.id); CC.store.addXp(5); }

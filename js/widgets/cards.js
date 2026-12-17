@@ -116,10 +116,134 @@
       return el;
     },
 
-    /* 가짜 터미널 + 미션 */
+    /* 가짜 터미널 + 미션
+       card.seed  = 미리 깔아둘 파일 [{p:'projects/a.txt', c:'내용'}, {p:'projects/temp', dir:true}]  (홈 기준)
+       card.start = 시작 폴더 (홈 기준, 예: 'projects')
+       card.os    = 'win' | 'mac' 이면 그 OS로 고정
+       card.panel = 'pkgs' 이면 폴더 그림 대신 "설치된 도구" 패널
+       card.pkg   = 처음부터 설치돼 있는 도구 { win:{installed:['git']}, mac:{brew:false} } */
     terminal: function (card, ctx) {
       var el = CC.el('<div>' + head(card) + '<div class="tsim"></div></div>');
-      new CC.TerminalSim(el.querySelector('.tsim'), { missions: card.missions, onAllDone: function () { ctx.done({ xp: 20 }); } });
+      new CC.TerminalSim(el.querySelector('.tsim'), {
+        missions: card.missions, seed: card.seed, lockOs: card.os, panel: card.panel, pkg: card.pkg,
+        startCwd: card.start ? ['Users', 'me'].concat(card.start.split('/')) : null,
+        onAllDone: function () { ctx.done({ xp: 20 }); }
+      });
+      return el;
+    },
+
+    /* 명령어 줄 펼치기: 줄을 눌러야 뜻·결과가 열린다. 윈도우/맥 전환 가능
+       cmds: [{ win:'dir', mac:'ls', say:'뜻', also:{win:'ls · gci'}, out:{win:'…', mac:'…'}, tip:'…', danger:true }] */
+    cmds: function (card, ctx) {
+      var os = CC.store.get().termOs || 'win', opened = {};
+      var el = CC.el('<div>' + head(card) +
+        '<div class="cmd-os"><div class="seg" role="group" aria-label="운영체제 선택"><button type="button" data-os="win">🪟 Windows</button><button type="button" data-os="mac">🍎 Mac</button></div>' +
+        '<span class="small muted">👆 줄을 하나씩 눌러서 열어 봐</span></div><div class="cmdlist"></div>' +
+        (card.after ? '<div class="callout" style="margin-top:14px">' + md(card.after) + '</div>' : '') + '</div>');
+      var list = el.querySelector('.cmdlist');
+      // 문자열이면 공통, {win, mac} 이면 지금 OS 것만 (없으면 빈칸)
+      function pick(v) { return v == null ? '' : typeof v === 'string' ? v : (v[os] || ''); }
+      function render() {
+        el.querySelectorAll('[data-os]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-os') === os); });
+        list.innerHTML = card.cmds.map(function (c, i) {
+          var o = opened[i], also = pick(c.also), out = pick(c.out), tip = pick(c.tip);
+          return '<div class="cmdrow' + (o ? ' open' : '') + (c.danger ? ' danger' : '') + '" data-i="' + i + '" tabindex="0" role="button" aria-expanded="' + !!o + '">' +
+            '<div class="cmdtop"><code class="big">' + CC.esc(pick(c)) + '</code><span class="say">' + (o ? CC.mdInline(c.say) : '❓ 무슨 뜻일까?') + '</span></div>' +
+            (o ? '<div class="cmdmore">' +
+              (out ? '<pre class="mini-term ' + os + '">' + CC.esc(out) + '</pre>' : '') +
+              (also ? '<div class="small muted">같은 뜻: ' + CC.mdInline(also) + '</div>' : '') +
+              (tip ? '<div class="small cmdtip">' + CC.mdInline(tip) + '</div>' : '') + '</div>' : '') +
+            '</div>';
+        }).join('');
+      }
+      function open(i) {
+        if (opened[i]) return;
+        opened[i] = true; render();
+        if (Object.keys(opened).length === card.cmds.length) ctx.done();
+      }
+      list.addEventListener('click', function (e) { if (e.target.closest('.term')) return; var r = e.target.closest('.cmdrow'); if (r) open(+r.getAttribute('data-i')); });
+      list.addEventListener('keydown', function (e) { var r = e.target.closest('.cmdrow'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(+r.getAttribute('data-i')); } });
+      el.querySelectorAll('[data-os]').forEach(function (b) {
+        b.addEventListener('click', function () { os = b.getAttribute('data-os'); CC.store.set('termOs', os); render(); });
+      });
+      render();
+      return el;
+    },
+
+    /* 짝맞추기: 왼쪽 하나 → 오른쪽 하나 누르기
+       labels: ['🪟 윈도우', '🍎 맥'], pairs: [{a:'dir', b:'ls'}] */
+    match: function (card, ctx) {
+      var el = CC.el('<div>' + head(card) + '<div class="match"><div class="mcol" data-side="a"></div><div class="mcol" data-side="b"></div></div><div class="match-msg small"></div></div>');
+      var colA = el.querySelector('[data-side="a"]'), colB = el.querySelector('[data-side="b"]'), msg = el.querySelector('.match-msg');
+      var sel = null, left = card.pairs.length;
+      function shuffle(arr) { var a = arr.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+      var idx = card.pairs.map(function (_, i) { return i; });
+      colA.innerHTML = '<div class="mlab">' + CC.esc(card.labels[0]) + '</div>' + shuffle(idx).map(function (i) { return '<button type="button" class="mbtn" data-k="' + i + '" data-s="a"><code>' + CC.esc(card.pairs[i].a) + '</code></button>'; }).join('');
+      colB.innerHTML = '<div class="mlab">' + CC.esc(card.labels[1]) + '</div>' + shuffle(idx).map(function (i) { return '<button type="button" class="mbtn" data-k="' + i + '" data-s="b"><code>' + CC.esc(card.pairs[i].b) + '</code></button>'; }).join('');
+      el.querySelector('.match').addEventListener('click', function (e) {
+        var b = e.target.closest('.mbtn');
+        if (!b || b.classList.contains('matched')) return;
+        if (!sel || sel.getAttribute('data-s') === b.getAttribute('data-s')) {
+          if (sel) sel.classList.remove('armed');
+          sel = b; b.classList.add('armed'); msg.textContent = '이제 반대쪽에서 짝을 골라!'; msg.className = 'match-msg small';
+          return;
+        }
+        var a = sel; sel = null; a.classList.remove('armed');
+        if (a.getAttribute('data-k') === b.getAttribute('data-k')) {
+          a.classList.add('matched'); b.classList.add('matched'); a.disabled = b.disabled = true;
+          var p = card.pairs[+b.getAttribute('data-k')];
+          msg.innerHTML = '✅ ' + (p.why ? CC.mdInline(p.why) : '짝 성공!'); msg.className = 'match-msg small good';
+          if (--left === 0) {
+            msg.innerHTML = '🎉 ' + CC.mdInline(card.done || '전부 맞혔어!'); CC.confetti(el.querySelector('.match'));
+            ctx.done();
+          }
+        } else {
+          [a, b].forEach(function (x) { x.classList.remove('shake'); void x.offsetWidth; x.classList.add('shake'); });
+          msg.textContent = '🤔 그 둘은 짝이 아니야. 다시!'; msg.className = 'match-msg small bad';
+        }
+      });
+      return el;
+    },
+
+    /* 직접 쳐보기 퀴즈: 상황을 보고 명령어를 입력
+       items: [{ q:'상황', win:['dir','ls'], mac:['ls'], hint:'…', praise:'…' }] */
+    typein: function (card, ctx) {
+      var os = CC.store.get().termOs || 'win', solved = {};
+      var el = CC.el('<div>' + head(card) +
+        '<div class="cmd-os"><div class="seg" role="group" aria-label="운영체제 선택"><button type="button" data-os="win">🪟 Windows</button><button type="button" data-os="mac">🍎 Mac</button></div>' +
+        '<span class="small muted os-tag"></span></div><div class="tlist"></div></div>');
+      var list = el.querySelector('.tlist');
+      function norm(v) { return v.trim().replace(/\s+/g, ' '); }
+      function has(arr, v, ci) { v = ci ? v.toLowerCase() : v; return (arr || []).some(function (a) { return (ci ? a.toLowerCase() : a) === v; }); }
+      function render() {
+        el.querySelectorAll('[data-os]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-os') === os); });
+        el.querySelector('.os-tag').textContent = os === 'win' ? '지금은 윈도우 PowerShell 기준' : '지금은 맥 터미널 기준';
+        list.innerHTML = card.items.map(function (c, i) {
+          return '<div class="challenge' + (solved[i] ? ' ok' : '') + '" data-i="' + i + '"><div class="body">' + md(c.q) + '</div>' +
+            '<div class="crow"><span class="tprompt ' + os + '">' + (os === 'win' ? 'PS&gt;' : '%') + '</span><input type="text" placeholder="명령어 입력" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="명령어 입력"' + (solved[i] ? ' disabled value="' + CC.esc(solved[i]) + '"' : '') + '>' +
+            '<button type="button" class="btn sm primary ok-btn"' + (solved[i] ? ' disabled' : '') + '>확인</button></div><div class="cmsg">' + (solved[i] ? '✅ ' + CC.mdInline(c.praise || '정답!') : '') + '</div></div>';
+        }).join('');
+        list.querySelectorAll('.challenge').forEach(function (box) {
+          var i = +box.getAttribute('data-i'), c = card.items[i], inp = box.querySelector('input'), m = box.querySelector('.cmsg');
+          function submit() {
+            var v = norm(inp.value); if (!v) return;
+            var win = os === 'win', other = win ? 'mac' : 'win';
+            if (has(c[os], v, win)) {
+              solved[i] = v; box.classList.add('ok'); inp.disabled = true; box.querySelector('.ok-btn').disabled = true;
+              m.innerHTML = '✅ ' + CC.mdInline(c.praise || '정답!'); CC.confetti(box);
+              if (Object.keys(solved).length === card.items.length) ctx.done();
+            } else if (!win && has(c.mac, v, true)) m.innerHTML = '🔠 거의 다 왔어! 맥 명령어는 <strong>소문자</strong>로 쳐.';
+            else if (has(c[other], v, true)) m.innerHTML = '🔄 그건 <strong>' + (win ? '맥' : '윈도우') + '</strong> 명령이야! 지금은 ' + (win ? '윈도우' : '맥') + ' 기준. (위에서 OS를 바꿔도 돼)';
+            else { m.innerHTML = '🤔 ' + CC.mdInline(c.hint || '한 번 더! 명령어 줄 펼치기 카드를 떠올려 봐.'); inp.select(); }
+          }
+          box.querySelector('.ok-btn').addEventListener('click', submit);
+          inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
+        });
+      }
+      el.querySelectorAll('[data-os]').forEach(function (b) {
+        b.addEventListener('click', function () { os = b.getAttribute('data-os'); CC.store.set('termOs', os); render(); });
+      });
+      render();
       return el;
     },
 

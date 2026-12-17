@@ -30,7 +30,7 @@
 ## 사용자 & 기기
 - 코딩 완전 초보, 본업 은행 FX 세일즈. 개발 용어 모름 → 쉬운 말 + 일상 비유.
 - 윈도우 PC(Claude 데스크톱 앱 Code 탭)와 맥(아이폰 앱 개발) 둘 다 사용. 이 저장소로 두 기기를 맞춘다.
-  - 저장소: GitHub 비공개 `health-tracker-3/claude-learn`, 브랜치 `main`
+  - 저장소: GitHub 비공개 `terry-app-develop/claude-learn`, 브랜치 `main`
   - 다른 기기에서 작업 시작 전 `git pull`, 끝나면 commit + push → 충돌 방지
 - 실행: `index.html` 더블클릭 (맥: `open index.html`). 진도는 브라우저마다 따로 저장.
 

@@ -10,7 +10,7 @@
 맥에서 Claude Code를 열고 이렇게 말하면 돼:
 
 ```text
-GitHub 비공개 저장소 health-tracker-3/claude-learn 을 ~/projects/claude-learn 에 clone 해줘.
+GitHub 비공개 저장소 terry-app-develop/claude-learn 을 ~/projects/claude-learn 에 clone 해줘.
 gh가 없으면 설치부터 도와줘. 명령어를 실행하기 전에 뭘 왜 하는지 한 줄씩 설명해줘.
 ```
 
@@ -21,7 +21,7 @@ gh가 없으면 설치부터 도와줘. 명령어를 실행하기 전에 뭘 왜
 |---|---|---|
 | 1 | `brew install gh` | GitHub 도구 설치 (Homebrew 필요) |
 | 2 | `gh auth login --web --git-protocol https` | GitHub 로그인 (브라우저에서 코드 입력) |
-| 3 | `gh repo clone health-tracker-3/claude-learn ~/projects/claude-learn` | 내려받기 |
+| 3 | `gh repo clone terry-app-develop/claude-learn ~/projects/claude-learn` | 내려받기 |
 | 4 | `open ~/projects/claude-learn` | Finder로 폴더 열기 |
 
 `brew: command not found` 가 나오면 Homebrew가 없는 거야 → 방법 A로.

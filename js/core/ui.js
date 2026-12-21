@@ -29,6 +29,9 @@
       if (lines.every(function (l) { return /^\s*- /.test(l); })) {
         return '<ul>' + lines.map(function (l) { return '<li>' + inline(CC.esc(l.replace(/^\s*- /, ''))) + '</li>'; }).join('') + '</ul>';
       }
+      if (lines.every(function (l) { return /^\s*\d+\. /.test(l); })) {
+        return '<ol>' + lines.map(function (l) { return '<li>' + inline(CC.esc(l.replace(/^\s*\d+\. /, ''))) + '</li>'; }).join('') + '</ol>';
+      }
       return '<p>' + lines.map(function (l) { return inline(CC.esc(l)); }).join('<br>') + '</p>';
     }).join('');
   }

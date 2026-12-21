@@ -298,5 +298,40 @@ window.MISSIONS = {
       win: ['먼저 한 칸 위(Documents)로 나가', '이름을 **따옴표**로 감싸: `"fx notes"`', '`cd ..` 다음에 `cd "fx notes"`'],
       mac: ['먼저 한 칸 위(Documents)로 나가', '이름을 **따옴표**로 감싸: `"fx notes"`', '`cd ..` 다음에 `cd "fx notes"` (`fx` + Tab 을 누르면 `fx\\ notes` 로 자동완성돼)']
     }
+  },
+
+  /* ===== P1-4 Claude Code 두 가지 사용법 (5개) — 시작: 홈, card.claude = true ===== */
+  'tw-cd': {
+    goal: '먼저 **버디챗 폴더**(projects/buddy-chat)로 들어가',
+    why: 'Claude는 켠 폴더를 기준으로 일해. 그래서 켜기 전에 폴더부터.',
+    check: function (s) { return !s.claude && s.inHome('projects/buddy-chat'); },
+    hints: {
+      win: ['지난 레슨의 경로 실력 발휘! 홈 기준으로 가면 한 줄', '`cd ~\\projects\\buddy-chat` (또는 `cd projects\\buddy-chat`)'],
+      mac: ['지난 레슨의 경로 실력 발휘! 홈 기준으로 가면 한 줄', '`cd ~/projects/buddy-chat` (또는 `cd projects/buddy-chat`)']
+    }
+  },
+  'tw-start': {
+    goal: '여기서 **Claude Code를 켜**',
+    why: '뒷문 입장! 명령은 딱 한 단어야.',
+    check: function (s) { return s.claude && s.last && s.last.canon === 'claude' && s.inHome('projects/buddy-chat'); },
+    hints: { win: ['프로그램 이름 그대로 쳐', '`claude`'], mac: ['프로그램 이름 그대로 쳐', '`claude`'] }
+  },
+  'tw-ask': {
+    goal: 'Claude에게 **이 프로젝트가 뭔지** 물어봐',
+    why: '공식 빠른 시작 문서가 추천하는 첫 질문이야.',
+    check: function (s) { return s.last && s.last.canon === 'claude-ask'; },
+    hints: { win: ['그냥 한국어로 물어보면 돼', '`이 프로젝트는 뭐야?`'], mac: ['그냥 한국어로 물어보면 돼', '`이 프로젝트는 뭐야?`'] }
+  },
+  'tw-exit': {
+    goal: 'Claude Code를 **끄고** 터미널로 돌아와',
+    why: '들어갔으면 나올 줄도 알아야지.',
+    check: function (s) { return !s.claude && s.last && s.last.canon === 'claude-exit'; },
+    hints: { win: ['슬래시(/)로 시작하는 명령이야', '`/exit` (또는 Ctrl+C 두 번)'], mac: ['슬래시(/)로 시작하는 명령이야', '`/exit` (또는 Ctrl+C 두 번)'] }
+  },
+  'tw-continue': {
+    goal: '방금 대화를 **이어서** 다시 켜',
+    why: '내일 다시 와서 "어제 하던 거 계속"할 때.',
+    check: function (s) { return s.claude && s.last && s.last.canon === 'claude' && /^(-c|--continue)$/.test(s.last.args && s.last.args[0] || ''); },
+    hints: { win: ['claude 뒤에 "continue(계속)"의 첫 글자 옵션', '`claude -c`'], mac: ['claude 뒤에 "continue(계속)"의 첫 글자 옵션', '`claude -c`'] }
   }
 };

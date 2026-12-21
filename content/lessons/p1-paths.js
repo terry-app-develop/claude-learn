@@ -210,7 +210,7 @@ window.LESSONS['p1-paths'] = {
         { say: '이제 `npm run dev` 가 server 폴더의 package.json을 찾아서 서버를 켜.', cmd: 'npm run dev', focus: ['buddy-chat/server/'] },
         { say: '🍎 맥에서 이어서 할 때: 절대경로는 컴퓨터마다 달라 (🪟 `C:\\Users\\내이름\\projects\\buddy-chat` / 🍎 `/Users/내이름/projects/buddy-chat`). 하지만 상대경로 `server/src/index.js` 는 **두 컴퓨터에서 똑같아.** 그래서 CLAUDE.md나 문서엔 상대경로로 적어.', focus: ['buddy-chat/CLAUDE.md'] }
       ],
-      done: '이제 어떤 파일이든 주소로 정확히 가리킬 수 있어. 다음 레슨(준비 중) **Claude Code 두 가지 사용법**에서 이 폴더를 Claude로 직접 열어 볼 거야.'
+      done: '이제 어떤 파일이든 주소로 정확히 가리킬 수 있어. 다음 레슨 **Claude Code 두 가지 사용법**에서 이 폴더를 Claude로 직접 열어 볼 거야.'
     },
     {
       type: 'boss',

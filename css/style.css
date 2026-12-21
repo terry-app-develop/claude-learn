@@ -780,3 +780,10 @@ details summary { cursor: pointer; }
 .search { background: var(--surface); }
 .gloss .row b, .term-pop .row b { font-size: 13px; padding-top: 2px; }
 .smap code, .cmdtip code, .challenge .body code { overflow-wrap: anywhere; word-break: break-all; }
+
+/* 가짜 터미널 속 Claude Code 흉내 */
+.terminal .cl-badge { color: #d97757; font-weight: 700; }
+.terminal .cl-say { color: #f5f5f7; }
+.terminal .cl-dot { color: #d97757; }
+.terminal .cl-say code { background: rgba(255,255,255,.1); padding: 0 4px; border-radius: 4px; }
+.terminal .dim { color: var(--term-dim); }

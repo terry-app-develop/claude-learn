@@ -210,7 +210,7 @@
     if (rs) rs.addEventListener('click', function () {
       self.fs = new VFS(); self.fs.on(function () { self.renderTree(); });
       self.resetPkg(); self.applySeed();
-      self.cwd = (o.startCwd || self.fs.home).slice(); self.out.innerHTML = ''; self.welcome(); self.updatePrompt(); self.renderTree(); self.input.focus();
+      self.claude = null; self.cwd = (o.startCwd || self.fs.home).slice(); self.out.innerHTML = ''; self.welcome(); self.updatePrompt(); self.renderTree(); self.input.focus();
     });
     this.body.addEventListener('click', function () { if (!getSelection().toString()) self.input.focus(); });
     // 힌트 속 `코드`를 누르면 입력창에 넣어준다 (긴 설치 명령 따라 치기용)
@@ -235,6 +235,7 @@
     this.updatePrompt();
   };
   TerminalSim.prototype.promptText = function () {
+    if (this.claude) return '> ';
     if (this.os === 'win') return 'PS ' + winPath(this.cwd) + '> ';
     // 맥 기본 프롬프트는 "지금 폴더 이름"만 보여주고, 홈이면 ~
     var base = sameSegs(this.cwd, this.fs.home) ? '~' : (this.cwd.length ? this.cwd[this.cwd.length - 1] : '/');
@@ -244,7 +245,7 @@
 
   TerminalSim.prototype.setOs = function (os) {
     if (os === this.os) return;
-    this.os = os;
+    this.os = os; this.claude = null;
     if (CC.store) CC.store.set('termOs', os);
     this.applyOs();
     this.line(os === 'win' ? '— 🪟 윈도우(PowerShell) 모드로 바꿨어 —' : '— 🍎 맥(zsh) 모드로 바꿨어. 맥 명령어로 쳐봐! —', 'info');
@@ -289,7 +290,9 @@
     else if (e.key === 'Tab') { e.preventDefault(); this.complete(); }
     else if (e.key === 'c' && e.ctrlKey && inp.selectionStart === inp.selectionEnd) {
       // 선택한 글자가 없을 때만 Ctrl+C = 입력 취소 (선택했으면 평소처럼 복사)
-      e.preventDefault(); this.html('<span class="p">' + esc(this.promptText()) + '</span>' + esc(inp.value) + '^C', 'cmd'); inp.value = '';
+      e.preventDefault();
+      if (this.claude) { this.claudeCtrlC(); return; }
+      this.html('<span class="p">' + esc(this.promptText()) + '</span>' + esc(inp.value) + '^C', 'cmd'); inp.value = '';
     }
     else if (e.key === 'l' && e.ctrlKey) { e.preventDefault(); this.out.innerHTML = ''; }
   };
@@ -317,6 +320,14 @@
     var line = raw.trim();
     if (!line) return;
     this.history.push(line); this.hIdx = this.history.length;
+    if (this.claude) {
+      this.claude.ctrlc = false;
+      this.last = this.claudeRun(line);
+      this.updatePrompt(); this.renderTree();
+      if (this.opts.onRun) this.opts.onRun(this, this.last);
+      this.checkMission();
+      return;
+    }
 
     this.lastRaw = line;
     var toks = tokenize(line, this.os), redirect = null, gt = toks.indexOf('>'), gtt = toks.indexOf('>>');
@@ -609,6 +620,7 @@
   TerminalSim.prototype.c_whoami = function () { this.line(this.os === 'win' ? 'my-pc\\me' : 'me'); };
   TerminalSim.prototype.c_claude = function (args) {
     if (this.opts.pkg) return this.c_bin(args, null, 'claude');
+    if (this.opts.claudeSim) return this.startClaude(args);
     this.line('(여기는 연습장이라 Claude Code가 없어. 진짜 터미널에서 claude 를 치면 실행돼. 파트 1 "Claude Code 두 가지 사용법"에서 자세히!)', 'info');
   };
   TerminalSim.prototype.c_help = function () {
@@ -622,6 +634,7 @@
       ['mkdir 이름', '폴더 만들기'], ['touch 이름', '빈 파일 만들기'], ['cat 파일이름', '파일 내용 보기'],
       ['open .', '지금 폴더를 Finder로 열기'], ['clear', '화면 지우기'], ['rm 이름', '⚠️ 삭제 (휴지통 안 거침)']
     ];
+    if (this.opts.claudeSim) rows = rows.slice(0, 3).concat([['claude', 'Claude Code 켜기 (연습장 흉내)'], ['claude -c', '이 폴더의 최근 대화 이어서 켜기'], ['claude -p "질문"', '한 번만 묻고 바로 끝내기'], ['claude --version', '버전 확인']]);
     if (this.opts.pkg) rows = rows.slice(0, 3).concat(win ? [
       ['winget search 이름', '패키지 찾기 (ID 확인)'], ['winget install --id ID -e', '설치'], ['winget list', '설치된 목록'],
       ['winget upgrade', '업데이트 확인 (--all = 전부)'], ['winget uninstall --id ID', '삭제'], ['node -v', '버전 확인 = 설치 확인'], ['exit', '창 닫기 (연습장: 새 창 열기)']
@@ -681,7 +694,7 @@
     var st = this.pkg[this.os];
     Object.keys(st.installed).forEach(function (k) { if (st.installed[k] === 'newwin') st.installed[k] = 'ready'; });
     if (this.os === 'mac') st.brewPath = st.brew && st.brewProfile;
-    this.out.innerHTML = '';
+    this.out.innerHTML = ''; this.claude = null;
     this.cwd = (this.opts.startCwd || this.fs.home).slice();
     this.line('— 창을 닫고 새 ' + (this.os === 'win' ? 'PowerShell' : '터미널') + ' 창을 열었어 —', 'info');
     this.welcome();
@@ -1133,7 +1146,7 @@
     if (!this.missions.length || this.mIdx >= this.missions.length) return;
     var self = this, cur = this.missions[this.mIdx];
     var s = {
-      fs: this.fs, cwd: this.cwd, last: this.last, os: this.os, pkg: this.pkg[this.os], home: this.fs.home,
+      fs: this.fs, cwd: this.cwd, last: this.last, os: this.os, claude: !!this.claude, pkg: this.pkg[this.os], home: this.fs.home,
       cwdIs: function (segs) { var c = self.fs.canon(segs); return !!c && sameSegs(c, self.cwd); },
       at: function (p) { return self.fs.find(self.fs.home.concat(p.split('/'))); },  // 홈 기준 경로로 찾기
       inHome: function (p) { return s.cwdIs(self.fs.home.concat(p ? p.split('/') : [])); }
@@ -1151,6 +1164,77 @@
       var hints = cur.m.hints[this.os] || cur.m.hints.win;
       if (this.fails >= 2 && this.hintLevel < hints.length) { this.hintLevel++; this.fails = 0; this.renderMission(); }
     }
+  };
+
+  /* ---------------- Claude Code 흉내 (card.claude = true 일 때) ----------------
+     진짜 화면을 그대로 베끼지 않고, "켜기 · 말 걸기 · 끄기 · 이어 켜기" 흐름만 연습한다. */
+  TerminalSim.prototype.herePath = function () { return this.os === 'win' ? winPath(this.cwd) : macPath(this.cwd); };
+  TerminalSim.prototype.startClaude = function (args) {
+    var a = args[0] || '';
+    if (/^(-v|--version)$/.test(a)) { this.line(VERS.claude); return { ok: true, canon: 'claude' }; }
+    if (a === '-p' || a === '--print') {
+      var q = args.slice(1).join(' ');
+      if (!q) { this.err('(질문이 없어. 예: claude -p "이 프로젝트 뭐야?")'); return { ok: false, canon: 'claude' }; }
+      this.claudeAnswer(q);
+      this.line('(-p 는 한 번 답하고 바로 끝나. 그래서 프롬프트가 터미널로 돌아왔어)', 'dim');
+      return { ok: true, canon: 'claude-print' };
+    }
+    this.claude = { ctrlc: false };
+    this.html('<span class="cl-badge">✻ Claude Code</span> <span class="dim">(연습장 흉내 · 진짜 화면과 조금 달라)</span>', 'info');
+    this.line('작업 폴더: ' + this.herePath(), 'dim');
+    if (a === '-c' || a === '--continue') this.line('↺ 이 폴더의 가장 최근 대화를 이어서 시작했어.', 'info');
+    if (sameSegs(this.cwd, this.fs.home)) this.hint('지금 **홈 폴더**에서 켰어. 보통은 프로젝트 폴더로 먼저 들어가서 켜. Claude는 켠 폴더를 기준으로 일하거든.');
+    this.line('Claude에게 말을 걸어 봐. 끝낼 땐 /exit (도움말 /help)', 'dim');
+    return { ok: true, canon: 'claude', args: args };
+  };
+  TerminalSim.prototype.claudeSay = function (text) { this.html('<span class="cl-dot">●</span> ' + CC.mdInline(text), 'cl-say'); };
+  TerminalSim.prototype.claudeAnswer = function (q) {
+    var node = this.fs.find(this.cwd), names = node && node.type === 'dir' ? Object.keys(node.children).sort() : [];
+    if (/뭐|무슨|무엇|what|설명|구조|소개|요약|프로젝트/i.test(q)) {
+      if (!names.length) { this.claudeSay('이 폴더는 비어 있어요. 무엇을 만들고 싶은지 알려 주세요.'); return 'claude-ask'; }
+      var shown = names.map(function (n) { return '`' + n + (node.children[n].type === 'dir' ? '/' : '') + '`'; }).join(', ');
+      var lower = names.map(function (n) { return n.toLowerCase(); });
+      var guess = lower.indexOf('ios') >= 0 && lower.indexOf('server') >= 0 ? ' 아이폰 앱(`ios/`)과 서버(`server/`)로 나뉜 **채팅앱 프로젝트**로 보여요.' + (lower.indexOf('claude.md') >= 0 ? ' `CLAUDE.md` 에 규칙이 적혀 있네요.' : '') : '';
+      this.claudeSay('이 폴더에는 ' + shown + ' 가 있어요.' + guess);
+      this.line('(연습장 Claude는 폴더 목록만 보고 정해진 답을 해. 진짜 Claude는 파일 내용까지 읽고 대답해)', 'dim');
+      return 'claude-ask';
+    }
+    this.claudeSay('알겠어요! (연습장 Claude는 여기까지만 흉내 내. 진짜 Claude는 파일을 읽고, 고치기 전에 허락을 물어봐)');
+    return 'claude-say';
+  };
+  TerminalSim.prototype.claudeRun = function (line) {
+    var low = line.toLowerCase(), first = low.split(/\s+/)[0];
+    if (low === '/exit') { this.exitClaude(); return { cmd: '/exit', canon: 'claude-exit', ok: true, args: [] }; }
+    if (low === '/help') {
+      this.line(['/help     도움말', '/exit     Claude Code 끝내기 (Ctrl+C 두 번도 돼)', '/clear    대화 비우고 새로 시작', '/resume   이전 대화 골라서 이어가기', '(연습장에선 이 네 개만 흉내 내)'].join('\n'));
+      return { cmd: line, canon: 'claude-help', ok: true, args: [] };
+    }
+    if (low === '/clear') { this.line('(대화를 비웠어. 새 대화 시작)', 'info'); return { cmd: line, canon: 'claude-clear', ok: true, args: [] }; }
+    if (low === '/resume') { this.line('(연습장엔 저장된 이전 대화가 없어. 진짜에선 목록이 떠서 고를 수 있어)', 'info'); return { cmd: line, canon: 'claude-resume', ok: true, args: [] }; }
+    if (low.charAt(0) === '/') { this.line('(연습장에선 /help · /exit · /clear · /resume 만 흉내 내)', 'dim'); return { cmd: line, canon: 'claude-slash', ok: false, args: [] }; }
+    if (low.charAt(0) === '!') { this.line('(연습장에선 생략. 진짜 Claude Code에선 `! git status` 처럼 앞에 ! 를 붙이면 터미널 명령이 바로 실행돼)', 'dim'); return { cmd: line, canon: 'claude-bang', ok: true, args: [] }; }
+    if ((this.os === 'win' ? WIN : MAC)[first] && first !== 'claude' && first !== 'help') {
+      this.claudeSay('지금은 **Claude랑 대화하는 칸**이에요. 터미널 명령을 치려면 먼저 `/exit` 로 나가 주세요.');
+      return { cmd: line, canon: 'claude-say', ok: false, args: [] };
+    }
+    return { cmd: line, canon: this.claudeAnswer(line), ok: true, args: [] };
+  };
+  TerminalSim.prototype.claudeCtrlC = function () {
+    var inp = this.input;
+    this.html('<span class="p">&gt; </span>' + esc(inp.value) + '^C', 'cmd'); inp.value = '';
+    if (this.claude.ctrlc) {
+      this.exitClaude();
+      this.last = { cmd: '^C', canon: 'claude-exit', ok: true, args: [] };
+      this.updatePrompt(); this.checkMission();
+      return;
+    }
+    this.claude.ctrlc = true;
+    this.line('(Ctrl+C를 한 번 더 누르면 Claude Code가 꺼져)', 'dim');
+  };
+  TerminalSim.prototype.exitClaude = function () {
+    this.claude = null;
+    this.line('(Claude Code를 끝냈어. 다시 터미널 명령을 칠 수 있어)', 'info');
+    this.updatePrompt();
   };
 
   TerminalSim.prototype.focus = function () { this.input.focus({ preventScroll: true }); };

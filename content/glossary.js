@@ -291,5 +291,23 @@ window.GLOSSARY = {
     def: '윈도우 PowerShell이 스크립트(.ps1) 실행을 허용할지 정하는 보안 설정. 일반 윈도우 PC는 기본적으로 막혀 있다.',
     analogy: '회사 출입 규정. 기본은 "외부인 출입 금지", 필요하면 "사내 직원은 통과"로 바꾼다.',
     example: 'Set-ExecutionPolicy -Scope CurrentUser RemoteSigned'
+  },
+  root: {
+    term: '루트 (맨 꼭대기)',
+    def: '모든 폴더가 시작되는 맨 위 자리. 윈도우는 C:\\, 맥은 / 하나.',
+    analogy: '주소의 "대한민국". 모든 주소가 여기서 시작한다.',
+    example: '윈도우 cd \\ → C:\\  /  맥 cd / → /'
+  },
+  drive: {
+    term: '드라이브 (C:)',
+    def: '윈도우에서 저장 장치마다 붙이는 알파벳 이름. 보통 C: 가 기본 저장소.',
+    analogy: '주소의 "도시". 같은 Users 동네라도 C: 시와 D: 시는 다른 곳.',
+    example: 'C:\\Users\\me (맥에는 드라이브 글자가 없고 / 에서 시작)'
+  },
+  tabcomplete: {
+    term: 'Tab 자동완성',
+    def: '이름 앞 몇 글자를 치고 Tab 키를 누르면 터미널이 나머지를 채워 주는 기능.',
+    analogy: '휴대폰 연락처에서 "김" 까지만 쳐도 이름이 뜨는 것.',
+    example: 'cd Doc + Tab → cd Documents'
   }
 };

@@ -14,7 +14,7 @@ window.CURRICULUM = [
       { id: 'p1-commands', title: '기본 명령어 10개', status: 'ready', mins: 15,
         learn: 'pwd · ls/dir · cd · mkdir · New-Item/touch · cat · explorer/open · cls/clear · rm(위험!)',
         teaser: '미션 12개 · 짝맞추기 · 직접 쳐보기' },
-      { id: 'p1-paths', title: '경로 완전 정복', status: 'locked', mins: 10,
+      { id: 'p1-paths', title: '경로 완전 정복', status: 'ready', mins: 12,
         learn: '절대/상대경로 · ~ · . 과 .. · \\ 와 / · C:\\Users\\내이름 구조' },
       { id: 'p1-two-ways', title: 'Claude Code 두 가지 사용법', status: 'locked', mins: 10,
         learn: '데스크톱 앱 Code 탭 vs 터미널(CLI) · 설치 · claude 실행 · 종료' }

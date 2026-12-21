@@ -333,7 +333,7 @@ main { max-width: 980px; margin: 0 auto; padding: 40px 24px 96px; outline: none;
 .sort-item.picked { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .sort-item.placed { cursor: default; background: var(--good-soft); border-color: transparent; color: var(--ink); animation: pop .3s; }
 .sort-item.nope { animation: shake .35s; border-color: var(--bad); }
-.sort-buckets { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.sort-buckets { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
 .bucket {
   min-height: 132px; padding: 14px; border-radius: var(--r); border: 1.5px dashed var(--line); background: transparent;
   display: flex; flex-direction: column; gap: 10px; transition: border-color .15s, background .15s;
@@ -779,3 +779,4 @@ details summary { cursor: pointer; }
 .page-head p, .page-head .callout { max-width: 44em; }
 .search { background: var(--surface); }
 .gloss .row b, .term-pop .row b { font-size: 13px; padding-top: 2px; }
+.smap code, .cmdtip code, .challenge .body code { overflow-wrap: anywhere; word-break: break-all; }

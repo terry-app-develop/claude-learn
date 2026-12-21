@@ -244,5 +244,59 @@ window.MISSIONS = {
     why: 'localhost 주소가 나오면 성공. 내 컴퓨터 안에 웹사이트가 열린 거야.',
     check: function (s) { return s.last && s.last.ok && /^npm/i.test(s.last.cmd) && s.last.args[1] === 'dev'; },
     hints: { win: ['↑ 키를 누르면 아까 친 명령이 다시 나와!', '`npm run dev`'], mac: ['↑ 키를 누르면 아까 친 명령이 다시 나와!', '`npm run dev`'] }
+  },
+
+  /* ===== P1-3 경로 완전 정복 (5개) — 시작: projects/buddy-chat ===== */
+  'pa-home': {
+    goal: '어디에 있든 **홈 폴더**(me)로 한 번에 돌아가',
+    why: '길을 잃었을 때 "집으로!" 한 마디.',
+    check: function (s) {
+      if (!s.last || s.last.canon !== 'cd' || !s.inHome('')) return false;
+      var a = s.last.args[0];
+      return a ? /^~[\\\/]?$/.test(a) : s.os === 'mac';
+    },
+    hints: {
+      win: ['홈 폴더의 별명은 물결 모양 기호야 (숫자 1 왼쪽 키 + Shift)', '`cd ~`'],
+      mac: ['홈 폴더의 별명은 물결 모양 기호야 (숫자 1 왼쪽 키 + Shift)', '`cd ~` (맥은 그냥 `cd` 만 쳐도 홈으로 가)']
+    }
+  },
+  'pa-abs': {
+    goal: '**절대경로**로 my-app 폴더에 한 번에 들어가',
+    why: '맨 꼭대기부터 다 쓰면 지금 어디 있든 상관없이 도착해.',
+    check: function (s) { return s.last && s.last.canon === 'cd' && s.inHome('projects/my-app') && /^([a-z]:|[\\\/])/i.test(s.last.args[0] || ''); },
+    hints: {
+      win: ['맨 꼭대기 **C:** 부터 시작해서 칸마다 `\\`', 'C: › Users › me › projects › my-app', '`cd C:\\Users\\me\\projects\\my-app`'],
+      mac: ['맨 꼭대기 **/** 부터 시작해서 칸마다 `/`', '/ › Users › me › projects › my-app', '`cd /Users/me/projects/my-app`']
+    }
+  },
+  'pa-up2': {
+    goal: '한 줄로 **두 칸 위**(me 폴더)까지 올라가',
+    why: '`cd ..` 를 두 번 치는 대신 한 번에.',
+    check: function (s) { return s.last && s.last.canon === 'cd' && s.inHome('') && /^\.\.[\\\/]\.\.[\\\/]?$/.test(s.last.args[0] || ''); },
+    hints: {
+      win: ['`..` 를 두 번 이어 붙여. 사이엔 칸 구분 기호', '`cd ..\\..` (PowerShell은 `cd ../..` 도 알아들어)'],
+      mac: ['`..` 를 두 번 이어 붙여. 사이엔 `/`', '`cd ../..`']
+    }
+  },
+  'pa-rel': {
+    goal: '**상대경로**로 Documents 안의 reports 폴더까지 한 줄로 들어가',
+    why: '여러 칸도 한 번에. 지금 위치(me)부터 차례로 적으면 돼.',
+    check: function (s) {
+      var a = s.last && s.last.args[0] || '';
+      return !!s.last && s.last.canon === 'cd' && s.inHome('Documents/reports') && !/^([a-z]:|[\\\/~])/i.test(a) && /[\\\/]/.test(a);
+    },
+    hints: {
+      win: ['지금 me 안이야. Documents › reports 순서로, 사이엔 `\\`', '`Doc` + Tab, `\\`, `rep` + Tab 으로 치면 편해', '`cd Documents\\reports`'],
+      mac: ['지금 me 안이야. Documents › reports 순서로, 사이엔 `/`', '`Doc` + Tab, `rep` + Tab 으로 치면 편해', '`cd Documents/reports`']
+    }
+  },
+  'pa-space': {
+    goal: '옆 폴더 **fx notes**(띄어쓰기 있음!)로 들어가',
+    why: '띄어쓰기 있는 이름은 터미널이 두 단어로 착각해.',
+    check: function (s) { return s.inHome('Documents/fx notes'); },
+    hints: {
+      win: ['먼저 한 칸 위(Documents)로 나가', '이름을 **따옴표**로 감싸: `"fx notes"`', '`cd ..` 다음에 `cd "fx notes"`'],
+      mac: ['먼저 한 칸 위(Documents)로 나가', '이름을 **따옴표**로 감싸: `"fx notes"`', '`cd ..` 다음에 `cd "fx notes"` (`fx` + Tab 을 누르면 `fx\\ notes` 로 자동완성돼)']
+    }
   }
 };

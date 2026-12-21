@@ -100,9 +100,10 @@
   function sameSegs(a, b) { return a.length === b.length && startsWith(a, b); }
   CC.paths = { resolve: resolve, winPath: winPath, macPath: macPath };
 
-  function tokenize(line) {
-    var out = [], re = /"([^"]*)"|'([^']*)'|(\S+)/g, m;
-    while ((m = re.exec(line))) out.push(m[1] != null ? m[1] : m[2] != null ? m[2] : m[3]);
+  // 맥(zsh)은 "fx\ notes" 처럼 \ 뒤 띄어쓰기를 이름의 일부로 본다. 윈도우에서 \ 는 경로 구분 기호.
+  function tokenize(line, os) {
+    var out = [], m, re = os === 'mac' ? /"([^"]*)"|'([^']*)'|((?:\\ |\S)+)/g : /"([^"]*)"|'([^']*)'|(\S+)/g;
+    while ((m = re.exec(line))) out.push(m[1] != null ? m[1] : m[2] != null ? m[2] : (os === 'mac' ? m[3].replace(/\\ /g, ' ') : m[3]));
     return out;
   }
   function lev(a, b) {
@@ -301,7 +302,12 @@
     if (!node || node.type !== 'dir') return;
     var low = namePart.toLowerCase();
     var hits = Object.keys(node.children).filter(function (k) { return k.toLowerCase().indexOf(low) === 0; });
-    if (hits.length === 1) this.input.value = before + dirPart + hits[0];
+    if (hits.length === 1) {
+      var name = hits[0];
+      // 띄어쓰기 있는 이름: PowerShell은 따옴표로 감싸고, zsh는 띄어쓰기 앞에 \ 를 붙인다
+      if (name.indexOf(' ') >= 0) this.input.value = before + (this.os === 'win' ? "'" + (dirPart || '.\\') + name + "'" : dirPart + name.replace(/ /g, '\\ '));
+      else this.input.value = before + dirPart + name;
+    }
     else if (hits.length > 1) this.line(hits.join('   '), 'dim');
   };
 
@@ -313,7 +319,7 @@
     this.history.push(line); this.hIdx = this.history.length;
 
     this.lastRaw = line;
-    var toks = tokenize(line), redirect = null, gt = toks.indexOf('>'), gtt = toks.indexOf('>>');
+    var toks = tokenize(line, this.os), redirect = null, gt = toks.indexOf('>'), gtt = toks.indexOf('>>');
     this.append = false;
     if (gtt >= 0) { redirect = toks[gtt + 1]; toks = toks.slice(0, gtt); this.append = true; }
     else if (gt >= 0) { redirect = toks[gt + 1]; toks = toks.slice(0, gt); }
@@ -412,8 +418,14 @@
   };
 
   TerminalSim.prototype.c_cd = function (args, _r, cmd) {
-    var target = this.splitFlags(args).rest[0];
+    var rest = this.splitFlags(args).rest, target = rest[0];
     if (!target) { if (this.os === 'mac') this.cwd = this.fs.home.slice(); return; }
+    if (rest.length > 1) {
+      if (this.os === 'win') this.err("Set-Location : '" + rest[1] + "' 인수를 허용하는 위치 매개 변수를 찾을 수 없습니다.");
+      else this.err('cd: string not in pwd: ' + rest[0]);
+      this.hint('이름에 **띄어쓰기**가 있으면 터미널은 단어 여러 개로 알아들어. 따옴표로 묶어: `cd "' + rest.join(' ') + '"`');
+      return { ok: false };
+    }
     var segs = resolve(this.cwd, target, this.os, this.fs.home);
     var node = this.fs.find(segs);
     if (!node) { this.notFound(this.os === 'win' ? cmd : 'cd', segs, target); return { ok: false }; }

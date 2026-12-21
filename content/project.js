@@ -36,6 +36,7 @@ window.PROJECT = {
   stages: [
     { lesson: 'p1-first-steps', title: '📁 프로젝트 폴더 만들기', desc: '터미널로 projects 안에 buddy-chat 폴더를 만들고 들어가.' },
     { lesson: 'p1-commands', title: '🧱 뼈대 세우기', desc: 'ios/ · server/ · docs/ 폴더와 README.md 만들기.' },
+    { lesson: 'p1-paths', title: '🧭 파일을 주소로 말하기', desc: 'Claude와 터미널에 buddy-chat 기준 상대경로로 파일을 정확히 가리키기.' },
     { lesson: 'p4-tools', title: '🛒 도구 장보기', desc: 'Git · Node.js · Claude Code 설치 (+ 맥은 Xcode).' },
     { lesson: 'p2-memory', title: '📝 CLAUDE.md · README 세팅', desc: 'Claude에게 줄 업무 매뉴얼과 사람용 안내판 쓰기.' },
     { lesson: 'p4-node', title: '🟩 서버 시작', desc: 'server/ 에서 npm init, express · socket.io 설치, npm run dev.' },

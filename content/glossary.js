@@ -327,5 +327,17 @@ window.GLOSSARY = {
     def: '세이브 타임라인을 갈래로 나눈 것. 본래 줄기는 그대로 두고 옆 갈래에서 따로 실험한다.',
     analogy: '게임에서 세이브 슬롯을 하나 더 만들어 다른 선택지를 해 보기.',
     example: '잘 되면 본래 줄기(main)에 합치고, 망하면 그 갈래만 버린다.'
+  },
+  github: {
+    term: 'GitHub',
+    def: 'Git 세이브를 인터넷에 보관하고 나누는 서비스. 금고 하나를 저장소(repository)라고 부른다.',
+    analogy: '여러 지점이 같이 쓰는 본점 금고.',
+    example: '회사 PC에서 git push → 집 맥에서 git pull.'
+  },
+  repo: {
+    term: '저장소 (repository, 레포)',
+    def: 'Git이 세이브를 관리하는 프로젝트 하나. 내 컴퓨터에도, GitHub에도 있을 수 있다.',
+    analogy: '프로젝트 하나 = 금고 하나.',
+    example: 'github.com/me/buddy-chat'
   }
 };

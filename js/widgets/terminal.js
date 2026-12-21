@@ -174,10 +174,20 @@
     this.resetPkg();
     this.applySeed();
     if (opts.lockOs) this.os = opts.lockOs;
+    if (opts.machines) this.os = 'win';
     this.build();
     var self = this;
     this.fs.on(function () { self.renderTree(); });
+    this.initMachines();
   }
+  /* 컴퓨터 2대 모드 (card.machines): 윈도우 PC와 맥이 폴더를 따로 갖고, GitHub(this.cloud)만 같이 본다 */
+  TerminalSim.prototype.initMachines = function () {
+    if (!this.opts.machines) return;
+    var self = this, mfs = new VFS(), home = mfs.home;
+    (this.opts.seedMac || []).forEach(function (s) { mfs.put(home.concat(s.p.split('/')), s.dir ? dir() : file(s.c || '')); });
+    mfs.on(function () { self.renderTree(); });
+    this.box = { win: { fs: this.fs, cwd: this.cwd }, mac: { fs: mfs, cwd: home.slice() } };
+  };
 
   TerminalSim.prototype.build = function () {
     var o = this.opts, self = this;
@@ -186,7 +196,8 @@
         '<div class="term-toolbar">' +
         (o.lockOs ? '<span class="chip">' + (o.lockOs === 'win' ? '🪟 윈도우 전용 실습' : '🍎 맥 전용 실습') + '</span>' :
           '<div class="seg" role="group" aria-label="운영체제 선택">' +
-          '<button type="button" data-os="win">🪟 Windows</button><button type="button" data-os="mac">🍎 Mac</button></div>') +
+          (o.machines ? '<button type="button" data-os="win">🪟 회사 PC</button><button type="button" data-os="mac">🍎 집 맥</button></div>' :
+          '<button type="button" data-os="win">🪟 Windows</button><button type="button" data-os="mac">🍎 Mac</button></div>')) +
         (this.ownFs ? '<button type="button" class="btn sm ghost reset">↺ 처음 상태로</button>' : '') + '</div>') +
       (this.missions.length ? '<div class="mission"></div>' : '') +
       '<div class="term-wrap' + (o.hideTree ? ' no-tree' : '') + '">' +
@@ -211,8 +222,9 @@
     });
     var rs = this.root.querySelector('.reset');
     if (rs) rs.addEventListener('click', function () {
+      if (self.box && self.os !== 'win') { self.os = 'win'; self.applyOs(); }
       self.fs = new VFS(); self.fs.on(function () { self.renderTree(); });
-      self.resetPkg(); self.applySeed();
+      self.resetPkg(); self.applySeed(); self.initMachines();
       self.claude = null; self.cwd = (o.startCwd || self.fs.home).slice(); self.out.innerHTML = ''; self.welcome(); self.updatePrompt(); self.renderTree(); self.input.focus();
     });
     this.body.addEventListener('click', function () { if (!getSelection().toString()) self.input.focus(); });
@@ -254,10 +266,12 @@
 
   TerminalSim.prototype.setOs = function (os) {
     if (os === this.os) return;
+    if (this.box) { this.box[this.os].cwd = this.cwd; this.fs = this.box[os].fs; this.cwd = this.box[os].cwd; }
     this.os = os; this.claude = null;
     if (CC.store) CC.store.set('termOs', os);
     this.applyOs();
-    this.line(os === 'win' ? '— 🪟 윈도우(PowerShell) 모드로 바꿨어 —' : '— 🍎 맥(zsh) 모드로 바꿨어. 맥 명령어로 쳐봐! —', 'info');
+    if (this.box) this.line(os === 'win' ? '— 🪟 회사 윈도우 PC 앞에 앉았어 (폴더도 이 PC 것) —' : '— 🍎 집 맥 앞에 앉았어. 이 맥엔 아직 버디챗 폴더가 없어! —', 'info');
+    else this.line(os === 'win' ? '— 🪟 윈도우(PowerShell) 모드로 바꿨어 —' : '— 🍎 맥(zsh) 모드로 바꿨어. 맥 명령어로 쳐봐! —', 'info');
     this.renderTree(); this.renderMission();
     this.input.focus();
   };
@@ -680,8 +694,10 @@
       var at = home.concat(gs.at.split('/'));
       fs.put(at.concat('.git'), dir());
       var snap = this.gitWork(at);
-      fs.repos = {}; fs.repos[at.join('/')] = { staged: {}, commits: gs.commits.map(function (m) { return { id: gitId(), msg: m, snap: snap }; }) };
+      fs.repos = {}; fs.repos[at.join('/')] = { staged: {}, remote: gs.remote || null, upstream: false, commits: gs.commits.map(function (m) { return { id: gitId(), msg: m, snap: snap }; }) };
     }
+    this.cloud = {};   // GitHub 흉내: { 'me/buddy-chat': { commits:[] } }
+    (this.opts.cloud || []).forEach(function (k) { this.cloud[k] = { commits: [] }; }, this);
   };
   // 이 실행 파일(bin)을 가진 패키지의 상태
   TerminalSim.prototype.binState = function (bin) {
@@ -698,6 +714,10 @@
   TerminalSim.prototype.c_bin = function (args, _r, name) {
     var bin = name.toLowerCase(), state = this.binState(bin), a = args[0] || '';
     if (bin === 'git' && this.opts.gitSim) return this.c_git(args);
+    if (bin === 'gh' && this.opts.gitSim && this.cloud) {
+      if (args[0] === 'repo' && args[1] === 'clone' && args[2]) return this.c_git(['clone', 'https://github.com/' + (args[2].indexOf('/') < 0 ? 'me/' + args[2] : args[2]) + '.git'].concat(args.slice(3)));
+      if (args[0] === 'auth') { this.line('✓ Logged in to github.com account me (연습장에선 이미 로그인돼 있다고 칠게)'); return { ok: true }; }
+    }
     if (state === 'ready') {
       if (/^(-v|--version|-version|version)$/i.test(a)) this.line(VERS[bin] || '1.0.0');
       else if (!a && bin === 'node') this.line('Welcome to Node.js ' + VERS.node + '.\nType ".help" for more information.\n> (연습장에선 바로 빠져나왔어. 진짜에선 Ctrl+C 두 번으로 나와)');
@@ -1166,7 +1186,7 @@
     if (!this.missions.length || this.mIdx >= this.missions.length) return;
     var self = this, cur = this.missions[this.mIdx];
     var s = {
-      fs: this.fs, cwd: this.cwd, last: this.last, os: this.os, git: this.gitInfo(), claude: !!this.claude, claudeMode: this.claude ? this.claude.mode : null, pkg: this.pkg[this.os], home: this.fs.home,
+      fs: this.fs, cwd: this.cwd, last: this.last, os: this.os, git: this.gitInfo(), cloud: this.cloudCount(), claude: !!this.claude, claudeMode: this.claude ? this.claude.mode : null, pkg: this.pkg[this.os], home: this.fs.home,
       cwdIs: function (segs) { var c = self.fs.canon(segs); return !!c && sameSegs(c, self.cwd); },
       at: function (p) { return self.fs.find(self.fs.home.concat(p.split('/'))); },  // 홈 기준 경로로 찾기
       inHome: function (p) { return s.cwdIs(self.fs.home.concat(p ? p.split('/') : [])); }
@@ -1257,6 +1277,7 @@
       this.hint('이 폴더에 **.git** 이라는 숨은 폴더가 생겼어. 세이브가 전부 여기 저장돼. (오른쪽 폴더 그림!)');
       return ok;
     }
+    if (sub === 'clone') return this.gitClone(rest);
     if (sub === 'config') { this.line('(설정 저장됨. 연습장에선 이름·이메일이 이미 설정돼 있다고 칠게)', 'dim'); return ok; }
     var g = this.gitRoot();
     if (!g) {
@@ -1353,9 +1374,106 @@
       return { ok: true, canon: 'git', sub: 'restore' };
     }
     if (/^(branch|switch|checkout|merge)$/.test(sub)) { this.line('(연습장에선 생략. 브랜치는 이 레슨의 애니메이션 카드에서 봐!)', 'dim'); return { ok: true, canon: 'git', sub: sub }; }
-    if (/^(push|pull|clone|remote|fetch)$/.test(sub)) { this.line('(연습장에선 생략. ' + sub + ' 은 다음 레슨 "GitHub = 클라우드 백업"에서!)', 'dim'); return { ok: true, canon: 'git', sub: sub }; }
+    if (/^(push|pull|remote|fetch)$/.test(sub)) {
+      if (!this.cloud || !Object.keys(this.cloud).length) { this.line('(연습장에선 생략. 레슨 "GitHub = 클라우드 백업"에서 해 봐!)', 'dim'); return { ok: true, canon: 'git', sub: sub }; }
+      return this.gitRemoteCmd(g, sub, rest);
+    }
     this.err("git: '" + sub + "' is not a git command. See 'git --help'.");
     return bad;
+  };
+
+  /* ---- GitHub 흉내: remote · push · pull · clone ---- */
+  function repoKey(url) { var m = String(url || '').match(/github\.com[\/:]([^\/\s]+)\/([^\/\s]+?)(\.git)?\/?$/); return m ? m[1] + '/' + m[2] : null; }
+  function isPrefix(a, b) { if (a.length > b.length) return false; for (var i = 0; i < a.length; i++) if (a[i].id !== b[i].id) return false; return true; }
+  TerminalSim.prototype.cloudCount = function () { if (!this.cloud) return null; var k = Object.keys(this.cloud)[0]; return k ? this.cloud[k].commits.length : null; };
+  TerminalSim.prototype.gitCheckout = function (segs, oldSnap, newSnap) {
+    var fs = this.fs;
+    Object.keys(oldSnap || {}).forEach(function (k) { if (!has(newSnap, k)) { var parts = k.split('/'); fs.remove(segs.concat(parts.slice(0, -1)), parts[parts.length - 1]); } });
+    Object.keys(newSnap).forEach(function (k) { fs.put(segs.concat(k.split('/')), file(newSnap[k])); });
+    fs.emit();
+  };
+  TerminalSim.prototype.gitLogin = function () {
+    var b = this.loggedIn || (this.loggedIn = {});
+    if (b[this.os]) return;
+    b[this.os] = true;
+    this.line('(이 컴퓨터에서 처음 GitHub에 접속해서 로그인 창이 떴다고 칠게. 진짜로는 GitHub 비밀번호가 아니라 브라우저 로그인이나 토큰으로 들어가)', 'dim');
+  };
+  TerminalSim.prototype.gitRemoteCmd = function (g, sub, rest) {
+    var repo = g.repo, ok = { ok: true, canon: 'git', sub: sub }, bad = { ok: false, canon: 'git', sub: sub };
+    if (sub === 'remote') {
+      if (rest[0] === 'add') {
+        if (rest[1] !== 'origin' || !rest[2]) { this.err('usage: git remote add <name> <url>'); this.hint('예) `git remote add origin https://github.com/me/buddy-chat.git`'); return bad; }
+        if (repo.remote) { this.err('error: remote origin already exists.'); this.hint('이미 연결돼 있어. `git remote -v` 로 주소를 확인해 봐.'); return bad; }
+        repo.remote = rest[2]; this.line('(조용하면 성공. 이 폴더가 GitHub 저장소와 연결됐어)', 'dim'); return ok;
+      }
+      if (!repo.remote) { this.line('(연결된 GitHub 저장소가 없어서 아무것도 안 나와)', 'dim'); return ok; }
+      if (rest[0] === '-v') this.line('origin\t' + repo.remote + ' (fetch)\norigin\t' + repo.remote + ' (push)'); else this.line('origin');
+      this.line('(origin = "원래 저장소"라는 별명. 이 폴더가 GitHub의 이 주소와 연결돼 있다는 뜻)', 'dim');
+      return ok;
+    }
+    if (!repo.remote) { this.err(sub === 'push' ? "fatal: No configured push destination." : "fatal: 'origin' does not appear to be a git repository"); this.hint('먼저 GitHub 저장소와 연결해야 해: `git remote add origin 주소`'); return bad; }
+    var key = repoKey(repo.remote), cl = key && this.cloud[key];
+    if (!cl) { this.gitLogin(); this.err("remote: Repository not found.\nfatal: repository '" + repo.remote + "' not found"); this.hint('주소에 오타가 있거나, GitHub에 그 저장소가 아직 없어. 주소를 다시 확인해!'); return bad; }
+    var url = repo.remote.replace(/\.git$/, '') + '.git';
+    if (sub === 'push') {
+      var hasU = rest.indexOf('-u') >= 0 || rest.indexOf('--set-upstream') >= 0, named = rest.indexOf('origin') >= 0;
+      if (!repo.upstream && !hasU && !named) {
+        this.err('fatal: The current branch main has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin main');
+        this.hint('처음 올릴 땐 "어디로 올릴지"를 한 번 정해 줘야 해: `git push -u origin main`. 그다음부턴 `git push` 만 쳐도 돼.');
+        return bad;
+      }
+      if (!repo.commits.length) { this.err("error: src refspec main does not match any\nerror: failed to push some refs to '" + url + "'"); this.hint('올릴 세이브가 아직 없어. commit 부터!'); return bad; }
+      this.gitLogin();
+      if (isPrefix(repo.commits, cl.commits) && repo.commits.length === cl.commits.length) { this.line('Everything up-to-date'); if (hasU) repo.upstream = true; return ok; }
+      if (!isPrefix(cl.commits, repo.commits)) {
+        this.gitLines([['To ' + url], [' ! [rejected]        main -> main (fetch first)', 'red'], ["error: failed to push some refs to '" + url + "'"], ['hint: Updates were rejected because the remote contains work that you do not'], ['hint: have locally. ... use \'git pull\' before pushing again.']]);
+        this.hint('GitHub에 **다른 컴퓨터가 올린 세이브**가 있어. 먼저 `git pull` 로 받아 온 다음 다시 push!');
+        return bad;
+      }
+      var was = cl.commits.length, before = was ? cl.commits[was - 1].id : null, after = repo.commits[repo.commits.length - 1].id;
+      cl.commits = repo.commits.slice();
+      if (hasU) repo.upstream = true;
+      this.line('Enumerating objects: done.\nWriting objects: 100% done.\nTo ' + url + '\n' + (before ? '   ' + before + '..' + after + '  main -> main' : ' * [new branch]      main -> main') + (hasU ? "\nbranch 'main' set up to track 'origin/main'." : ''));
+      this.line('☁️ GitHub 금고에 올렸어! (세이브 ' + (repo.commits.length - was) + '개)', 'info');
+      return ok;
+    }
+    if (sub === 'pull' || sub === 'fetch') {
+      this.gitLogin();
+      if (sub === 'fetch') { this.line('(fetch = 받아만 오고 합치진 않아. 초보는 git pull 하나면 충분)', 'dim'); return ok; }
+      if (isPrefix(cl.commits, repo.commits)) { this.line('Already up to date.'); return ok; }
+      if (!isPrefix(repo.commits, cl.commits)) { this.line('(양쪽에서 따로 세이브해서 기록이 갈라졌어. 진짜에선 합치기(merge)를 해야 해. 연습장에선 생략)', 'dim'); return bad; }
+      var st = this.gitState(g);
+      if (st.staged.length || st.modified.length || st.deleted.length) {
+        this.err('error: Your local changes to the following files would be overwritten by merge:\n\t' + st.modified.concat(st.deleted).join('\n\t') + '\nPlease commit your changes or stash them before you merge.\nAborting');
+        this.hint('세이브 안 한 변경이 있어서 멈췄어. 먼저 commit 하고 다시 pull!');
+        return bad;
+      }
+      var oldHead = headSnap(repo), from = repo.commits.length ? repo.commits[repo.commits.length - 1].id : '0000000', n = cl.commits.length - repo.commits.length;
+      repo.commits = cl.commits.slice(); repo.upstream = true;
+      this.gitCheckout(g.segs, oldHead, headSnap(repo));
+      this.line('From ' + url + '\nUpdating ' + from + '..' + repo.commits[repo.commits.length - 1].id + '\nFast-forward');
+      this.line('☁️ 다른 컴퓨터에서 올린 세이브 ' + n + '개를 받아 왔어!', 'info');
+      return ok;
+    }
+    return ok;
+  };
+  TerminalSim.prototype.gitClone = function (rest) {
+    var url = rest[0], key = repoKey(url), ok = { ok: true, canon: 'git', sub: 'clone' }, bad = { ok: false, canon: 'git', sub: 'clone' };
+    if (!url) { this.err('fatal: You must specify a repository to clone.'); this.hint('예) `git clone https://github.com/me/buddy-chat.git`'); return bad; }
+    if (!this.cloud || !key || !this.cloud[key]) { this.err("remote: Repository not found.\nfatal: repository '" + url + "' not found"); this.hint('주소를 다시 확인해 봐. GitHub 저장소 페이지의 초록색 **Code** 버튼에서 복사할 수 있어.'); return bad; }
+    var cl = this.cloud[key], name = rest[1] || key.split('/')[1], target = this.cwd.concat(name);
+    if (this.fs.find(target)) { this.err("fatal: destination path '" + name + "' already exists and is not an empty directory."); return bad; }
+    this.gitLogin();
+    this.line("Cloning into '" + name + "'...");
+    if (!cl.commits.length) { this.line('warning: You appear to have cloned an empty repository.'); this.hint('GitHub 저장소가 아직 비어 있어. 다른 컴퓨터에서 먼저 push 해야 받을 게 생겨.'); }
+    this.fs.add(this.cwd, name, dir());
+    this.fs.put(target.concat('.git'), dir());
+    var repos = this.fs.repos || (this.fs.repos = {});
+    repos[target.join('/')] = { staged: {}, remote: 'https://github.com/' + key + '.git', upstream: true, commits: cl.commits.slice() };
+    if (cl.commits.length) this.gitCheckout(target, {}, headSnap(repos[target.join('/')]));
+    this.fs.emit();
+    this.line('☁️ GitHub에서 통째로 복사해 왔어. 이제 cd ' + name + ' 로 들어가 봐!', 'info');
+    return ok;
   };
 
   /* ---------------- Claude Code 흉내 (card.claude = true 일 때) ----------------

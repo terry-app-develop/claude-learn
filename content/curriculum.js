@@ -56,7 +56,7 @@ window.CURRICULUM = [
     modules: [
       { id: 'p4-vscode', title: 'VS Code vs 데스크톱 앱', status: 'locked', mins: 8, learn: '언제 뭘 쓰나 · 내장 터미널' },
       { id: 'p4-git', title: 'Git = 세이브 포인트', status: 'ready', mins: 14, learn: 'commit · branch · 타임라인 애니메이션' },
-      { id: 'p4-github', title: 'GitHub = 클라우드 백업', status: 'locked', mins: 8, learn: 'push · pull · clone' },
+      { id: 'p4-github', title: 'GitHub = 클라우드 백업', status: 'ready', mins: 14, learn: 'push · pull · clone' },
       { id: 'p4-tools', title: '설치 도구: winget · Homebrew', status: 'ready', mins: 12,
         learn: '터미널 속 앱스토어 · 찾기/설치/업데이트 · Homebrew 설치와 PATH · 안전한 설치 습관',
         teaser: '가짜 터미널로 Homebrew 설치 체험' },

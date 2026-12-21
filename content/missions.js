@@ -429,5 +429,37 @@ window.MISSIONS = {
     why: '"working tree clean" = 마지막 세이브와 똑같다는 뜻.',
     check: function (s) { return !!s.git && s.last && s.last.sub === 'status' && s.git.state.clean; },
     hints: { win: ['상태 보기 명령', '`git status`'], mac: ['상태 보기 명령', '`git status`'] }
+  },
+
+  /* ===== P4 GitHub 클라우드 백업 (5개) — card.machines: 윈도우 PC ↔ 맥, GitHub 흉내 me/buddy-chat ===== */
+  'hb-remote': {
+    goal: '윈도우 PC의 버디챗이 **GitHub와 연결돼 있는지** 확인해',
+    why: 'GitHub에 빈 저장소를 만들고 연결까지는 해 둔 상태야.',
+    check: function (s) { return s.os === 'win' && s.last && s.last.sub === 'remote' && s.last.ok; },
+    hints: { win: ['git remote 뒤에 -v (자세히 보기)', '`git remote -v`'], mac: ['위쪽 🪟 회사 PC 버튼으로 윈도우 PC에 먼저 가', '윈도우에서 `git remote -v`'] }
+  },
+  'hb-push': {
+    goal: '세이브를 GitHub 금고에 **처음으로 올려**',
+    why: '처음 한 번은 "어디로 올릴지"까지 같이 알려 줘야 해.',
+    check: function (s) { return s.os === 'win' && s.cloud >= 2; },
+    hints: { win: ['git push 뒤에 -u origin main (처음 한 번만)', '`git push -u origin main`'], mac: ['위쪽 🪟 회사 PC 버튼으로 윈도우 PC에 가', '윈도우에서 `git push -u origin main`'] }
+  },
+  'hb-clone': {
+    goal: '이제 **맥으로 이동**해서, GitHub에서 버디챗을 projects 폴더에 **통째로 받아 와**',
+    why: '맥엔 버디챗이 아직 없어. 처음 한 번은 clone(복제)으로 받아.',
+    check: function (s) { return s.os === 'mac' && !!s.at('projects/buddy-chat/.git'); },
+    hints: { win: ['위쪽 🍎 집 맥 버튼을 눌러서 맥으로 옮겨 가', '맥에서 `cd projects` → `git clone https://github.com/me/buddy-chat.git`'], mac: ['먼저 `cd projects` 로 들어가서 git clone + 저장소 주소', '`git clone https://github.com/me/buddy-chat.git`'] }
+  },
+  'hb-mac-push': {
+    goal: '맥에서 README를 고치고 **세이브해서 올려**',
+    why: '집에서 한 일도 금고에 넣어 둬야 회사에서 이어서 할 수 있어.',
+    check: function (s) { return s.os === 'mac' && s.cloud >= 3; },
+    hints: { win: ['위쪽 🍎 집 맥 버튼으로 맥에 가', '맥의 buddy-chat 폴더에서 수정 → add → commit → push'], mac: ['`cd buddy-chat` → `echo 맥에서 추가 >> README.md` → `git add .`', '이어서 `git commit -m "맥에서 수정"` → `git push`'] }
+  },
+  'hb-pull': {
+    goal: '다시 **윈도우 PC**로 가서 맥에서 올린 세이브를 **받아 와**',
+    why: '다음 날 회사에 와서 제일 먼저 하는 일!',
+    check: function (s) { return s.os === 'win' && !!s.git && s.cloud >= 3 && s.git.commits.length === s.cloud; },
+    hints: { win: ['"당겨 오다"를 영어로', '`git pull`'], mac: ['위쪽 🪟 회사 PC 버튼으로 윈도우 PC에 돌아가', '윈도우에서 `git pull`'] }
   }
 };

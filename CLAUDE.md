@@ -12,11 +12,13 @@
 - 톤: 한국어 반말, 친근하게. 한 카드 = 개념 1개 = 행동 1개 이상. 긴 문단 금지.
 - 리더보드·스트릭(연속 출석) 넣지 않기 (조사 결과 반영).
 - **모든 레슨에 예시 프로젝트 "버디챗"(채팅앱) 카드(type `project`)를 1장 이상.** "이건 이거다"로 끝내지 말고 "버디챗 만들 때 이렇게 쓴다"까지 (사용자 요청). 프로젝트 정의는 `content/project.js` 한 곳에서.
+- **모든 레슨에 움직이는 비유 애니메이션 카드(type `scene`)를 1장 이상.** 일상 사물(식당·택배·집·장보기·신입사원 등)로 개념을 보여주고 "비유 → 실제" 정리표로 끝낸다 (사용자: "지루하다, 일반 사물로 비유해서 머리에 쏙쏙").
+- 홈의 "학습 길"(`LEARN_PATH`)이 진도 순서. 새 레슨을 열면 여기 순서도 확인.
 - `reference/` 는 교재 원본(별도 git). 수정·커밋하지 않음.
 
 ## 구조
-- `content/curriculum.js` 전체 목차(지도). 모듈 열기 = status `'ready'`
-- `content/lessons/<id>.js` 레슨 카드. 카드 type: reveal, twin, quiz, sort, tiles, terminal, path, boss, cmds, match, typein, project(버디챗 단계), mdlab(마크다운 실습)
+- `content/curriculum.js` 전체 목차(지도). 모듈 열기 = status `'ready'`. 홈의 "학습 길" 순서 = 같은 파일의 `LEARN_PATH`
+- `content/lessons/<id>.js` 레슨 카드. 카드 type: reveal, scene(움직이는 비유 애니메이션), twin, quiz, sort, tiles, terminal, path, boss, cmds, match, typein, project(버디챗 단계), mdlab(마크다운 실습)
 - `content/missions.js` 가짜 터미널 미션 (`check(s)` 함수)
 - `content/project.js` 예시 프로젝트 버디챗(폴더 구조 + 개발 일지). 페이지 `#/project`
 - `content/research.js` 조사 결과

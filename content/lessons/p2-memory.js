@@ -115,6 +115,43 @@
         back: 2
       },
       /* ---------- 3. 왜 쓰나 ---------- */
+    {
+      type: 'scene',
+      kicker: '애니메이션 · 신입사원 비유',
+      title: 'CLAUDE.md = 신입의 업무 매뉴얼 📒',
+      body: '일은 잘하는데 매일 아침 기억이 리셋되는 신입이 있다면? ▶ 를 눌러 봐.',
+      ratio: 46,
+      actors: {
+        office: { box: true, e: '🏢 버디챗 사무실 (프로젝트 폴더)', x: 50, y: 58, w: 96, h: 80 },
+        ios: { box: true, e: '📱 ios 방', x: 82, y: 62, w: 28, h: 60, o: 0 },
+        sky: { e: '☀️', x: 6, y: 9, label: '1일차', size: 0.7 },
+        me: { e: '🧑', x: 14, y: 66, label: '나' },
+        bot: { e: '🤖', x: 46, y: 64, label: 'Claude' },
+        book: { e: '📒', x: 62, y: 66, label: 'CLAUDE.md', size: 0.7, o: 0 },
+        book2: { e: '📗', x: 82, y: 44, label: 'ios/CLAUDE.md', size: 0.6, o: 0 },
+        zzz: { e: '💭', x: 56, y: 44, size: 0.8, o: 0 }
+      },
+      frames: [
+        { cap: 'Claude는 일 잘하는 신입이야. 그런데 비밀이 하나 있어…', set: { bot: { a: 'hop' } } },
+        { cap: '1일차: 버디챗 규칙을 **말로** 알려 줬어.', set: { me: { say: 'npm run dev로 켜고, .env는 건드리지 마!' } } },
+        { cap: '그 대화(세션) 안에서는 잘 기억하고, 일도 잘해.', set: { bot: { a: 'bounce', say: '넵, 알겠습니다!' } } },
+        { cap: '그런데 대화를 닫고 **새 세션**을 열면… 지난 대화는 이어지지 않아.', set: { sky: { e: '🌙', label: '퇴근' }, zzz: { o: 1, a: 'pop' }, bot: { o: 0.5 } } },
+        { cap: '2일차: 처음부터 다시 물어봐.', set: { sky: { e: '☀️', label: '2일차' }, zzz: { o: 0 }, bot: { o: 1, a: 'hop', say: '서버는 어떻게 켜요?' } } },
+        { cap: '같은 말을 또 해야 해… 이럴 때 필요한 게 **업무 매뉴얼**이야.', set: { me: { a: 'shake', say: '어제 말했잖아… 😩' } } },
+        { cap: '규칙을 `CLAUDE.md`에 적어서 책상에 두면, Claude는 **세션을 시작할 때마다 자동으로** 읽어.', set: { book: { o: 1, a: 'pop' }, me: { say: '매뉴얼 두고 갈게!' } } },
+        { cap: '3일차: 출근하자마자 매뉴얼부터 펼쳐.', set: { sky: { label: '3일차' }, book: { a: 'pulse' }, bot: { say: '매뉴얼 읽는 중… 📖' } } },
+        { cap: '말 안 해도 알아! **같은 말을 두 번 하게 되면** → CLAUDE.md에 한 줄 추가. 공식 문서가 추천하는 타이밍이야.', set: { bot: { a: 'bounce', say: 'npm run dev로 켤게요. .env는 안 건드려요!' }, me: { a: 'hop' } } },
+        { cap: '하위 폴더의 `ios/CLAUDE.md`는 Claude가 **그 폴더 파일을 만질 때** 추가로 읽어. 덮어쓰지 않고 **합쳐서** 읽어.', set: { ios: { o: 1, a: 'pop' }, book2: { o: 1, a: 'pop' }, bot: { x: 82, y: 76, say: 'ios 매뉴얼도 볼게요' } } }
+      ],
+      map: [
+        ['🧑‍💼 기억이 매일 리셋되는 신입', '🤖 새 세션의 Claude'],
+        ['🗣️ 매번 말로 설명', '채팅에 같은 지시 반복 😩'],
+        ['📒 책상 위 업무 매뉴얼', '`CLAUDE.md` — 세션 시작할 때 자동으로 읽음'],
+        ['📗 부서별 추가 매뉴얼', '`ios/CLAUDE.md` — 그 폴더 작업할 때 추가로'],
+        ['✍️ 같은 말 두 번 → 매뉴얼에 추가', '"이거 CLAUDE.md에 추가해줘"']
+      ],
+      done: '다음 카드에서 "언제 한 줄 추가하나"를 공식 문서 기준으로 정리해 줄게.'
+    },
       {
         type: 'reveal',
         kicker: '개념 3 · 왜 쓰나',
@@ -206,7 +243,7 @@
         answer: 1,
         explain: '공식 문서: 하위 폴더의 CLAUDE.md는 **필요할 때** 로드돼. 그래서 서버 작업 중엔 SwiftUI 규칙이 끼어들지 않아.',
         hint: '버디챗 세팅 ⑥단계를 떠올려 봐.',
-        back: 5
+        back: 6
       },
       {
         type: 'reveal',

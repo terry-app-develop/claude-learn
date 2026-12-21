@@ -22,6 +22,50 @@ window.LESSONS['p1-commands'] = {
 
     /* ---------- 1묶음: 둘러보기 ---------- */
     {
+      type: 'scene',
+      kicker: '애니메이션 · 집 비유',
+      title: '명령어 10개 = 집 안에서 하는 행동 🏠',
+      body: '폴더 = 방, 파일 = 메모지라고 생각해. 위쪽 검은 줄이 내가 친 명령이야. ▶ 를 눌러 봐.',
+      ratio: 46,
+      actors: {
+        board: { chip: true, e: '>_', x: 50, y: 8, size: 1.2 },
+        house: { box: true, e: '🏠 me 폴더 (집)', x: 50, y: 58, w: 96, h: 80 },
+        docs: { box: true, e: 'Documents 방', x: 21, y: 62, w: 30, h: 56, o: 0.25 },
+        proj: { box: true, e: 'projects 방', x: 58, y: 62, w: 38, h: 56, o: 0.25 },
+        room: { box: true, e: 'buddy-chat 방', x: 62, y: 74, w: 24, h: 26, o: 0 },
+        me: { e: '🧑', x: 88, y: 62, label: '나' },
+        memo: { e: '📝', x: 46, y: 46, label: 'notes.txt', size: 0.6, o: 0 },
+        win: { e: '🪟', x: 50, y: 52, size: 2.2, o: 0 },
+        sponge: { e: '🧽', x: 24, y: 8, size: 0.6, o: 0 },
+        poof: { e: '💨', x: 46, y: 46, size: 0.8, o: 0 },
+        trash: { e: '🗑️', x: 88, y: 86, label: '휴지통', size: 0.6, o: 0 }
+      },
+      frames: [
+        { cap: '명령어는 외울 단어가 아니라 **집 안에서 하는 행동**이야. 하나씩 해 보자.', set: { me: { a: 'hop' } } },
+        { cap: '`pwd` = "나 지금 어느 방이야?" 지도앱의 📍내 위치 버튼. 윈도우·맥 둘 다 `pwd`.', set: { board: { e: '> pwd' }, me: { say: '여기는 me 집 현관!' }, house: { a: 'pulse' } } },
+        { cap: '`ls` (윈도우는 `dir`도 OK) = 방 안 **둘러보기**. Documents 방, projects 방이 보이네.', set: { board: { e: '> ls' }, docs: { o: 1, a: 'pulse' }, proj: { o: 1, a: 'pulse' }, me: { say: '👀 뭐 있나…' } } },
+        { cap: '`cd projects` = 그 방으로 **걸어 들어가기**.', set: { board: { e: '> cd projects' }, me: { x: 70, y: 46, a: 'hop' } } },
+        { cap: '`mkdir buddy-chat` = 새 방 **짓기**. 이름엔 띄어쓰기 대신 `-`.', set: { board: { e: '> mkdir buddy-chat' }, room: { o: 1, a: 'pop' }, me: { a: 'bounce' } } },
+        { cap: '`touch` (윈도우는 `New-Item`) = 빈 **메모지** 한 장 꺼내 놓기.', set: { board: { e: '> touch notes.txt' }, memo: { o: 1, a: 'pop' } } },
+        { cap: '`cat` = 메모지 **읽기**. 내용이 화면에 그대로 나와.', set: { board: { e: '> cat notes.txt' }, memo: { a: 'pulse' }, me: { say: '"할 일: 버디챗 만들기"' } } },
+        { cap: '`open .` (윈도우는 `explorer .`) = 이 방을 **창문으로** 보기. 익숙한 폴더 창(GUI)이 떠. 점(.)은 "지금 이 방"이란 뜻.', set: { board: { e: '> open .' }, win: { o: 1, a: 'pop' } } },
+        { cap: '`clear` (윈도우는 `cls`) = 칠판 **지우개**. 화면 글자만 지울 뿐, 방과 메모지는 그대로야.', set: { win: { o: 0 }, board: { e: '>_', a: 'shake' }, sponge: { o: 1, a: 'shake' } } },
+        { cap: '⚠️ `rm` = 버리기. 그런데 **휴지통을 안 거치고** 바로 사라져! 되살릴 수 없으니 이름을 꼭 두 번 확인.', set: { sponge: { o: 0 }, board: { e: '> rm notes.txt' }, memo: { o: 0, s: 0.3 }, poof: { o: 1, a: 'pop' }, trash: { o: 1, a: 'shake', say: '난 못 봤어…' } } },
+        { cap: '`cd ..` = 방에서 나와 **한 칸 바깥**으로. 점 두 개(..)는 "바깥 방"이란 뜻.', set: { poof: { o: 0 }, trash: { o: 0 }, board: { e: '> cd ..' }, me: { x: 88, y: 62, a: 'hop' } } }
+      ],
+      map: [
+        ['📍 내 위치 확인', '`pwd`'],
+        ['👀 방 둘러보기', '`ls` · `dir`'],
+        ['🚶 방으로 들어가기 / 🚪 나오기', '`cd 이름` · `cd ..`'],
+        ['🧱 새 방 짓기', '`mkdir`'],
+        ['📝 메모지 꺼내기 / 📖 읽기', '`touch`·`New-Item` / `cat`'],
+        ['🪟 창문으로 보기', '`open .` · `explorer .`'],
+        ['🧽 칠판 지우기', '`clear` · `cls`'],
+        ['💨 휴지통 없이 버리기', '`rm` ⚠️ 되돌릴 수 없음']
+      ],
+      done: '이제 묶음별로 하나씩 **진짜로** 쳐 보자. 👇'
+    },
+    {
       type: 'cmds',
       kicker: '1묶음 · 🧭 둘러보기',
       title: '어디야? 뭐 있어? 들어가! 나와!',
@@ -70,7 +114,7 @@ window.LESSONS['p1-commands'] = {
       answer: 1,
       explain: '`..` = 한 칸 위 폴더. `cd ..` 는 터미널에서 제일 많이 치는 명령 중 하나야.',
       hint: '"한 칸 위"를 뜻하는 기호가 있었지? 둘러보기 카드의 마지막 줄!',
-      back: 1
+      back: 2
     },
 
     /* ---------- 2묶음: 만들기·보기 ---------- */
@@ -135,7 +179,7 @@ window.LESSONS['p1-commands'] = {
       answer: 1,
       explain: '터미널에서 **띄어쓰기 = 구분선**이야. 맥은 "이름 2개"로 알아들어 폴더를 2개 만들고, PowerShell은 "뭔지 모를 값"이라며 에러를 내. 그래서 폴더 이름은 `my-app` 처럼!',
       hint: 'mkdir 줄을 펼쳤을 때 나온 팁을 윈도우·맥 둘 다 봐.',
-      back: 4
+      back: 5
     },
 
     /* ---------- 3묶음: 치우기 ---------- */

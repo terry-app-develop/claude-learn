@@ -73,6 +73,46 @@ window.LESSONS['p4-node'] = {
       back: 2
     },
     {
+      type: 'scene',
+      kicker: '애니메이션 · 장보기 비유',
+      title: '목록 · 냉장고 · 영수증 🛒',
+      body: 'Node 프로젝트의 세 파일을 장보기로 보자. ▶ 를 눌러 봐.',
+      ratio: 46,
+      actors: {
+        cmd: { chip: true, e: '>_', x: 28, y: 8, size: 1.1 },
+        pc: { box: true, e: '🪟 내 윈도우 PC', x: 27, y: 58, w: 50, h: 80 },
+        mac: { box: true, e: '🍎 맥 (친구 또는 내 거)', x: 80, y: 58, w: 36, h: 80, o: 0 },
+        cloud: { e: '☁️', x: 62, y: 10, label: 'GitHub', size: 0.9, o: 0 },
+        list: { e: '📝', x: 16, y: 42, label: 'package.json', size: 0.7 },
+        cart: { e: '🛒', x: 16, y: 42, label: 'npm', size: 0.8, o: 0 },
+        fridge: { e: '🧊', x: 40, y: 58, label: 'node_modules', size: 1.1, o: 0 },
+        receipt: { e: '🧾', x: 18, y: 76, label: 'package-lock.json', size: 0.7, o: 0 },
+        pan: { e: '🍳', x: 26, y: 40, size: 0.8, o: 0 },
+        site: { e: '🌐', x: 40, y: 84, label: 'localhost:3000', size: 0.6, o: 0 },
+        list2: { e: '📝', x: 16, y: 42, size: 0.6, o: 0 },
+        receipt2: { e: '🧾', x: 18, y: 76, size: 0.6, o: 0 },
+        fridge2: { e: '🧊', x: 85, y: 58, label: 'node_modules', size: 0.9, o: 0 }
+      },
+      frames: [
+        { cap: '버디챗 서버엔 부품(패키지)이 필요해. 먼저 **장보기 목록**을 써. 이게 `package.json`.', set: { list: { a: 'pulse', say: 'express, socket.io 필요!' } } },
+        { cap: '`npm install` = 목록 들고 **장 보러 가기**. npm이 부품 가게야.', set: { cmd: { e: '> npm install' }, cart: { o: 1, x: 24, y: 42, a: 'bounce' } } },
+        { cap: '사 온 부품은 **냉장고**에 가득. 이게 `node_modules` 폴더야. 엄청 커!', set: { cart: { x: 40, y: 34 }, fridge: { o: 1, a: 'pop' } } },
+        { cap: '**영수증**도 같이 생겨: `package-lock.json`. "정확히 몇 버전을 샀는지" 적혀 있어.', set: { cart: { o: 0 }, receipt: { o: 1, a: 'pop' } } },
+        { cap: '`npm run dev` = 목록에 적어 둔 **레시피 단축키**로 요리 시작! 브라우저에서 `localhost:3000`이 열려.', set: { cmd: { e: '> npm run dev' }, pan: { o: 1, a: 'hop' }, site: { o: 1, a: 'pop' } } },
+        { cap: 'GitHub엔 **목록과 영수증만** 올려. 냉장고는 너무 크고, 목록만 있으면 언제든 다시 채울 수 있거든. 그래서 `.gitignore`에 `node_modules/`를 적어.', set: { pan: { o: 0 }, site: { o: 0 }, cmd: { e: '> git push' }, cloud: { o: 1, a: 'pop' }, list2: { o: 1, x: 54, y: 28 }, receipt2: { o: 1, x: 70, y: 28 }, fridge: { a: 'shake', say: '난 안 올라가!' } } },
+        { cap: '맥에서 받으면 **목록과 영수증만** 도착. 냉장고는 아직 텅 비었어.', set: { mac: { o: 1, a: 'pop' }, cmd: { e: '> git pull' }, list2: { x: 70, y: 42 }, receipt2: { x: 70, y: 76 } } },
+        { cap: '맥에서 `npm install` 한 번이면 영수증대로 **똑같은 버전**이 냉장고에 다시 채워져. 끝!', set: { cmd: { e: '> npm install' }, fridge2: { o: 1, a: 'pop' } } }
+      ],
+      map: [
+        ['📝 장보기 목록', '`package.json`'],
+        ['🛒 장 보러 가기', '`npm install`'],
+        ['🧊 냉장고 (크고, 다시 채울 수 있음)', '`node_modules/` → GitHub에 안 올림'],
+        ['🧾 영수증 (정확한 버전)', '`package-lock.json`'],
+        ['🍳 레시피 단축키로 요리 시작', '`npm run dev`']
+      ],
+      done: '다음 카드에서 세 파일을 한 번 더 정리하고, 직접 만들어 보자.'
+    },
+    {
       type: 'reveal',
       kicker: '개념 4 · 세 파일의 관계',
       title: '장보기 목록 · 냉장고 · 영수증',
@@ -96,7 +136,7 @@ window.LESSONS['p4-node'] = {
       answer: 1,
       explain: '장보기 목록(package.json)만 있으면 냉장고(node_modules)는 `npm install` 로 언제든 다시 채워.',
       hint: '장보기 목록 · 냉장고 비유를 떠올려 봐.',
-      back: 4
+      back: 5
     },
     {
       type: 'terminal',

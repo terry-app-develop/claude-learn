@@ -15,12 +15,45 @@
 
   CC.pages = {};
 
+  /* ---------------- 학습 길: 추천 순서대로 한 줄 ---------------- */
+  function learnPath() {
+    var P = window.LEARN_PATH || [], st = store.get();
+    var stops = P.map(function (s) { var f = findModule(s.id); return f ? { s: s, m: f.mod } : null; }).filter(Boolean);
+    var hereIdx = -1;
+    stops.forEach(function (x, i) { if (hereIdx < 0 && x.m.status === 'ready' && !store.isLessonDone(x.m.id)) hereIdx = i; });
+    var doneN = stops.filter(function (x) { return store.isLessonDone(x.m.id); }).length;
+    var readyN = stops.filter(function (x) { return x.m.status === 'ready'; }).length;
+    var fresh = !Object.keys(st.lessons).length && !Object.keys(st.cards).length;
+
+    return '<section class="lpath-wrap">' +
+      '<div class="map-title"><h2>🚶 나의 학습 길</h2><span class="small muted">위에서 아래로, 한 정거장씩. 지금 열린 곳 ' + doneN + ' / ' + readyN + ' 완료</span></div>' +
+      (fresh ? '<div class="lpath-hello"><span class="wave">👋</span><div><strong>처음이지? 1번 정거장부터 시작하면 돼.</strong><div class="small muted">정거장마다 일상 물건으로 비유한 애니메이션 → 직접 해보기 → 퀴즈 순서야. 10분이면 하나 끝나.</div></div></div>' : '') +
+      '<ol class="lpath">' + stops.map(function (x, i) {
+        var done = store.isLessonDone(x.m.id), locked = x.m.status !== 'ready', here = i === hereIdx;
+        var cls = 'lstop' + (done ? ' done' : '') + (locked ? ' locked' : '') + (here ? ' here' : '');
+        var lastIdx = st.last && st.last.lesson === x.m.id && window.LESSONS[x.m.id] ? st.last.idx : 0;
+        var href = locked ? '' : '#/lesson/' + x.m.id + (here && lastIdx ? '/' + lastIdx : '');
+        var state = done ? '<span class="chip good">✓ 완료 · 복습하기</span>'
+          : locked ? '<span class="chip">🚧 만드는 중</span>'
+            : here ? '<span class="chip accent">▶ ' + (lastIdx ? '이어서 하기 (' + (lastIdx + 1) + '/' + window.LESSONS[x.m.id].cards.length + ')' : '여기부터 시작') + ' · ' + x.m.mins + '분</span>'
+              : '<span class="chip">' + x.m.mins + '분</span>';
+        var inner = '<span class="lnum">' + (done ? '✓' : i + 1) + '</span>' +
+          '<span class="licon" style="animation-delay:' + (i * -0.4) + 's">' + x.s.icon + '</span>' +
+          '<span class="ltext"><span class="lname">' + CC.esc(x.m.title) + '</span>' +
+          '<span class="lmeta">' + CC.esc(x.s.metaphor) + '</span>' +
+          '<span class="lcan">🎯 ' + CC.esc(x.s.can) + '</span>' + state + '</span>' +
+          (here ? '<span class="lflag">👈 오늘 여기!</span>' : '');
+        return '<li class="' + cls + '">' + (href ? '<a href="' + href + '">' + inner + '</a>' : '<div>' + inner + '</div>') + '</li>';
+      }).join('') + '</ol></section>';
+  }
+
   /* ---------------- 지도(홈) ---------------- */
   CC.pages.home = function (app, params) {
     var st = store.get(), pr = CC.progressPct();
     var sel = params[0] || 'p1';
     var last = st.last && window.LESSONS[st.last.lesson] && !store.isLessonDone(st.last.lesson) ? st.last : null;
-    var firstReady = allModules().filter(function (m) { return m.status === 'ready' && !store.isLessonDone(m.id); })[0];
+    var ordered = (window.LEARN_PATH || []).map(function (s) { var f = findModule(s.id); return f && f.mod; }).filter(Boolean).concat(allModules());
+    var firstReady = ordered.filter(function (m) { return m.status === 'ready' && !store.isLessonDone(m.id); })[0];
     var cta = last
       ? '<a class="btn primary pulse" href="#/lesson/' + last.lesson + '/' + last.idx + '">▶ 이어서 하기 · ' + CC.esc(window.LESSONS[last.lesson].title) + ' (' + (last.idx + 1) + '/' + window.LESSONS[last.lesson].cards.length + ')</a>'
       : firstReady ? '<a class="btn primary pulse" href="#/lesson/' + firstReady.id + '">▶ ' + CC.esc(firstReady.title) + ' 시작</a>'
@@ -33,9 +66,11 @@
       '<div class="hero-stats"><span class="chip accent">모듈 ' + pr.done + ' / ' + pr.total + '</span><span class="chip warn">⭐ ' + st.xp + ' XP</span><span class="chip good">배지 ' + st.badges.length + '개</span></div>' +
       '</div><div class="hero-cta">' + cta + '<a class="btn" href="#/research">🔬 조사 결과 보기</a></div></section>' +
 
+      learnPath() +
+
       '<a class="callout proj-cta" href="#/project" style="margin-top:16px;display:block;text-decoration:none;color:inherit">💬 <strong>모든 레슨은 채팅앱 "버디챗" 하나를 만드는 과정으로 설명해.</strong> 레슨 속 "버디챗에선?" 카드가 그 조각이야. <span class="small">→ 전체 그림 보기</span></a>' +
 
-      '<div class="map-title"><h2>🗺️ 학습 지도</h2><span class="small muted">섬을 눌러서 안을 들여다봐</span></div>' +
+      '<div class="map-title"><h2>🗺️ 전체 지도</h2><span class="small muted">파트별로 모아 본 목차야. 순서는 위의 길을 따라가면 돼</span></div>' +
       '<div class="worldmap">' + window.CURRICULUM.map(function (p) {
         var done = p.modules.filter(function (m) { return store.isLessonDone(m.id); }).length;
         var pct = Math.round(done / p.modules.length * 100);
@@ -148,14 +183,16 @@
     }
     var first = store.completeLesson(L.id);
     var gotBadge = L.badge && store.addBadge(L.badge);
-    var next = L.next && findModule(L.next);
+    var P = (window.LEARN_PATH || []).map(function (x) { return x.id; }), at = P.indexOf(L.id), nextId = null;
+    for (var j = at + 1; at >= 0 && j < P.length; j++) { var fm = findModule(P[j]); if (fm && fm.mod.status === 'ready' && !store.isLessonDone(P[j])) { nextId = P[j]; break; } }
+    var next = findModule(nextId || L.next || '');
     app.innerHTML = '<div class="card finish"><div class="trophy">' + (L.badge ? L.badge.emoji : '🏆') + '</div>' +
       '<h2>"' + CC.esc(L.title) + '" 완료!</h2>' +
       '<p class="muted">' + (gotBadge ? '새 배지 <strong>' + CC.esc(L.badge.name) + '</strong> 획득! 🎉' : '다시 와줘서 고마워. 복습은 최고의 공부야.') + '</p>' +
       '<div class="stats"><div class="stat"><b>' + n + '</b>카드</div><div class="stat"><b>⭐ ' + store.get().xp + '</b>누적 XP</div><div class="stat"><b>' + CC.progressPct().pct + '%</b>전체 진도</div></div>' +
       (next ? '<div class="next-teaser"><div class="small muted">다음 모듈 미리보기</div><strong>' + (next.mod.status === 'ready' ? '▶ ' : '🔒 ') + CC.esc(next.mod.title) + '</strong>' +
         '<div class="small">' + CC.esc(next.mod.learn) + '</div>' + (next.mod.teaser ? '<div class="chip warn" style="margin-top:6px">🎁 ' + CC.esc(next.mod.teaser) + '</div>' : '') + '</div>' : '') +
-      '<div class="stats"><a class="btn primary" href="#/">🗺️ 지도로</a><a class="btn" href="#/research">🔬 조사 결과 보기</a><a class="btn ghost" href="#/lesson/' + L.id + '/0">처음부터 복습</a></div></div>';
+      '<div class="stats">' + (next && next.mod.status === 'ready' && window.LESSONS[next.mod.id] ? '<a class="btn primary pulse" href="#/lesson/' + next.mod.id + '">▶ 다음 정거장 시작</a><a class="btn" href="#/">🚶 학습 길로</a>' : '<a class="btn primary" href="#/">🚶 학습 길로</a>') + '<a class="btn" href="#/research">🔬 조사 결과 보기</a><a class="btn ghost" href="#/lesson/' + L.id + '/0">처음부터 복습</a></div></div>';
     if (first || gotBadge) setTimeout(function () { CC.confetti(app.querySelector('.trophy')); }, 250);
   }
 

@@ -1,6 +1,6 @@
 /* =========================================================
    레슨: P1-1 터미널 첫걸음
-   카드 종류(type): reveal · twin · quiz · sort · tiles · terminal · path · boss
+   카드 종류(type): reveal · scene · twin · quiz · sort · tiles · terminal · path · project · boss
    글 안에서: **굵게**, `코드`, [[용어키]], 빈 줄 = 문단, "- " = 목록, ``` = 복사 가능한 코드
    ========================================================= */
 window.LESSONS = window.LESSONS || {};
@@ -21,6 +21,47 @@ window.LESSONS['p1-first-steps'] = {
       back: '🖱️ 리본 메뉴에서 **[합계] 버튼 누르기** = [[gui]]\n\n⌨️ 수식 입력줄에 **=SUM(A1:A9) 치기** = [[cli]]\n\n결과는 똑같아. 터미널은 "수식 입력줄만 있는 엑셀"이라고 생각하면 돼.'
     },
     {
+      type: 'scene',
+      kicker: '애니메이션 · 식당 비유',
+      title: '터미널은 "말로 하는 주문"이야 🍜',
+      body: '식당에서 밥 시키는 장면으로 보자. ▶ 를 눌러 봐.',
+      ratio: 44,
+      actors: {
+        hall: { box: true, e: '🍽️ 식당 홀', x: 35, y: 50, w: 66, h: 90 },
+        kitchen: { box: true, e: '🔥 주방 = 컴퓨터', x: 84, y: 50, w: 28, h: 90 },
+        you: { e: '🧑', x: 10, y: 66, label: '나' },
+        kiosk: { e: '📱', x: 30, y: 36, label: '키오스크', size: 0.9 },
+        counter: { e: '🛎️', x: 54, y: 74, label: '주문 카운터', size: 0.7, o: 0 },
+        staff: { e: '🤵', x: 54, y: 42, label: '직원', o: 0 },
+        order: { chip: true, e: '짜장면 곱빼기 1', x: 54, y: 22, o: 0 },
+        chef: { e: '👨‍🍳', x: 84, y: 64, label: '요리사' },
+        dish: { e: '🍜', x: 84, y: 36, o: 0 }
+      },
+      frames: [
+        { cap: '여기는 식당이야. 음식을 시키는 방법이 **두 가지** 있어.', set: { you: { a: 'hop' } } },
+        { cap: '① **키오스크**: 화면을 눌러서 주문해. 메뉴 → 면류 → 짜장면 → 곱빼기 → 결제…', set: { you: { x: 20, y: 58 }, kiosk: { a: 'pulse', say: '메뉴 › 면류 › 짜장면' } } },
+        { cap: '그림 보고 따라 누르면 되니까 처음 와도 쉬워. 대신 누를 게 많아. 이게 **GUI**(눌러서 쓰는 화면)야.', set: { kiosk: { a: 'shake', say: '곱빼기? 결제할까요?' } } },
+        { cap: '주문이 주방(=컴퓨터)으로 가고… 요리 완성!', set: { chef: { a: 'bounce' }, dish: { o: 1, a: 'pop' } } },
+        { cap: '결과물이 내 앞으로 와.', set: { dish: { x: 14, y: 40 }, you: { a: 'hop' } } },
+        { cap: '② 이번엔 **직원에게 말로** 주문해 볼게.', set: { dish: { o: 0, x: 84, y: 36 }, you: { x: 10, y: 66 }, staff: { o: 1, a: 'pop' }, counter: { o: 1 }, kiosk: { o: 0.3, x: 16, y: 26 } } },
+        { cap: '메뉴 이름만 알면 **한 문장**으로 끝! 이렇게 글자로 시키는 게 **CLI**야. 이 주문 카운터가 바로 **터미널** 창이고.', set: { you: { x: 32, y: 66, say: '짜장면 곱빼기 하나요!' } } },
+        { cap: '말을 알아듣고 주방에 전해 주는 직원 = **셸**. 윈도우에선 PowerShell, 맥에선 zsh라는 직원이 일해.', set: { staff: { a: 'bounce', say: '네! 주방에 전할게요' }, order: { o: 1 } } },
+        { cap: '주문 쪽지가 주방으로 날아가고…', set: { order: { x: 84, y: 22 }, chef: { a: 'bounce' } } },
+        { cap: '똑같은 짜장면 완성! **결과는 같고, 시키는 방법만 달라.**', set: { order: { o: 0 }, dish: { o: 1, x: 40, y: 50, a: 'pop' }, you: { a: 'hop' } } },
+        { cap: '그런데 메뉴에 **없는 걸** 말하면?', set: { dish: { o: 0 }, you: { say: '짬뽕피자 주세요!' } } },
+        { cap: '직원이 "그런 메뉴 없어요" 하고 알려 줘. 터미널의 빨간 **에러** 글씨가 바로 이거야. 혼나는 게 아니라 **안내**일 뿐!', set: { staff: { a: 'shake', say: '그런 메뉴는 없는데요? 🙅' } } }
+      ],
+      map: [
+        ['📱 키오스크 화면 누르기', '🖱️ **GUI** — 마우스로 클릭'],
+        ['🗣️ 말로 한 문장 주문', '⌨️ **CLI** — 명령어 입력'],
+        ['🛎️ 주문 카운터', '🪟 **터미널** 창'],
+        ['🤵 말 알아듣는 직원', '🐚 **셸** (PowerShell · zsh)'],
+        ['🔥 주방', '💻 **컴퓨터**'],
+        ['🙅 "그런 메뉴 없어요"', '🟥 **에러 메시지** (안내일 뿐!)']
+      ],
+      done: '다음 카드에서 "키오스크 방식"과 "말로 주문 방식"을 진짜로 나란히 해 볼 거야.'
+    },
+    {
       type: 'twin',
       kicker: '개념 2 · GUI vs CLI',
       title: '같은 일, 두 가지 방법',
@@ -33,7 +74,7 @@ window.LESSONS['p1-first-steps'] = {
       answer: 1,
       explain: 'CLI = Command Line Interface. **글자 명령어 한 줄**이면 끝! 마우스는 필요 없어.',
       hint: 'CLI의 L은 Line(줄)이야. 마우스를 쓰는 건 GUI 쪽이었지?',
-      back: 1
+      back: 2
     },
     {
       type: 'sort',
@@ -58,7 +99,7 @@ window.LESSONS['p1-first-steps'] = {
       type: 'tiles',
       kicker: '개념 3 · 셸',
       title: '윈도우의 터미널 3형제',
-      body: '터미널 창 안에서 명령을 알아듣는 프로그램을 [[shell]]이라고 해. 윈도우엔 셋이나 있어. **세 장 다 눌러서** 열어 봐.',
+      body: '터미널 창 안에서 명령을 알아듣는 프로그램을 [[shell]]이라고 해. 식당 비유로 치면 **말투가 조금씩 다른 직원 3명**이야. 윈도우엔 셋이나 있어. **세 장 다 눌러서** 열어 봐.',
       tiles: [
         {
           emoji: '💙', name: 'PowerShell', ribbon: '너는 이거!', rec: true,
@@ -82,7 +123,7 @@ window.LESSONS['p1-first-steps'] = {
       answer: 1,
       explain: '앞에 **PS**가 붙으면 PowerShell! (공식 설치 문서도 이렇게 구분하라고 알려줘.)',
       hint: '맨 앞 두 글자 PS가 힌트야. 3형제 카드를 다시 열어 봐.',
-      back: 4
+      back: 5
     },
     {
       type: 'terminal',
@@ -90,6 +131,45 @@ window.LESSONS['p1-first-steps'] = {
       title: '진짜처럼 쳐보기 🎮',
       body: '이건 [[sandbox]]야. 뭘 쳐도 네 컴퓨터는 안전해. 오른쪽 폴더 그림이 실시간으로 바뀌는 걸 봐. 위쪽 버튼으로 **윈도우 ↔ 맥**을 바꿀 수 있어.',
       missions: ['m-pwd', 'm-ls', 'm-myapp']
+    },
+    {
+      type: 'scene',
+      kicker: '애니메이션 · 택배 비유',
+      title: '경로는 폴더의 "택배 주소" 📮',
+      body: '택배 주소 쓰는 법을 알면 경로는 끝이야. ▶ 를 눌러 봐.',
+      ratio: 48,
+      actors: {
+        addr: { chip: true, e: '📮 주소:', x: 50, y: 7, size: 1.2 },
+        city: { box: true, e: 'C: — 도시 (드라이브)', x: 50, y: 57, w: 96, h: 82, o: 0 },
+        gu: { box: true, e: 'Users — 구', x: 55, y: 61, w: 85, h: 68, o: 0 },
+        dong: { box: true, e: 'me — 동 (네 이름)', x: 60, y: 65, w: 74, h: 55, o: 0 },
+        apt: { box: true, e: 'projects — 아파트', x: 65, y: 69, w: 62, h: 42, o: 0 },
+        ho: { box: true, e: 'my-app — 호실', x: 70, y: 74, w: 48, h: 24, o: 0 },
+        truck: { e: '🚚', x: 8, y: 40, size: 0.8 },
+        pkg: { e: '📦', x: 84, y: 76, size: 0.7, o: 0 },
+        pin: { e: '📍', x: 70, y: 72, size: 0.7, o: 0 },
+        walker: { e: '🚶', x: 60, y: 77, size: 0.7, o: 0 }
+      },
+      frames: [
+        { cap: '택배 보낼 때 주소를 **큰 곳 → 작은 곳** 순서로 쓰지? 컴퓨터 폴더도 똑같아.', set: { truck: { a: 'hop' } } },
+        { cap: '**C:** = 도시. 컴퓨터에서 제일 큰 단위(드라이브)야.', set: { city: { o: 1, a: 'pop' }, addr: { e: '📮 C:' }, truck: { x: 8, y: 54 } } },
+        { cap: '**Users** = 구. 이 컴퓨터를 쓰는 사람들이 모여 사는 동네.', set: { gu: { o: 1, a: 'pop' }, addr: { e: '📮 C:\\Users' }, truck: { x: 19, y: 60 } } },
+        { cap: '**me** = 동. **너의** 동네야. 실제론 네 사용자 이름이 들어가.', set: { dong: { o: 1, a: 'pop' }, addr: { e: '📮 C:\\Users\\me' }, truck: { x: 30, y: 65 } } },
+        { cap: '**projects** = 아파트. 앱 폴더들을 모아 두는 곳.', set: { apt: { o: 1, a: 'pop' }, addr: { e: '📮 C:\\Users\\me\\projects' }, truck: { x: 41, y: 70 } } },
+        { cap: '도착! 📦 이 한 줄 주소가 바로 **경로**야. 윈도우는 칸 사이를 `\\`(역슬래시)로 나눠.', set: { ho: { o: 1, a: 'pop' }, addr: { e: '📮 C:\\Users\\me\\projects\\my-app' }, truck: { x: 56, y: 77, a: 'bounce' }, pkg: { o: 1, a: 'pop' } } },
+        { cap: '🍎 맥은 도시 이름(C:) 없이 `/` 하나로 시작하고, 칸 구분도 `/`. 방향만 반대야!', set: { addr: { e: '🍎 /Users/me/projects/my-app' }, city: { e: '/ — 맥은 여기서 시작', a: 'pulse' } } },
+        { cap: '`pwd` = 지도앱의 📍**내 위치** 버튼. "나 지금 어느 주소에 있어?"를 알려 줘.', set: { truck: { o: 0 }, pkg: { o: 0 }, pin: { o: 1, a: 'bounce', say: '지금 여기!' }, walker: { o: 1 } } },
+        { cap: '`cd ..` = 한 칸 **바깥**(큰 쪽)으로 나가기. 호실에서 나와 아파트 복도로!', set: { pin: { o: 0 }, walker: { x: 82, y: 54, a: 'hop', say: 'cd ..' }, addr: { e: '🍎 /Users/me/projects' }, ho: { a: 'pulse' } } },
+        { cap: '`cd my-app` = 그 이름의 방으로 **걸어 들어가기**. 움직일 때마다 주소가 바뀌는 것 봤지?', set: { walker: { x: 60, y: 77, a: 'hop', say: 'cd my-app' }, addr: { e: '🍎 /Users/me/projects/my-app' } } }
+      ],
+      map: [
+        ['🏙️ 도시 › 구 › 동 › 아파트 › 호실', '📁 C: › Users › me › projects › my-app'],
+        ['📮 택배 주소 한 줄', '🧭 **경로** `C:\\Users\\me\\projects\\my-app`'],
+        ['📍 지도앱 "내 위치"', '`pwd`'],
+        ['🚶 방으로 걸어 들어가기', '`cd 폴더이름`'],
+        ['🚪 한 칸 밖으로 나가기', '`cd ..`']
+      ],
+      done: '이제 네 손으로 주소를 만들어 볼 차례야. 👇 다음 카드!'
     },
     {
       type: 'path',

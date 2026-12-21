@@ -24,6 +24,46 @@ window.LESSONS['p4-tools'] = {
       back: '🌐 **웹사이트에서 받기**: 검색 → 진짜 사이트인지 확인 → 다운로드 → 설치 마법사 다음, 다음… → 업데이트도 하나하나 따로\n\n📦 **패키지 관리자**: `install 이름` 한 줄. 업데이트도 `upgrade` 한 줄로 전부.\n\n🏦 은행으로 치면: 창구마다 서류 쓰기 vs **모바일뱅킹 한 화면**.'
     },
     {
+      type: 'scene',
+      kicker: '애니메이션 · 배달 비유',
+      title: '패키지 관리자 = 주문하면 설치까지 해 주는 배달 🛵',
+      body: '▶ 를 눌러 봐. 위쪽 검은 줄이 내가 친 명령이야.',
+      ratio: 46,
+      actors: {
+        cmd: { chip: true, e: '>_', x: 50, y: 8, size: 1.1 },
+        shop: { box: true, e: '🏪 공개 창고 (패키지 목록)', x: 21, y: 58, w: 38, h: 80 },
+        pc: { box: true, e: '💻 내 컴퓨터', x: 78, y: 58, w: 40, h: 80 },
+        pGit: { e: '📦', x: 10, y: 42, label: 'Git', size: 0.7 },
+        pNode: { e: '📦', x: 26, y: 42, label: 'Node', size: 0.7 },
+        pClaude: { e: '📦', x: 13, y: 74, label: 'Claude Code', size: 0.7 },
+        pMore: { e: '📦', x: 28, y: 74, label: '…수천 개', size: 0.7 },
+        bike: { e: '🛵', x: 40, y: 30, size: 0.8, o: 0 },
+        tGit: { e: '🔧', x: 70, y: 40, label: 'git', size: 0.7, o: 0 },
+        tNode: { e: '🟩', x: 86, y: 40, label: 'node', size: 0.7, o: 0 },
+        me: { e: '🧑', x: 78, y: 76, label: '나' },
+        web: { e: '🌐', x: 50, y: 78, label: '아무 사이트', size: 0.8, o: 0 }
+      },
+      frames: [
+        { cap: '코딩 도구는 앱스토어에 없어. 대신 **터미널용 앱스토어**(패키지 관리자)가 있어. 왼쪽이 그 창고야.', set: { shop: { a: 'pulse' } } },
+        { cap: '윈도우는 **winget**, 맥은 **Homebrew**(`brew`)한테 **이름 한 줄**로 주문해.', set: { cmd: { e: '> winget install --id Git.Git -e' }, me: { say: 'Git 하나 주세요!' } } },
+        { cap: '창고에서 **정확히 그 이름**의 상자를 찾아서…', set: { bike: { o: 1, x: 40, y: 30 }, pGit: { a: 'bounce' } } },
+        { cap: '배달!', set: { pGit: { x: 70, y: 40 }, bike: { x: 60, y: 30 } } },
+        { cap: '상자를 풀고 **설치까지** 알아서 해. "다음, 다음…" 누를 일이 없어.', set: { pGit: { o: 0 }, tGit: { o: 1, a: 'pop' }, bike: { o: 0, x: 40 } } },
+        { cap: 'Node도 한 줄. 이름이 비슷한 게 여러 개면 `--id … -e`로 **정확한 이름**을 콕 집어.', set: { cmd: { e: '> winget install --id OpenJS.NodeJS.LTS -e' }, pNode: { x: 86, y: 40, a: 'bounce' } } },
+        { cap: '설치 완료!', set: { pNode: { o: 0 }, tNode: { o: 1, a: 'pop' }, me: { a: 'hop' } } },
+        { cap: '`upgrade` 한 줄이면 깔아 둔 도구를 **한꺼번에 최신으로**. 은행으로 치면 창구 대신 **모바일뱅킹 한 화면**.', set: { cmd: { e: '> winget upgrade --all' }, tGit: { a: 'spin' }, tNode: { a: 'spin' } } },
+        { cap: '반대로 검색해서 **아무 사이트**에서 받으면? 가짜일 수도 있어. 많은 사람이 같이 쓰는 창고에서 **정확한 이름**으로 받는 게 더 안전해.', set: { web: { o: 1, a: 'shake', say: '무료! 지금 클릭!' } } }
+      ],
+      map: [
+        ['🏪 공개 창고', '📦 패키지 목록 (winget · Homebrew)'],
+        ['🗣️ "이거 하나 주세요"', '`winget install` · `brew install`'],
+        ['🏷️ 정확한 상품 코드', '`--id Git.Git -e`'],
+        ['🛵 배달 + 설치 기사', '패키지 관리자가 받아서 설치까지'],
+        ['🔄 한 번에 새것으로', '`winget upgrade --all` · `brew upgrade`']
+      ],
+      done: '다음 카드에서 윈도우 담당(winget)과 맥 담당(Homebrew)을 만나 보자.'
+    },
+    {
       type: 'tiles',
       kicker: '개념 2 · 윈도우 담당, 맥 담당',
       title: 'winget과 Homebrew',
@@ -78,7 +118,7 @@ window.LESSONS['p4-tools'] = {
       answer: 1,
       explain: '이름이 비슷한 후보가 여럿이면 winget이 멈춰서 물어봐. **ID로 콕 집으면** 해결!',
       hint: '"찾기" 줄과 "설치" 줄의 팁을 다시 봐.',
-      back: 2
+      back: 3
     },
     {
       type: 'terminal',
@@ -88,6 +128,39 @@ window.LESSONS['p4-tools'] = {
       os: 'win', panel: 'pkgs',
       pkg: { win: { installed: ['git'] } },
       missions: ['t-w-search', 't-w-install', 't-w-check', 't-w-upcheck', 't-w-upall']
+    },
+    {
+      type: 'scene',
+      kicker: '애니메이션 · 직원 명단 비유',
+      title: '설치했는데 왜 못 알아들어? 📋',
+      body: '첫 레슨의 식당 직원(셸) 기억나? 그 직원 이야기야. ▶ 를 눌러 봐.',
+      ratio: 44,
+      actors: {
+        cmd: { chip: true, e: '>_', x: 34, y: 8, size: 1.1 },
+        counter: { box: true, e: '🪟 열어 둔 터미널 창', x: 30, y: 58, w: 56, h: 78 },
+        progs: { box: true, e: '💻 설치된 프로그램', x: 80, y: 58, w: 36, h: 78 },
+        staff: { e: '🤵', x: 36, y: 62, label: '셸 (PowerShell)' },
+        list: { e: '📋', x: 18, y: 42, label: '창 열 때 받은 명단: git', size: 0.7 },
+        me: { e: '🧑', x: 10, y: 78, label: '나', size: 0.9 },
+        git: { e: '🔧', x: 72, y: 44, label: 'git', size: 0.7 },
+        node: { e: '🟩', x: 88, y: 44, label: 'node', size: 0.7, o: 0 },
+        fresh: { e: '✨', x: 30, y: 28, size: 0.8, o: 0 }
+      },
+      frames: [
+        { cap: '직원(셸)은 터미널 창을 **열 때 한 번** "부를 수 있는 프로그램 명단"을 받아 둬. 이 명단이 [[envpath]]야.', set: { list: { a: 'pulse' }, staff: { say: '오늘 명단: git' } } },
+        { cap: '그런데 창을 열어 둔 채로 **Node를 새로 설치**했어.', set: { node: { o: 1, a: 'pop' } } },
+        { cap: '같은 창에서 `node -v` 를 치면…', set: { cmd: { e: '> node -v' }, me: { say: 'node 불러 주세요!' } } },
+        { cap: '"인식할 수 없습니다" 에러! 고장이 아니라, 직원이 **창 열 때 받은 옛 명단**을 보고 있어서야.', set: { staff: { a: 'shake', say: 'node? 명단에 없는데요 🙅' } } },
+        { cap: '해결: 터미널(또는 VS Code)을 **닫고 새로 열기**. 새 창은 **새 명단**을 받아.', set: { fresh: { o: 1, a: 'pop' }, counter: { e: '🪟 새로 연 터미널 창', a: 'pop' }, list: { label: '새 명단: git, node', a: 'pop' } } },
+        { cap: '이제 잘 알아들어. 설치 후 못 알아들으면 → **창 새로 열기**. 이것만 기억해!', set: { fresh: { o: 0 }, cmd: { e: '> node -v  →  버전 번호' }, staff: { a: 'bounce', say: '네, node 바로 부를게요!' }, node: { a: 'bounce' } } }
+      ],
+      map: [
+        ['📋 창 열 때 받은 명단', '**PATH** (프로그램이 있는 폴더 목록)'],
+        ['🆕 그 뒤에 온 신입', '방금 설치한 프로그램'],
+        ['🙅 "명단에 없는데요"', '"인식할 수 없습니다" 에러'],
+        ['✨ 새 창 = 새 명단', '터미널 **닫고 새로 열기**']
+      ],
+      done: '다음 카드에서 한 번 더 정리해 줄게.'
     },
     {
       type: 'reveal',

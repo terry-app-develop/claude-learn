@@ -81,3 +81,22 @@ window.CURRICULUM = [
     ]
   }
 ];
+
+/* =========================================================
+   학습 길(추천 순서) — 홈 화면의 "오늘 여기부터" 길이 이 순서를 그린다.
+   icon = 일상 사물 비유, can = "이거 끝나면 할 수 있는 것"
+   아직 안 만든 모듈(locked)도 넣어 두면 "공사 중" 정거장으로 보인다.
+   ========================================================= */
+window.LEARN_PATH = [
+  { id: 'p1-first-steps', icon: '🍽️', metaphor: '식당에서 말로 주문하기', can: '터미널이 뭔지 알고, 첫 명령을 쳐 볼 수 있어' },
+  { id: 'p1-commands', icon: '🏠', metaphor: '집 안에서 하는 10가지 행동', can: '폴더를 만들고, 이동하고, 들여다볼 수 있어' },
+  { id: 'p4-tools', icon: '🛵', metaphor: '주문하면 설치까지 해 주는 배달', can: 'Git·Node·Claude Code를 명령 한 줄로 설치해' },
+  { id: 'p4-node', icon: '🧊', metaphor: '장보기 목록 · 냉장고 · 영수증', can: '받은 프로젝트를 npm install → npm run dev 로 켜' },
+  { id: 'p2-memory', icon: '📒', metaphor: '신입사원 업무 매뉴얼', can: 'Claude가 매번 읽는 CLAUDE.md를 직접 써' },
+  { id: 'p1-paths', icon: '📮', metaphor: '택배 주소 쓰기', can: '어떤 폴더든 주소(경로)로 찾아가' },
+  { id: 'p1-two-ways', icon: '🚪', metaphor: '같은 가게, 정문과 뒷문', can: '데스크톱 앱과 터미널에서 Claude Code를 켜' },
+  { id: 'p2-permissions', icon: '🔑', metaphor: '직원에게 맡기는 열쇠 개수', can: 'Claude에게 얼마나 맡길지 모드를 골라' },
+  { id: 'p4-git', icon: '💾', metaphor: '게임 세이브 포인트', can: '망쳐도 예전 상태로 되돌아가' },
+  { id: 'p4-github', icon: '☁️', metaphor: '클라우드 금고', can: '윈도우·맥 어디서든 같은 코드로 일해' },
+  { id: 'p3-security', icon: '🔐', metaphor: '금고 비밀번호 지키기', can: 'API 키를 안전하게 숨겨' }
+];

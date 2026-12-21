@@ -24,7 +24,7 @@ window.CURRICULUM = [
     id: 'p2', num: 2, emoji: '🤖', title: 'Claude Code 제대로 쓰기', short: 'Claude Code',
     tagline: 'claude-howto를 눌러보며 배우기',
     modules: [
-      { id: 'p2-permissions', title: '권한 모드', status: 'locked', mins: 8, learn: 'Manual · Accept edits · Plan · Auto · Bypass — 뭘 언제?' },
+      { id: 'p2-permissions', title: '권한 모드', status: 'ready', mins: 12, learn: 'Manual · Accept edits · Plan · Auto · Bypass — 뭘 언제?' },
       { id: 'p2-plan', title: 'Plan 모드', status: 'locked', mins: 6, learn: '먼저 계획 받고, 승인하고, 실행' },
       { id: 'p2-context', title: '대화 정리 /clear · /compact', status: 'locked', mins: 6, learn: '책상 정리하는 두 가지 방법' },
       { id: 'p2-rewind', title: '되돌리기 /rewind', status: 'locked', mins: 6, learn: '체크포인트와 그 한계 (git이 필요한 이유)' },

@@ -333,5 +333,37 @@ window.MISSIONS = {
     why: '내일 다시 와서 "어제 하던 거 계속"할 때.',
     check: function (s) { return s.claude && s.last && s.last.canon === 'claude' && /^(-c|--continue)$/.test(s.last.args && s.last.args[0] || ''); },
     hints: { win: ['claude 뒤에 "continue(계속)"의 첫 글자 옵션', '`claude -c`'], mac: ['claude 뒤에 "continue(계속)"의 첫 글자 옵션', '`claude -c`'] }
+  },
+
+  /* ===== P2 권한 모드 (5개) — 시작: projects/buddy-chat, card.claude = true ===== */
+  'pm-start': {
+    goal: '버디챗 폴더에서 **Claude Code를 켜**',
+    why: '켜면 아래 상태 줄에 지금 권한 모드가 보여.',
+    check: function (s) { return s.claude && s.last && s.last.canon === 'claude'; },
+    hints: { win: ['지난 레슨에서 배운 한 단어', '`claude`'], mac: ['지난 레슨에서 배운 한 단어', '`claude`'] }
+  },
+  'pm-approve': {
+    goal: 'Claude에게 **로그인 기능을 만들어 달라고** 하고, 결재 요청에 **예**라고 답해',
+    why: 'Manual 모드에선 파일을 고치기 전에 꼭 물어봐. 결재 도장 찍어 보기!',
+    check: function (s) { return s.last && s.last.canon === 'claude-approve'; },
+    hints: { win: ['한국어로 일을 시켜 봐: `로그인 기능 만들어줘`', '허락할지 물어보면 `1` (예)'], mac: ['한국어로 일을 시켜 봐: `로그인 기능 만들어줘`', '허락할지 물어보면 `1` (예)'] }
+  },
+  'pm-accept': {
+    goal: '**Shift+Tab**으로 모드를 **Accept edits**로 바꿔',
+    why: '파일 수정은 알아서 하게 열쇠 하나 더 주기.',
+    check: function (s) { return s.claude && s.claudeMode === 'acceptEdits'; },
+    hints: { win: ['Shift 키를 누른 채로 Tab (폰이면 터미널 아래 Shift+Tab 버튼)', '한 번 누르면 manual → accept edits'], mac: ['Shift 키를 누른 채로 Tab (폰이면 터미널 아래 Shift+Tab 버튼)', '한 번 누르면 manual → accept edits'] }
+  },
+  'pm-plan': {
+    goal: '**Plan** 모드로 바꾸고 일을 시켜서 **계획서**를 받아 봐',
+    why: '큰 일은 고치기 전에 계획부터 보는 게 안전해.',
+    check: function (s) { return s.last && s.last.canon === 'claude-plan'; },
+    hints: { win: ['Shift+Tab 한 번 더 → 상태 줄이 ⏸ plan mode on', '그다음 `로그인 기능 추가해줘`'], mac: ['Shift+Tab 한 번 더 → 상태 줄이 ⏸ plan mode on', '그다음 `로그인 기능 추가해줘`'] }
+  },
+  'pm-flag': {
+    goal: 'Claude를 끄고, **처음부터 Plan 모드로** 다시 켜',
+    why: '켤 때부터 모드를 정할 수도 있어.',
+    check: function (s) { return s.claude && s.claudeMode === 'plan' && s.last && s.last.canon === 'claude'; },
+    hints: { win: ['먼저 `/exit` 로 끄고, claude 뒤에 --permission-mode 옵션', '`claude --permission-mode plan`'], mac: ['먼저 `/exit` 로 끄고, claude 뒤에 --permission-mode 옵션', '`claude --permission-mode plan`'] }
   }
 };

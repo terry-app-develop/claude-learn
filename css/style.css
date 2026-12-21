@@ -787,3 +787,34 @@ details summary { cursor: pointer; }
 .terminal .cl-dot { color: #d97757; }
 .terminal .cl-say code { background: rgba(255,255,255,.1); padding: 0 4px; border-radius: 4px; }
 .terminal .dim { color: var(--term-dim); }
+
+/* Claude 흉내: 권한 모드 상태 줄 · 결재 상자 */
+.terminal .cl-status { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.12); font-size: .85em; color: var(--term-dim); }
+.terminal .cl-status[hidden] { display: none; }
+.terminal .cl-status.m-acceptEdits .cl-mode, .terminal .cl-status.m-auto .cl-mode { color: #e5c07b; }
+.terminal .cl-status.m-plan .cl-mode { color: #7fd1c7; }
+.terminal .cl-cycle { font: inherit; font-size: .9em; color: var(--term-ink); background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); border-radius: 6px; padding: 2px 8px; cursor: pointer; }
+.terminal .cl-modeline { color: #7fd1c7; }
+.terminal .cl-ask { display: inline-block; white-space: pre-wrap; border: 1px solid rgba(217,119,87,.6); border-radius: 8px; padding: 6px 10px; margin: 2px 0; color: #f5f5f7; }
+.terminal .cl-ask code { background: rgba(255,255,255,.1); padding: 0 4px; border-radius: 4px; }
+.terminal .cl-warn { color: #ff6b6b; font-weight: 700; }
+
+/* 모드 다이얼 카드 */
+.mdial-pick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.mdial-pick button { font: inherit; font-size: .95em; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.mdial-pick button.seen { color: var(--ink-2); }
+.mdial-pick button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.mdial-info { margin-bottom: 10px; }
+.mdial-keys { font-size: 1.25em; letter-spacing: 2px; }
+.mdial-keys-off { opacity: .18; }
+.mdial-sub { margin-top: 4px; }
+.mdial-list { list-style: none; margin: 0 0 10px; padding: 0; border-radius: 12px; overflow: hidden; background: var(--surface-2); }
+.mrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 14px; border-top: 1px solid var(--line); }
+.mrow:first-child { border-top: 0; }
+.mrow .mact { flex: 1; min-width: 0; }
+.mrow .mst { white-space: nowrap; font-weight: 600; text-align: right; }
+.mrow .mst small { display: block; font-weight: 400; color: var(--ink-2); white-space: normal; max-width: 13em; margin-left: auto; }
+.mrow.st-ok .mst { color: var(--good); }
+.mrow.st-block .mst, .mrow.st-warn .mst { color: var(--bad); }
+.mrow.st-warn { background: var(--bad-soft); }
+@media (max-width: 480px) { .mrow { flex-direction: column; align-items: flex-start; gap: 2px; } .mrow .mst { text-align: left; } .mrow .mst small { margin-left: 0; } }

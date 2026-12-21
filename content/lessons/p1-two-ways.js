@@ -208,7 +208,7 @@ window.LESSONS['p1-two-ways'] = {
         { say: '💡 서버만 고칠 거라고 `server` 폴더에서 켜면? Claude는 **켠 폴더 안에서만** 파일을 고칠 수 있어서 `ios` 쪽은 기본으로 못 고쳐. 앱·서버를 같이 다룰 땐 **맨 위 buddy-chat** 에서 켜.', focus: ['buddy-chat/server/', 'buddy-chat/ios/'] },
         { say: '오늘 일 끝! 끄기. 내일은 `claude -c` 로 이어서 시작하면 돼.', cmd: '/exit', focus: ['buddy-chat/'] }
       ],
-      done: '두 문 다 열어 봤어! 다음 레슨(준비 중) **권한 모드**에서 Claude에게 얼마나 맡길지 정하는 법을 배워.'
+      done: '두 문 다 열어 봤어! 다음 레슨 **권한 모드**에서 Claude에게 얼마나 맡길지 정하는 법을 배워.'
     },
     {
       type: 'boss',

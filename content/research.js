@@ -112,7 +112,7 @@ window.RESEARCH = {
   compare: [
     {
       old: '데스크톱 권한 모드 = Ask permissions / Auto accept edits / Plan mode',
-      now: '지금 이름은 **Manual / Accept edits / Plan / Auto / Bypass permissions**. 공식 문서에 "예전 이름은 Ask permissions…"라고 적혀 있어.',
+      now: '지금 이름은 **Manual / Accept edits / Plan / Auto / Bypass permissions**. 예전 이름은 공식 문서에서 빠졌어. 레슨 "권한 모드"에서 다섯 개를 직접 돌려 볼 수 있어.',
       src: 'code.claude.com/docs/en/desktop'
     },
     {
@@ -122,7 +122,7 @@ window.RESEARCH = {
     },
     {
       old: 'Shift+Tab 누르면 권한 모드가 바뀐다',
-      now: '그건 **터미널(CLI)** 얘기. 데스크톱 앱에서는 Shift+Tab이 안 먹고, 모드 선택기나 + 메뉴를 써 (맥 단축키 Cmd+Shift+M, 윈도우 단축키는 **확인 필요**).',
+      now: '그건 **터미널(CLI)** 얘기. 데스크톱 앱에서는 Shift+Tab이 안 먹고, 모드 선택기나 + 메뉴를 써 (맥 `Cmd+Shift+M`, 윈도우 `Ctrl+Shift+M`: 공식 문서의 "윈도우에선 Cmd 대신 Ctrl" 규칙).',
       src: 'code.claude.com/docs/en/desktop'
     },
     {

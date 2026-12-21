@@ -38,6 +38,7 @@ window.PROJECT = {
     { lesson: 'p1-commands', title: '🧱 뼈대 세우기', desc: 'ios/ · server/ · docs/ 폴더와 README.md 만들기.' },
     { lesson: 'p1-paths', title: '🧭 파일을 주소로 말하기', desc: 'Claude와 터미널에 buddy-chat 기준 상대경로로 파일을 정확히 가리키기.' },
     { lesson: 'p1-two-ways', title: '🚪 버디챗을 Claude로 열기', desc: '데스크톱 앱 Code 탭과 터미널 claude, 두 방법으로 buddy-chat 폴더 열기.' },
+    { lesson: 'p2-permissions', title: '🔑 로그인 기능, 열쇠 골라 주기', desc: 'Plan으로 계획 받고 → 승인 → Accept edits로 실행. .env는 거부 규칙으로 잠그기.' },
     { lesson: 'p4-tools', title: '🛒 도구 장보기', desc: 'Git · Node.js · Claude Code 설치 (+ 맥은 Xcode).' },
     { lesson: 'p2-memory', title: '📝 CLAUDE.md · README 세팅', desc: 'Claude에게 줄 업무 매뉴얼과 사람용 안내판 쓰기.' },
     { lesson: 'p4-node', title: '🟩 서버 시작', desc: 'server/ 에서 npm init, express · socket.io 설치, npm run dev.' },

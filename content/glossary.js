@@ -188,7 +188,7 @@ window.GLOSSARY = {
     term: '권한 모드',
     def: 'Claude가 파일 수정·명령 실행 전에 나한테 물어볼지 정하는 설정.',
     analogy: '신입에게 "결재 받고 해" vs "이 정도는 알아서 해" 정해주기.',
-    example: '데스크톱: Manual / Accept edits / Plan / Auto / Bypass permissions'
+    example: 'Manual / Accept edits / Plan / Auto / Bypass permissions. 데스크톱은 입력창 아래 모드 선택기, 터미널은 Shift+Tab.'
   },
   streak: {
     term: '스트릭(연속 기록)',
@@ -315,5 +315,11 @@ window.GLOSSARY = {
     def: '파일이 바뀌기 전과 후를 줄 단위로 비교해 보여 주는 것. 지운 줄은 빨강, 더한 줄은 초록.',
     analogy: '계약서 수정본의 "변경 내용 추적". 어디를 고쳤는지 한눈에 보인다.',
     example: '데스크톱 앱에서 +12 -1 같은 숫자를 누르면 diff 화면이 열린다.'
+  },
+  container: {
+    term: '컨테이너 / 가상 머신 (VM)',
+    def: '내 컴퓨터 안에 따로 떼어 만든 작은 연습용 컴퓨터. 안에서 뭘 망가뜨려도 진짜 컴퓨터는 멀쩡하다.',
+    analogy: '본사 건물과 떨어진 격리 연습실. 불이 나도 본사는 안전.',
+    example: 'Bypass permissions 모드는 이런 격리된 곳에서만 쓰라고 공식 문서가 권한다.'
   }
 };

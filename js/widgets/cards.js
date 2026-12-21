@@ -116,6 +116,33 @@
       return el;
     },
 
+    /* 모드 다이얼: 모드를 고르면 행동별로 "바로 함 / 물어봄 / 검사 / 막음"이 바뀐다
+       modes:   [{ id:'default', name:'Manual', keys:1, sub:'한 줄 설명' }]
+       actions: [{ text:'파일 읽기', s:{ default:'ok', acceptEdits:'ask', ... }, note:{ plan:'짧은 덧말' } }]
+       상태: ok(바로 해) · ask(물어봐) · guard(안전 검사 후) · wait(계획 승인 후) · block(막아) · warn(그냥 해, 위험) */
+    modes: function (card, ctx) {
+      var ST = { ok: ['🟢', '바로 해'], ask: ['✋', '물어봐'], guard: ['🛡️', '검사 후 실행'], wait: ['⏸', '계획 승인 후'], block: ['🛑', '막아'], warn: ['⚠️', '그냥 해'] };
+      var el = CC.el('<div>' + head(card) + '<div class="mdial"><div class="mdial-pick" role="group" aria-label="권한 모드 고르기"></div><div class="mdial-info"></div><ul class="mdial-list"></ul><div class="mdial-left small muted"></div></div></div>');
+      var pick = el.querySelector('.mdial-pick'), info = el.querySelector('.mdial-info'), list = el.querySelector('.mdial-list'), left = el.querySelector('.mdial-left'), seen = {};
+      pick.innerHTML = card.modes.map(function (m) { return '<button type="button" data-m="' + m.id + '">' + CC.esc(m.name) + '</button>'; }).join('');
+      function show(id) {
+        var m = card.modes.filter(function (x) { return x.id === id; })[0];
+        seen[id] = true;
+        pick.querySelectorAll('button').forEach(function (b) { var on = b.getAttribute('data-m') === id; b.classList.toggle('on', on); b.classList.toggle('seen', !!seen[b.getAttribute('data-m')]); b.setAttribute('aria-pressed', on); });
+        info.innerHTML = '<div class="mdial-keys" aria-label="열쇠 ' + m.keys + '개">' + new Array(m.keys + 1).join('🔑') + '<span class="mdial-keys-off">' + new Array(6 - m.keys).join('🔑') + '</span></div><div class="mdial-sub">' + CC.mdInline(m.sub) + '</div>';
+        list.innerHTML = card.actions.map(function (a) {
+          var st = a.s[id], t = ST[st], note = a.note && a.note[id];
+          return '<li class="mrow st-' + st + '"><span class="mact">' + CC.mdInline(a.text) + '</span><span class="mst">' + t[0] + ' ' + t[1] + (note ? '<small>' + CC.mdInline(note) + '</small>' : '') + '</span></li>';
+        }).join('');
+        var rest = card.modes.length - Object.keys(seen).length;
+        left.textContent = rest ? '모드 ' + rest + '개를 더 눌러 봐.' : '다섯 모드 다 봤어! 열쇠가 늘수록 "바로 해"가 늘어나는 게 보이지?';
+        if (!rest) ctx.done();
+      }
+      pick.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) show(b.getAttribute('data-m')); });
+      show(card.modes[0].id);
+      return el;
+    },
+
     /* 가짜 터미널 + 미션
        card.seed  = 미리 깔아둘 파일 [{p:'projects/a.txt', c:'내용'}, {p:'projects/temp', dir:true}]  (홈 기준)
        card.start = 시작 폴더 (홈 기준, 예: 'projects')

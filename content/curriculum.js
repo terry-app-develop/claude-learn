@@ -46,7 +46,7 @@ window.CURRICULUM = [
       { id: 'p3-folders', title: '프로젝트 폴더 규칙', status: 'locked', mins: 6, learn: '앱 하나 = 폴더 하나 · 띄어쓰기·한글 피하기' },
       { id: 'p3-onedrive', title: 'OneDrive 함정', status: 'locked', mins: 5, learn: '바탕화면·문서 동기화 폴더가 위험한 이유' },
       { id: 'p3-claudemd', title: 'CLAUDE.md 템플릿', status: 'locked', mins: 6, learn: '복붙해서 바로 쓰는 템플릿' },
-      { id: 'p3-security', title: '보안 체크리스트', status: 'locked', mins: 10, learn: 'API 키 · .env · .gitignore · 승인 버튼 읽는 법', teaser: '가장 중요한 모듈!' },
+      { id: 'p3-security', title: '보안 체크리스트', status: 'ready', mins: 15, learn: 'API 키 · .env · .gitignore · 승인 버튼 읽는 법', teaser: '가장 중요한 모듈!' },
       { id: 'p3-recommend', title: 'iOS 바이브코더 추천 도구', status: 'locked', mins: 6, learn: '공식 문서로 확인된 것만' }
     ]
   },

@@ -461,5 +461,52 @@ window.MISSIONS = {
     why: '다음 날 회사에 와서 제일 먼저 하는 일!',
     check: function (s) { return s.os === 'win' && !!s.git && s.cloud >= 3 && s.git.commits.length === s.cloud; },
     hints: { win: ['"당겨 오다"를 영어로', '`git pull`'], mac: ['위쪽 🪟 회사 PC 버튼으로 윈도우 PC에 돌아가', '윈도우에서 `git pull`'] }
+  },
+
+  /* ===== P3 보안 체크리스트 (7개) — ① 새 프로젝트에서 .env 숨기기 ② 이미 세이브해 버린 .env 빼기 ===== */
+  'sc-status': {
+    goal: '세이브 전에 **git status** 로 뭐가 올라갈지 먼저 봐',
+    why: '빨간 목록에 비밀 파일(.env)이 끼어 있는지 확인하는 게 첫 습관이야.',
+    check: function (s) { return !!s.git && s.last && s.last.sub === 'status'; },
+    hints: { win: ['git 상태 보기', '`git status`'], mac: ['git 상태 보기', '`git status`'] }
+  },
+  'sc-ignore': {
+    goal: '`.gitignore` 파일을 만들고 **.env 한 줄**을 적어',
+    why: '그러면 git이 .env를 못 본 척해. 다 하면 git status 로 .env가 사라졌는지 확인!',
+    check: function (s) {
+      if (!s.git || !s.at('projects/buddy-chat/.gitignore') || !s.at('projects/buddy-chat/server/.env')) return false;
+      var st = s.git.state; return st.untracked.indexOf('server/.env') < 0 && !st.staged.some(function (x) { return x.p === 'server/.env'; });
+    },
+    hints: { win: ['윈도우는 Add-Content 파일이름 내용 (echo > 는 글자 방식 문제로 비추천)', '`Add-Content .gitignore .env`'], mac: ['echo 내용 >> 파일이름', '`echo .env >> .gitignore`'] }
+  },
+  'sc-try': {
+    goal: '시험 삼아 `.env` 를 **억지로 세이브 목록에 넣어 봐** (git이 막는지 확인)',
+    why: '.gitignore가 제대로 일하는지 눈으로 보는 거야.',
+    check: function (s) { return s.last && s.last.sub === 'add' && !s.last.ok && /\.env/.test((s.last.args || []).join(' ')); },
+    hints: { win: ['git add 뒤에 .env 경로', '`git add server/.env`'], mac: ['git add 뒤에 .env 경로', '`git add server/.env`'] }
+  },
+  'sc-commit': {
+    goal: '이제 안심하고 **전부 골라서 첫 세이브** 해',
+    why: '`git add .` 은 .gitignore에 적힌 파일을 알아서 건너뛰어.',
+    check: function (s) { if (!s.git || !s.git.commits.length) return false; var h = s.git.head; return h['.gitignore'] !== undefined && h['server/.env'] === undefined; },
+    hints: { win: ['git add . 다음에 git commit -m', '`git add .` → `git commit -m "첫 세이브"`'], mac: ['git add . 다음에 git commit -m', '`git add .` → `git commit -m "첫 세이브"`'] }
+  },
+  'sc2-ignore': {
+    goal: '사고 수습 1: `.gitignore` 에 **.env** 를 적어',
+    why: '그런데 이미 세이브된 파일은 .gitignore만으론 안 빠져. 적고 나서 git status 를 쳐 봐.',
+    check: function (s) { var n = s.at('projects/buddy-chat/.gitignore'); return !!n && /\.env/.test(n.content || ''); },
+    hints: { win: ['윈도우는 Add-Content', '`Add-Content .gitignore .env`'], mac: ['echo 내용 >> 파일이름', '`echo .env >> .gitignore`'] }
+  },
+  'sc2-rm': {
+    goal: '사고 수습 2: `.env` 를 **세이브 목록에서만** 빼 (내 컴퓨터 파일은 남기고)',
+    why: '--cached = "git 기록에서만". 이게 없으면 진짜 파일까지 지워져.',
+    check: function (s) { return !!s.git && s.git.state.staged.some(function (x) { return x.p === 'server/.env' && x.kind === 'deleted'; }) && !!s.at('projects/buddy-chat/server/.env'); },
+    hints: { win: ['git rm --cached 뒤에 경로', '`git rm --cached server/.env`'], mac: ['git rm --cached 뒤에 경로', '`git rm --cached server/.env`'] }
+  },
+  'sc2-commit': {
+    goal: '사고 수습 3: 고친 상태를 **세이브** 해',
+    why: '이제 다음 세이브부터는 .env가 안 들어가.',
+    check: function (s) { return !!s.git && s.git.commits.length >= 2 && s.git.head['server/.env'] === undefined && !!s.at('projects/buddy-chat/server/.env'); },
+    hints: { win: ['add 하고 commit', '`git add .` → `git commit -m ".env 빼기"`'], mac: ['add 하고 commit', '`git add .` → `git commit -m ".env 빼기"`'] }
   }
 };

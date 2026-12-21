@@ -131,6 +131,7 @@
     cls: 'clear', clear: 'clear',
     rm: 'rm', del: 'rm', erase: 'rm', rmdir: 'rm', rd: 'rm', ri: 'rm', 'remove-item': 'rm',
     echo: 'echo', 'write-output': 'echo',
+    'add-content': 'addcontent', ac: 'addcontent', 'set-content': 'setcontent', sc: 'setcontent',
     help: 'help', '?': 'help', claude: 'claude', whoami: 'whoami',
     winget: 'winget', node: 'bin', npm: 'npm', 'npm.cmd': 'npm', npx: 'npx', git: 'bin', code: 'bin', gh: 'bin', exit: 'exit'
   };
@@ -157,7 +158,7 @@
   var BREW_INSTALL = '/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"';
   CC.BREW_INSTALL = BREW_INSTALL;
   // 반대 OS 명령을 쳤을 때 알려줄 힌트
-  var ON_MAC_TYPED_WIN = { dir: 'ls', cls: 'clear', explorer: 'open .', 'new-item': 'touch 파일이름', ni: 'touch 파일이름', type: 'cat 파일이름', 'cd..': 'cd ..', del: 'rm', md: 'mkdir', 'get-childitem': 'ls' };
+  var ON_MAC_TYPED_WIN = { dir: 'ls', cls: 'clear', explorer: 'open .', 'new-item': 'touch 파일이름', ni: 'touch 파일이름', type: 'cat 파일이름', 'cd..': 'cd ..', del: 'rm', md: 'mkdir', 'get-childitem': 'ls', 'add-content': 'echo 내용 >> 파일이름', 'set-content': 'echo 내용 > 파일이름' };
   var ON_WIN_TYPED_MAC = { touch: 'New-Item 파일이름', open: 'explorer .' };
 
   /* ---------------- 시뮬레이터 ---------------- */
@@ -624,7 +625,7 @@
     return { ok: true, canon: 'rm' };
   };
 
-  TerminalSim.prototype.c_echo = function (args, redirect) {
+  TerminalSim.prototype.c_echo = function (args, redirect, quiet) {
     var text = args.join(' ');
     if (redirect) {
       var segs = resolve(this.cwd, redirect, this.os, this.fs.home), parent = segs.slice(0, -1), base = segs[segs.length - 1];
@@ -637,12 +638,41 @@
         this.fs.emit();
       }
       else this.fs.add(parent, base, file(text));
+      if (this.os === 'win' && /^\.gitignore$/i.test(base)) {
+        var gf = this.fs.find(parent.concat(base));
+        if (quiet !== true) {
+          gf.utf16 = true;
+          this.line('(⚠️ 윈도우 기본 PowerShell 5.1에선 > 와 >> 가 파일을 UTF-16 글자 방식으로 저장해. 그러면 git이 .gitignore 를 못 읽어! 이 연습장도 똑같이 흉내 냈어. Remove-Item .gitignore 로 지우고 Add-Content .gitignore .env 로 다시 만들어.)', 'dim');
+        } else if (!this.append) gf.utf16 = false;
+        else if (gf.utf16) this.hint('이 .gitignore 는 이미 UTF-16 으로 저장돼 있어서 덧붙여도 git이 못 읽어. `Remove-Item .gitignore` 로 지우고 `Add-Content .gitignore .env` 로 새로 만들어!');
+      }
       if (this.os === 'mac' && /\.zprofile$/.test(base) && /brew shellenv/.test(text)) this.pkg.mac.brewProfile = true;
       return;
     }
     this.line(text);
   };
 
+  // Add-Content 파일 내용 / Set-Content 파일 내용 (-Path, -Value 도 받음)
+  TerminalSim.prototype.contentArgs = function (args) {
+    var path = null, val = [];
+    for (var i = 0; i < args.length; i++) {
+      var a = args[i], low = a.toLowerCase();
+      if (low === '-path') path = args[++i];
+      else if (low === '-value') val.push(args[++i]);
+      else if (path === null) path = a; else val.push(a);
+    }
+    return { path: path, text: val.join(' ') };
+  };
+  TerminalSim.prototype.c_addcontent = function (args) { return this.writeContent(args, true); };
+  TerminalSim.prototype.c_setcontent = function (args) { return this.writeContent(args, false); };
+  TerminalSim.prototype.writeContent = function (args, append) {
+    var c = this.contentArgs(args);
+    if (!c.path || !c.text) { this.err('사용법: ' + (append ? 'Add-Content' : 'Set-Content') + ' 파일이름 내용'); this.hint('예) `Add-Content .gitignore .env` (.gitignore 맨 끝에 .env 한 줄 추가)'); return { ok: false }; }
+    var was = this.append; this.append = append;
+    var r = this.c_echo([c.text.replace(/^["']|["']$/g, '')], c.path.replace(/^["']|["']$/g, ''), true);
+    this.append = was;
+    return r;
+  };
   TerminalSim.prototype.c_whoami = function () { this.line(this.os === 'win' ? 'my-pc\\me' : 'me'); };
   TerminalSim.prototype.c_claude = function (args) {
     if (this.opts.pkg) return this.c_bin(args, null, 'claude');
@@ -1235,8 +1265,38 @@
     })(node, '');
     return out;
   };
+  /* .gitignore 흉내: 저장소 맨 위 .gitignore 한 장만 읽음. 이름 / 폴더/ / *.확장자 / 앞에 / 붙인 고정 경로 / # 주석 */
+  function ignoreRules(text) {
+    return String(text || '').split('\n').map(function (l) { return l.trim(); }).filter(function (l) { return l && l.charAt(0) !== '#' && l.charAt(0) !== '!'; }).map(function (l) {
+      var dirOnly = /\/$/.test(l); l = l.replace(/\/+$/, '');
+      var anchored = l.indexOf('/') >= 0; l = l.replace(/^\//, '');
+      var re = new RegExp('^' + l.split('*').map(function (x) { return x.replace(/[.+?^${}()|[\]\\]/g, '\\$&'); }).join('[^/]*') + '$');
+      return { re: re, dirOnly: dirOnly, anchored: anchored };
+    });
+  }
+  function isIgnored(rules, k) {
+    var parts = k.split('/');
+    return rules.some(function (r) {
+      for (var i = 0; i < parts.length; i++) {
+        var isDir = i < parts.length - 1;
+        if (r.dirOnly && !isDir) continue;
+        if (r.anchored ? r.re.test(parts.slice(0, i + 1).join('/')) : r.re.test(parts[i])) return true;
+      }
+      return false;
+    });
+  }
+  // 작업 폴더에서 git 눈에 보이는 파일만 (무시 목록에 있는데 아직 세이브된 적 없는 파일은 빠짐)
+  TerminalSim.prototype.gitVisible = function (g) {
+    var work = this.gitWork(g.segs), head = headSnap(g.repo), st = g.repo.staged, rules = ignoreRules(this.ignoreText(g));
+    if (!rules.length) return work;
+    Object.keys(work).forEach(function (k) { var untracked = has(st, k) ? st[k] === null : head[k] === undefined; if (untracked && isIgnored(rules, k)) delete work[k]; });
+    return work;
+  };
+  TerminalSim.prototype.gitIgnores = function (g, k) { return isIgnored(ignoreRules(this.ignoreText(g)), k); };
+  // 윈도우 PowerShell 5.1의 > 로 만든 .gitignore 는 UTF-16 이라 git이 규칙을 못 읽음 (utf16 표시)
+  TerminalSim.prototype.ignoreText = function (g) { var n = this.fs.find(g.segs.concat('.gitignore')); return n && n.type === 'file' && !n.utf16 ? n.content : ''; };
   TerminalSim.prototype.gitState = function (g) {
-    var work = this.gitWork(g.segs), head = headSnap(g.repo), st = g.repo.staged, all = {};
+    var work = this.gitVisible(g), head = headSnap(g.repo), st = g.repo.staged, all = {};
     [work, head, st].forEach(function (m) { Object.keys(m).forEach(function (k) { all[k] = 1; }); });
     var r = { staged: [], modified: [], deleted: [], untracked: [] };
     Object.keys(all).sort().forEach(function (k) {
@@ -1306,15 +1366,38 @@
     }
     if (sub === 'add') {
       if (!rest.length) { this.line('Nothing specified, nothing added.\nhint: Maybe you wanted to say \'git add .\'?'); return bad; }
-      var work = this.gitWork(g.segs), head = headSnap(repo), n = 0;
+      var force = rest.indexOf('-f') >= 0 || rest.indexOf('--force') >= 0;
+      rest = rest.filter(function (a) { return a !== '-f' && a !== '--force'; });
+      var work = force ? this.gitWork(g.segs) : this.gitVisible(g), allWork = this.gitWork(g.segs), head = headSnap(repo), n = 0;
       for (var i = 0; i < rest.length; i++) {
         var rel = rest[i] === '-A' || rest[i] === '--all' ? '' : this.gitRel(g, rest[i]);
         var keys = Object.keys(work).concat(Object.keys(head)).filter(function (k) { return rel !== null && underRel(k, rel); });
-        if (!keys.length) { this.err("fatal: pathspec '" + rest[i] + "' did not match any files"); return bad; }
+        if (!keys.length && rel && Object.keys(allWork).some(function (k) { return underRel(k, rel); })) {
+          this.gitLines([['The following paths are ignored by one of your .gitignore files:'], [rest[i]], ['hint: Use -f if you really want to add them.']]);
+          this.hint('.gitignore 에 적힌 파일이라 git이 **일부러 안 받아**. 비밀 파일이면 이게 정상이야! (-f 로 억지로 넣지 마)');
+          return { ok: false, canon: 'git', sub: 'add' };
+        }
+        if (!keys.length) { this.err("fatal: pathspec '" + rest[i] + "' did not match any files"); return { ok: false, canon: 'git', sub: 'add' }; }
         keys.forEach(function (k) { var v = work[k] === undefined ? null : work[k]; if (v !== (has(repo.staged, k) ? repo.staged[k] : head[k])) n++; repo.staged[k] = v; if (v === (head[k] === undefined ? null : head[k])) delete repo.staged[k]; });
       }
       this.line('(조용하면 성공. ' + (n ? 'git status 로 초록색이 됐는지 확인해 봐)' : '바뀐 게 없어서 고를 것도 없었어)'), 'dim');
       return { ok: true, canon: 'git', sub: 'add' };
+    }
+    if (sub === 'rm') {
+      var cached = rest.indexOf('--cached') >= 0, paths = rest.filter(function (a) { return a.charAt(0) !== '-'; }), hd = headSnap(repo), wk = this.gitWork(g.segs);
+      if (!paths.length) { this.err('usage: git rm [--cached] <file>'); return bad; }
+      for (var j = 0; j < paths.length; j++) {
+        var rl = this.gitRel(g, paths[j]);
+        var ks = Object.keys(hd).concat(Object.keys(repo.staged)).filter(function (k) { return rl !== null && underRel(k, rl) && (has(repo.staged, k) ? repo.staged[k] !== null : true); });
+        if (!ks.length) { this.err("fatal: pathspec '" + paths[j] + "' did not match any files"); return bad; }
+        ks.forEach(function (k) {
+          if (hd[k] === undefined) delete repo.staged[k]; else repo.staged[k] = null;
+          self.line("rm '" + k + "'");
+          if (!cached && wk[k] !== undefined) { var parts = k.split('/'); self.fs.remove(g.segs.concat(parts.slice(0, -1)), parts[parts.length - 1]); }
+        });
+      }
+      if (cached) this.line('(세이브 목록에서만 뺐어. 파일은 내 컴퓨터에 그대로 있어. 이제 commit 하면 다음 세이브부터 안 들어가)', 'dim');
+      return { ok: true, canon: 'git', sub: 'rm', cached: cached };
     }
     if (sub === 'commit') {
       var mi = rest.indexOf('-m'), msg = mi >= 0 ? rest[mi + 1] : null;

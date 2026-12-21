@@ -116,6 +116,32 @@
       return el;
     },
 
+    /* 비밀 찾기: 코드·대화 줄을 눌러서 비밀(키·비밀번호)이 든 줄을 전부 찾으면 통과
+       file: '파일 이름 (위에 표시)'
+       lines: [{ t:'코드 한 줄', bad:true, why:'왜 위험한지' }, { t:'...', why:'왜 괜찮은지 (선택)' }] */
+    spot: function (card, ctx) {
+      var total = card.lines.filter(function (l) { return l.bad; }).length, found = {};
+      var el = CC.el('<div>' + head(card) + '<div class="spot"><div class="spot-bar"><span>' + CC.esc(card.file || '') + '</span><span class="spot-count"></span></div><ol class="spot-lines"></ol><div class="spot-why" aria-live="polite"></div></div></div>');
+      var ol = el.querySelector('.spot-lines'), why = el.querySelector('.spot-why'), cnt = el.querySelector('.spot-count');
+      ol.innerHTML = card.lines.map(function (l, i) { return '<li><button type="button" data-i="' + i + '"><code>' + (l.t ? CC.esc(l.t) : '&nbsp;') + '</code></button></li>'; }).join('');
+      function count() { var n = Object.keys(found).length; cnt.textContent = '비밀 ' + total + '개 중 ' + n + '개 찾음'; if (n === total) { why.innerHTML += '<p class="spot-done">' + CC.mdInline(card.done || '다 찾았어!') + '</p>'; ctx.done(); } }
+      ol.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        var i = +b.getAttribute('data-i'), l = card.lines[i];
+        if (l.bad) {
+          if (found[i]) return;
+          found[i] = true; b.classList.add('hit');
+          why.innerHTML = '<p class="spot-bad">🔑 ' + CC.mdInline(l.why || '비밀이 들어 있어!') + '</p>';
+          count();
+        } else {
+          b.classList.remove('miss'); void b.offsetWidth; b.classList.add('miss');
+          why.innerHTML = '<p>👍 ' + CC.mdInline(l.why || '이 줄은 괜찮아.') + '</p>';
+        }
+      });
+      count();
+      return el;
+    },
+
     /* 모드 다이얼: 모드를 고르면 행동별로 "바로 함 / 물어봄 / 검사 / 막음"이 바뀐다
        modes:   [{ id:'default', name:'Manual', keys:1, sub:'한 줄 설명' }]
        actions: [{ text:'파일 읽기', s:{ default:'ok', acceptEdits:'ask', ... }, note:{ plan:'짧은 덧말' } }]

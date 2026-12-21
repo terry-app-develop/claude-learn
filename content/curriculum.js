@@ -6,7 +6,7 @@
    ========================================================= */
 window.CURRICULUM = [
   {
-    id: 'p1', num: 1, emoji: '🖥️', title: '터미널과 CLI',
+    id: 'p1', num: 1, emoji: '🖥️', title: '터미널과 CLI', short: '터미널',
     tagline: '검은 창이랑 친해지기',
     modules: [
       { id: 'p1-first-steps', title: '터미널 첫걸음', status: 'ready', mins: 10,
@@ -21,7 +21,7 @@ window.CURRICULUM = [
     ]
   },
   {
-    id: 'p2', num: 2, emoji: '🤖', title: 'Claude Code 제대로 쓰기',
+    id: 'p2', num: 2, emoji: '🤖', title: 'Claude Code 제대로 쓰기', short: 'Claude Code',
     tagline: 'claude-howto를 눌러보며 배우기',
     modules: [
       { id: 'p2-permissions', title: '권한 모드', status: 'locked', mins: 8, learn: 'Manual · Accept edits · Plan · Auto · Bypass — 뭘 언제?' },
@@ -40,7 +40,7 @@ window.CURRICULUM = [
     ]
   },
   {
-    id: 'p3', num: 3, emoji: '🧰', title: '바이브코딩 필수 세팅',
+    id: 'p3', num: 3, emoji: '🧰', title: '바이브코딩 필수 세팅', short: '세팅',
     tagline: '사고 안 나게 시작하기',
     modules: [
       { id: 'p3-folders', title: '프로젝트 폴더 규칙', status: 'locked', mins: 6, learn: '앱 하나 = 폴더 하나 · 띄어쓰기·한글 피하기' },
@@ -51,7 +51,7 @@ window.CURRICULUM = [
     ]
   },
   {
-    id: 'p4', num: 4, emoji: '🎒', title: '초보 필수 지식',
+    id: 'p4', num: 4, emoji: '🎒', title: '초보 필수 지식', short: '필수 지식',
     tagline: '용어 때문에 막히지 않기',
     modules: [
       { id: 'p4-vscode', title: 'VS Code vs 데스크톱 앱', status: 'locked', mins: 8, learn: '언제 뭘 쓰나 · 내장 터미널' },
@@ -69,7 +69,7 @@ window.CURRICULUM = [
     ]
   },
   {
-    id: 'p5', num: 5, emoji: '🏢', title: 'AI 회사 만들기',
+    id: 'p5', num: 5, emoji: '🏢', title: 'AI 회사 만들기', short: 'AI 회사',
     tagline: '세션·에이전트 운영',
     modules: [
       { id: 'p5-concepts', title: '세션 vs 서브에이전트', status: 'locked', mins: 10, learn: '정직원 vs 외주 · 책상 크기 · 나누는 비용' },

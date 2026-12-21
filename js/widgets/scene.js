@@ -25,10 +25,10 @@
       (card.body ? '<div class="body">' + CC.md(card.body) + '</div>' : '') +
       '<div class="scene">' +
       '<div class="stage" style="padding-top:' + (card.ratio || 52) + '%"><div class="stage-in"></div>' +
-      '<button type="button" class="poster"><span class="pbtn">▶</span><span class="ptxt">눌러서 재생 · 약 ' + Math.round(frames.reduce(function (a, f) { return a + dur(f); }, 0) / 1000) + '초</span></button></div>' +
+      '<button type="button" class="poster"><span class="pbtn">▶</span><span class="ptxt">재생 (약 ' + Math.round(frames.reduce(function (a, f) { return a + dur(f); }, 0) / 1000) + '초)</span></button></div>' +
       '<div class="scap"><span class="snum"></span><span class="stxt"></span></div>' +
       '<div class="sctl"><button type="button" class="btn sm primary splay">▶ 재생</button>' +
-      '<button type="button" class="btn sm snext">다음 장면 ⏭</button>' +
+      '<button type="button" class="btn sm snext">다음 장면</button>' +
       '<div class="sdots">' + frames.map(function (f, i) { return '<button type="button" class="sdot" data-i="' + i + '" aria-label="장면 ' + (i + 1) + '"></button>'; }).join('') + '</div>' +
       '<button type="button" class="btn sm ghost sredo" title="처음부터">↺</button></div>' +
       '<div class="smap"></div></div></div>');
@@ -116,7 +116,7 @@
       if (finished) return;
       finished = true;
       if (card.map) {
-        el.querySelector('.smap').innerHTML = '<div class="smap-h">🧠 ' + CC.esc(card.mapTitle || '머리에 넣기: 비유 ↔ 실제') + '</div>' +
+        el.querySelector('.smap').innerHTML = '<div class="smap-h">' + CC.esc(card.mapTitle || '비유와 실제') + '</div>' +
           card.map.map(function (r, k) {
             return '<div class="srow" style="animation-delay:' + (k * 0.18) + 's"><span class="sl">' + CC.mdInline(r[0]) + '</span><span class="sar">→</span><span class="sr">' + CC.mdInline(r[1]) + '</span></div>';
           }).join('') +
@@ -136,7 +136,7 @@
     // 첫 화면: 무대만 보여 주고 재생 대기
     apply(0);
     capNum.textContent = '';
-    capTxt.innerHTML = '👆 ▶ 를 눌러 짧은 애니메이션을 봐. 다 보면 다음 버튼이 열려.';
+    capTxt.innerHTML = '짧은 애니메이션이야. 끝까지 보면 다음 버튼이 열려.';
     if (ctx.isDone()) { finished = false; end(); }
     return el;
   };

@@ -94,17 +94,17 @@
     var P = window.PROJECT, sel = params[0] ? decodeURIComponent(params[0]) : 'buddy-chat/CLAUDE.md';
     var all = P.files.map(function (f) { return f.p; });
     app.innerHTML =
-      '<section class="hero"><div><h1>' + P.emoji + ' 예시 프로젝트: ' + CC.esc(P.name) + '</h1>' +
-      '<p>' + CC.esc(P.pitch) + '. 이 앱의 <strong>모든 레슨</strong>은 이 채팅앱 하나를 만드는 과정으로 설명해. 레슨마다 나오는 <strong>"💬 버디챗에선?"</strong> 카드가 여기 그림의 한 조각이야.</p></div></section>' +
-      '<div class="callout" style="margin-top:16px">' + md(P.why) + '</div>' +
-      '<div class="map-title"><h2>📂 완성되면 이런 구조</h2><span class="small muted">파일을 눌러봐</span></div>' +
+      '<div class="page-head"><h1>' + CC.esc(P.name) + '</h1>' +
+      '<p class="muted">' + CC.esc(P.pitch) + '. 모든 레슨은 이 채팅앱 하나를 만드는 과정으로 설명해. 레슨마다 나오는 "버디챗" 카드가 여기 그림의 한 조각이야.</p>' +
+      '<div class="callout">' + md(P.why) + '</div></div>' +
+      '<div class="sec-head"><h2>완성되면 이런 구조</h2><p>파일을 눌러 봐</p></div>' +
       '<div class="proj proj-page"><div class="proj-tree"><div class="ptw"></div></div><div class="pdetail"></div></div>' +
-      '<div class="map-title"><h2>📅 개발 일지</h2><span class="small muted">레슨 순서 = 만드는 순서</span></div>' +
+      '<div class="sec-head" style="margin-top:48px"><h2>개발 일지</h2><p>레슨 순서가 곧 만드는 순서야</p></div>' +
       '<ol class="stages">' + P.stages.map(function (s, i) {
         var m = findModule(s.lesson), ready = m && m.status === 'ready' && window.LESSONS[s.lesson], done = ready && CC.store.isLessonDone(s.lesson);
         return '<li class="stage' + (done ? ' done' : '') + (ready ? '' : ' locked') + '"><span class="snum">' + (done ? '✓' : i + 1) + '</span><div><strong>' + CC.esc(s.title) + '</strong>' +
           '<div class="small">' + CC.esc(s.desc) + '</div>' +
-          '<div class="small muted">' + (ready ? '<a href="#/lesson/' + s.lesson + '">▶ 레슨: ' + CC.esc(m.title) + '</a>' : '🔒 ' + CC.esc(m ? m.title : s.lesson) + ' (곧 열림)') + '</div></div></li>';
+          '<div class="small muted">' + (ready ? '<a href="#/lesson/' + s.lesson + '">' + CC.esc(m.title) + ' 레슨 열기</a>' : CC.esc(m ? m.title : s.lesson) + ' (준비 중)') + '</div></div></li>';
       }).join('') + '</ol>';
     var tw = app.querySelector('.ptw'), det = app.querySelector('.pdetail');
     function show(p) {

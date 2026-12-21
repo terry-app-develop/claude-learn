@@ -9,10 +9,10 @@
     var g = (window.GLOSSARY || {})[key];
     if (!g) return '<h4>' + CC.esc(key) + '</h4><div class="muted small">아직 용어 사전에 없는 단어야.</div>';
     return '<h4>' + CC.esc(g.term) + '</h4>' +
-      '<div class="row"><b>①</b><span>' + CC.esc(g.def) + '</span></div>' +
-      '<div class="row"><b>②</b><span>💡 ' + CC.esc(g.analogy) + '</span></div>' +
-      '<div class="row"><b>③</b><span>예) ' + CC.esc(g.example) + '</span></div>' +
-      '<a class="more" href="#/glossary/' + encodeURIComponent(key) + '">용어 사전에서 보기 →</a>';
+      '<div class="row"><b>뜻</b><span>' + CC.esc(g.def) + '</span></div>' +
+      '<div class="row"><b>비유</b><span>' + CC.esc(g.analogy) + '</span></div>' +
+      '<div class="row"><b>예시</b><span>' + CC.esc(g.example) + '</span></div>' +
+      '<a class="more" href="#/glossary/' + encodeURIComponent(key) + '">용어 사전에서 보기</a>';
   }
 
   function show(el) {

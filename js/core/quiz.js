@@ -71,7 +71,7 @@
           if (ok) score++;
           var fb = wrap.querySelector('.fb');
           fb.innerHTML = '<div class="feedback ' + (ok ? 'good' : 'bad') + '"><div class="ftitle">' + (ok ? pick(PRAISE) : '정답은 ' + KEYS[q.answer] + '!') + '</div>' +
-            '<div>' + CC.md(q.explain) + '</div><div class="factions"><button type="button" class="btn sm primary nx">' + (i + 1 < qs.length ? '다음 문제 →' : '결과 보기') + '</button></div></div>';
+            '<div>' + CC.md(q.explain) + '</div><div class="factions"><button type="button" class="btn sm primary nx">' + (i + 1 < qs.length ? '다음 문제' : '결과 보기') + '</button></div></div>';
           wrap.querySelector('.boss-head').outerHTML = head();
           var nx = fb.querySelector('.nx');
           nx.focus();

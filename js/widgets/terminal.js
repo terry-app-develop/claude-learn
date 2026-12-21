@@ -354,7 +354,7 @@
     if (!canon) res = this.unknown(name);
     else res = this['c_' + canon](args, redirect, name);
     res = res || { ok: true };
-    this.last = { cmd: name, canon: res.canon || canon, ok: res.ok !== false, args: args };
+    this.last = { cmd: name, canon: res.canon || canon, ok: res.ok !== false, args: args, sub: res.sub };
 
     this.updatePrompt();
     this.renderTree();
@@ -427,6 +427,8 @@
     var names = Object.keys(node.children).sort(function (x, y) { return x.localeCompare(y); });
     // 맥: 점(.)으로 시작하는 숨김 파일은 ls -a 를 붙여야 보인다
     if (this.os === 'mac' && !a.flags.some(function (f) { return /^-[a-z]*a/.test(f); })) names = names.filter(function (n) { return n.charAt(0) !== '.'; });
+    // 윈도우: git이 만든 .git 폴더는 '숨김' 속성이라 -Force 를 붙여야 보인다
+    if (this.os === 'win' && !a.flags.some(function (f) { return /^-(force|hidden)$/i.test(f); })) names = names.filter(function (n) { return n !== '.git'; });
     if (!names.length) { this.line('(빈 폴더라서 아무것도 안 나와)', 'dim'); return; }
     if (this.os === 'win') {
       var dirs = names.filter(function (n) { return node.children[n].type === 'dir'; });
@@ -673,6 +675,13 @@
   TerminalSim.prototype.applySeed = function () {
     var fs = this.fs, home = fs.home;
     (this.opts.seed || []).forEach(function (s) { fs.put(home.concat(s.p.split('/')), s.dir ? dir() : file(s.c || '')); });
+    var gs = this.opts.gitSeed;   // { at:'projects/buddy-chat', commits:['첫 세이브', ...] } → 이미 세이브가 있는 저장소
+    if (gs) {
+      var at = home.concat(gs.at.split('/'));
+      fs.put(at.concat('.git'), dir());
+      var snap = this.gitWork(at);
+      fs.repos = {}; fs.repos[at.join('/')] = { staged: {}, commits: gs.commits.map(function (m) { return { id: gitId(), msg: m, snap: snap }; }) };
+    }
   };
   // 이 실행 파일(bin)을 가진 패키지의 상태
   TerminalSim.prototype.binState = function (bin) {
@@ -688,6 +697,7 @@
 
   TerminalSim.prototype.c_bin = function (args, _r, name) {
     var bin = name.toLowerCase(), state = this.binState(bin), a = args[0] || '';
+    if (bin === 'git' && this.opts.gitSim) return this.c_git(args);
     if (state === 'ready') {
       if (/^(-v|--version|-version|version)$/i.test(a)) this.line(VERS[bin] || '1.0.0');
       else if (!a && bin === 'node') this.line('Welcome to Node.js ' + VERS.node + '.\nType ".help" for more information.\n> (연습장에선 바로 빠져나왔어. 진짜에선 Ctrl+C 두 번으로 나와)');
@@ -1156,7 +1166,7 @@
     if (!this.missions.length || this.mIdx >= this.missions.length) return;
     var self = this, cur = this.missions[this.mIdx];
     var s = {
-      fs: this.fs, cwd: this.cwd, last: this.last, os: this.os, claude: !!this.claude, claudeMode: this.claude ? this.claude.mode : null, pkg: this.pkg[this.os], home: this.fs.home,
+      fs: this.fs, cwd: this.cwd, last: this.last, os: this.os, git: this.gitInfo(), claude: !!this.claude, claudeMode: this.claude ? this.claude.mode : null, pkg: this.pkg[this.os], home: this.fs.home,
       cwdIs: function (segs) { var c = self.fs.canon(segs); return !!c && sameSegs(c, self.cwd); },
       at: function (p) { return self.fs.find(self.fs.home.concat(p.split('/'))); },  // 홈 기준 경로로 찾기
       inHome: function (p) { return s.cwdIs(self.fs.home.concat(p ? p.split('/') : [])); }
@@ -1174,6 +1184,178 @@
       var hints = cur.m.hints[this.os] || cur.m.hints.win;
       if (this.fails >= 2 && this.hintLevel < hints.length) { this.hintLevel++; this.fails = 0; this.renderMission(); }
     }
+  };
+
+  /* ---------------- git 흉내 (card.git = true 일 때) ----------------
+     저장소 = 폴더 안의 .git 폴더. 세이브 기록은 fs.repos[경로] 에 { commits:[{id,msg,snap}], staged:{} } 로 둔다.
+     snap/staged 는 { '상대경로': 내용 } (staged 에서 null = 지우기로 고름) */
+  function gitId() { return (Math.random().toString(16) + '0000000').slice(2, 9); }
+  function headSnap(repo) { var c = repo.commits[repo.commits.length - 1]; return c ? c.snap : {}; }
+  function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  TerminalSim.prototype.gitPath = function (segs) { return this.os === 'win' ? 'C:/' + segs.join('/') : '/' + segs.join('/'); };
+  TerminalSim.prototype.gitRoot = function () {
+    for (var i = this.cwd.length; i >= 0; i--) {
+      var segs = this.cwd.slice(0, i), n = this.fs.find(segs.concat('.git'));
+      if (n && n.type === 'dir') {
+        var repos = this.fs.repos || (this.fs.repos = {}), key = segs.join('/');
+        if (!repos[key]) repos[key] = { commits: [], staged: {} };
+        return { segs: segs, repo: repos[key] };
+      }
+    }
+    return null;
+  };
+  TerminalSim.prototype.gitWork = function (segs) {
+    var out = {}, node = this.fs.find(segs);
+    (function walk(n, pre) {
+      Object.keys(n.children).forEach(function (k) {
+        if (!pre && k === '.git') return;
+        var c = n.children[k];
+        if (c.type === 'dir') walk(c, pre + k + '/'); else out[pre + k] = c.content;
+      });
+    })(node, '');
+    return out;
+  };
+  TerminalSim.prototype.gitState = function (g) {
+    var work = this.gitWork(g.segs), head = headSnap(g.repo), st = g.repo.staged, all = {};
+    [work, head, st].forEach(function (m) { Object.keys(m).forEach(function (k) { all[k] = 1; }); });
+    var r = { staged: [], modified: [], deleted: [], untracked: [] };
+    Object.keys(all).sort().forEach(function (k) {
+      var idx = has(st, k) ? st[k] : head[k];
+      if (has(st, k) && st[k] !== head[k]) r.staged.push({ p: k, kind: head[k] === undefined ? 'new file' : st[k] === null ? 'deleted' : 'modified' });
+      if (idx === undefined || idx === null) { if (work[k] !== undefined) r.untracked.push(k); }
+      else if (work[k] === undefined) r.deleted.push(k);
+      else if (work[k] !== idx) r.modified.push(k);
+    });
+    r.clean = !r.staged.length && !r.modified.length && !r.deleted.length && !r.untracked.length;
+    return r;
+  };
+  TerminalSim.prototype.gitInfo = function () {
+    if (!this.opts.gitSim) return null;
+    var g = this.gitRoot();
+    return g ? { commits: g.repo.commits.slice(), state: this.gitState(g), head: headSnap(g.repo) } : null;
+  };
+  // 'server/login.js', '.', 'server' → 저장소 기준 경로 앞부분 ('' = 전부)
+  TerminalSim.prototype.gitRel = function (g, p) {
+    var segs = resolve(this.cwd, p, this.os, this.fs.home), c = this.fs.canon(segs) || segs;
+    if (c.length < g.segs.length || !sameSegs(c.slice(0, g.segs.length), g.segs)) return null;
+    return c.slice(g.segs.length).join('/');
+  };
+  function underRel(k, rel) { return rel === '' || k === rel || k.indexOf(rel + '/') === 0; }
+  TerminalSim.prototype.gitLines = function (rows) { var self = this; rows.forEach(function (r) { self.html(r[1] ? '<span class="g-' + r[1] + '">' + esc(r[0]) + '</span>' : esc(r[0]), 'git'); }); };
+
+  TerminalSim.prototype.c_git = function (args) {
+    var sub = (args[0] || '').toLowerCase(), rest = args.slice(1), ok = { ok: true, canon: 'git' }, bad = { ok: false, canon: 'git' }, self = this;
+    if (!sub || sub === 'help' || sub === '--help') {
+      this.line('usage: git <command>\n  init      세이브 시작하기 (폴더에 .git 만들기)\n  status    지금 상태 보기\n  add       세이브할 파일 고르기\n  commit    세이브하기\n  log       세이브 목록\n  diff      마지막 세이브와 뭐가 다른지\n  restore   마지막 세이브로 되돌리기');
+      return ok;
+    }
+    if (/^(-v|--version|version)$/.test(sub)) { this.line(VERS.git); return ok; }
+    if (sub === 'init') {
+      if (this.fs.find(this.cwd.concat('.git'))) { this.line('Reinitialized existing Git repository in ' + this.gitPath(this.cwd) + '/.git/'); return ok; }
+      this.fs.add(this.cwd, '.git', dir()); this.gitRoot();
+      this.line('Initialized empty Git repository in ' + this.gitPath(this.cwd) + '/.git/');
+      this.hint('이 폴더에 **.git** 이라는 숨은 폴더가 생겼어. 세이브가 전부 여기 저장돼. (오른쪽 폴더 그림!)');
+      return ok;
+    }
+    if (sub === 'config') { this.line('(설정 저장됨. 연습장에선 이름·이메일이 이미 설정돼 있다고 칠게)', 'dim'); return ok; }
+    var g = this.gitRoot();
+    if (!g) {
+      this.err('fatal: not a git repository (or any of the parent directories): .git');
+      this.hint('여긴 git이 시작 안 된 폴더야. 프로젝트 폴더로 `cd` 했는지 확인하고, 처음이면 `git init` 부터.');
+      return bad;
+    }
+    var repo = g.repo, st = this.gitState(g);
+    if (sub === 'status') {
+      var rows = [['On branch main']];
+      if (!repo.commits.length) rows.push([''], ['No commits yet']);
+      if (st.staged.length) { rows.push([''], ['Changes to be committed:'], ['  (use "git restore --staged <file>..." to unstage)']); st.staged.forEach(function (x) { rows.push(['        ' + (x.kind + ':').padEnd(12) + x.p, 'green']); }); }
+      if (st.modified.length || st.deleted.length) {
+        rows.push([''], ['Changes not staged for commit:'], ['  (use "git add <file>..." to update what will be committed)'], ['  (use "git restore <file>..." to discard changes in working directory)']);
+        st.modified.forEach(function (p) { rows.push(['        modified:   ' + p, 'red']); });
+        st.deleted.forEach(function (p) { rows.push(['        deleted:    ' + p, 'red']); });
+      }
+      if (st.untracked.length) { rows.push([''], ['Untracked files:'], ['  (use "git add <file>..." to include in what will be committed)']); st.untracked.forEach(function (p) { rows.push(['        ' + p, 'red']); }); }
+      rows.push(['']);
+      if (st.clean) rows.push([repo.commits.length ? 'nothing to commit, working tree clean' : 'nothing to commit (create/copy files and use "git add" to track)']);
+      else if (!st.staged.length) rows.push([st.untracked.length && !st.modified.length && !st.deleted.length ? 'nothing added to commit but untracked files present (use "git add" to track)' : 'no changes added to commit (use "git add" and/or "git commit -a")']);
+      this.gitLines(rows);
+      if (!st.clean) this.line('(초록 = 세이브할 준비 완료 · 빨강 = 바뀌었지만 아직 안 고름)', 'dim');
+      else if (repo.commits.length) this.line('(깨끗해! 마지막 세이브와 똑같다는 뜻)', 'dim');
+      return { ok: true, canon: 'git', sub: 'status' };
+    }
+    if (sub === 'add') {
+      if (!rest.length) { this.line('Nothing specified, nothing added.\nhint: Maybe you wanted to say \'git add .\'?'); return bad; }
+      var work = this.gitWork(g.segs), head = headSnap(repo), n = 0;
+      for (var i = 0; i < rest.length; i++) {
+        var rel = rest[i] === '-A' || rest[i] === '--all' ? '' : this.gitRel(g, rest[i]);
+        var keys = Object.keys(work).concat(Object.keys(head)).filter(function (k) { return rel !== null && underRel(k, rel); });
+        if (!keys.length) { this.err("fatal: pathspec '" + rest[i] + "' did not match any files"); return bad; }
+        keys.forEach(function (k) { var v = work[k] === undefined ? null : work[k]; if (v !== (has(repo.staged, k) ? repo.staged[k] : head[k])) n++; repo.staged[k] = v; if (v === (head[k] === undefined ? null : head[k])) delete repo.staged[k]; });
+      }
+      this.line('(조용하면 성공. ' + (n ? 'git status 로 초록색이 됐는지 확인해 봐)' : '바뀐 게 없어서 고를 것도 없었어)'), 'dim');
+      return { ok: true, canon: 'git', sub: 'add' };
+    }
+    if (sub === 'commit') {
+      var mi = rest.indexOf('-m'), msg = mi >= 0 ? rest[mi + 1] : null;
+      if (mi < 0) { this.hint('연습장에선 `-m "메모"` 로 세이브 메모를 같이 적어 줘. 예) `git commit -m "첫 세이브"` (진짜 git은 메모를 쓰라고 편집기 창이 열려)'); return bad; }
+      if (!msg) { this.err("error: switch `m' requires a value"); return bad; }
+      if (!st.staged.length) {
+        this.gitLines([['On branch main'], [st.clean ? 'nothing to commit, working tree clean' : st.untracked.length && !st.modified.length ? 'nothing added to commit but untracked files present (use "git add" to track)' : 'no changes added to commit (use "git add" and/or "git commit -a")']]);
+        if (!st.clean) this.hint('세이브할 파일을 아직 안 골랐어. 먼저 `git add .` 로 고르고 commit!');
+        return bad;
+      }
+      var snap = {}, h = headSnap(repo);
+      Object.keys(h).forEach(function (k) { snap[k] = h[k]; });
+      Object.keys(repo.staged).forEach(function (k) { if (repo.staged[k] === null) delete snap[k]; else snap[k] = repo.staged[k]; });
+      var id = gitId(), first = !repo.commits.length, cnt = st.staged.length;
+      repo.commits.push({ id: id, msg: msg, snap: snap }); repo.staged = {};
+      this.line('[main ' + (first ? '(root-commit) ' : '') + id + '] ' + msg + '\n ' + cnt + ' file' + (cnt > 1 ? 's' : '') + ' changed');
+      this.line('💾 세이브 완료! git log --oneline 으로 세이브 목록을 볼 수 있어.', 'info');
+      return { ok: true, canon: 'git', sub: 'commit' };
+    }
+    if (sub === 'log') {
+      if (!repo.commits.length) { this.err("fatal: your current branch 'main' does not have any commits yet"); this.hint('아직 세이브가 하나도 없어. `git add .` → `git commit -m "메모"` 부터!'); return bad; }
+      var list = repo.commits.slice().reverse(), oneline = rest.indexOf('--oneline') >= 0;
+      this.gitLines(oneline ? list.map(function (c, i) { return [c.id + (i === 0 ? ' (HEAD -> main) ' : ' ') + c.msg, null]; }) :
+        [].concat.apply([], list.map(function (c, i) { return [['commit ' + c.id + (i === 0 ? ' (HEAD -> main)' : ''), 'yellow'], ['Author: me <me@example.com>'], [''], ['    ' + c.msg], ['']]; })));
+      this.line('(위가 최신 세이브. 왼쪽 7글자가 세이브 번호야)', 'dim');
+      return { ok: true, canon: 'git', sub: 'log' };
+    }
+    if (sub === 'diff') {
+      var staged = rest.indexOf('--staged') >= 0 || rest.indexOf('--cached') >= 0, hd = headSnap(repo), wk = this.gitWork(g.segs), shown = 0;
+      var pairs = staged ? st.staged.map(function (x) { return [x.p, hd[x.p], repo.staged[x.p]]; })
+        : st.modified.concat(st.deleted).map(function (p) { return [p, has(repo.staged, p) ? repo.staged[p] : hd[p], wk[p]]; });
+      pairs.forEach(function (pr) {
+        var a = (pr[1] || '').split('\n'), b = (pr[2] || '').split('\n'), rows = [['diff --git a/' + pr[0] + ' b/' + pr[0], 'bold']];
+        a.forEach(function (l) { if (b.indexOf(l) < 0) rows.push(['-' + l, 'red']); });
+        b.forEach(function (l) { if (a.indexOf(l) < 0) rows.push(['+' + l, 'green']); });
+        self.gitLines(rows); shown++;
+      });
+      this.line(shown ? '(빨강 - = 없어진 줄 · 초록 + = 새로 생긴 줄)' : '(마지막 세이브와 다른 게 없어서 아무것도 안 나와)', 'dim');
+      return { ok: true, canon: 'git', sub: 'diff' };
+    }
+    if (sub === 'restore' || (sub === 'checkout' && rest[0] === '--')) {
+      var paths = rest.filter(function (x) { return x !== '--' && x !== '--staged'; }), unstage = rest.indexOf('--staged') >= 0;
+      if (!paths.length) { this.err('fatal: you must specify path(s) to restore'); this.hint('어떤 파일을 되돌릴지 적어 줘. 예) `git restore server/login.js` (전부면 `git restore .`)'); return bad; }
+      var hd2 = headSnap(repo), touched = 0;
+      for (var j = 0; j < paths.length; j++) {
+        var rl = this.gitRel(g, paths[j]);
+        if (unstage) { Object.keys(repo.staged).forEach(function (k) { if (rl !== null && underRel(k, rl)) { delete repo.staged[k]; touched++; } }); continue; }
+        var targets = st.modified.concat(st.deleted).filter(function (k) { return rl !== null && underRel(k, rl); });
+        var known = Object.keys(hd2).concat(Object.keys(repo.staged)).some(function (k) { return rl !== null && underRel(k, rl); });
+        if (!known) { this.err("error: pathspec '" + paths[j] + "' did not match any file(s) known to git"); this.hint('한 번도 세이브한 적 없는 파일은 되돌릴 "예전 모습"이 없어.'); return bad; }
+        targets.forEach(function (k) {
+          var v = has(repo.staged, k) ? repo.staged[k] : hd2[k];
+          self.fs.put(g.segs.concat(k.split('/')), file(v)); touched++;
+        });
+      }
+      this.line(touched ? '(조용하면 성공. 마지막 세이브 모습으로 돌아왔어 ↺)' : '(되돌릴 변경이 없었어)', 'dim');
+      return { ok: true, canon: 'git', sub: 'restore' };
+    }
+    if (/^(branch|switch|checkout|merge)$/.test(sub)) { this.line('(연습장에선 생략. 브랜치는 이 레슨의 애니메이션 카드에서 봐!)', 'dim'); return { ok: true, canon: 'git', sub: sub }; }
+    if (/^(push|pull|clone|remote|fetch)$/.test(sub)) { this.line('(연습장에선 생략. ' + sub + ' 은 다음 레슨 "GitHub = 클라우드 백업"에서!)', 'dim'); return { ok: true, canon: 'git', sub: sub }; }
+    this.err("git: '" + sub + "' is not a git command. See 'git --help'.");
+    return bad;
   };
 
   /* ---------------- Claude Code 흉내 (card.claude = true 일 때) ----------------
@@ -1245,7 +1427,7 @@
     if (low === '/clear') { this.line('(대화를 비웠어. 새 대화 시작)', 'info'); return { cmd: line, canon: 'claude-clear', ok: true, args: [] }; }
     if (low === '/resume') { this.line('(연습장엔 저장된 이전 대화가 없어. 진짜에선 목록이 떠서 고를 수 있어)', 'info'); return { cmd: line, canon: 'claude-resume', ok: true, args: [] }; }
     if (low.charAt(0) === '/') { this.line('(연습장에선 /help · /exit · /clear · /resume · /permissions 만 흉내 내)', 'dim'); return { cmd: line, canon: 'claude-slash', ok: false, args: [] }; }
-    if (low.charAt(0) === '!') { this.line('(연습장에선 생략. 진짜 Claude Code에선 `! git status` 처럼 앞에 ! 를 붙이면 터미널 명령이 바로 실행돼)', 'dim'); return { cmd: line, canon: 'claude-bang', ok: true, args: [] }; }
+    if (low.charAt(0) === '!') { this.line('(연습장에선 생략. 진짜 Claude Code에선 ! git status 처럼 앞에 ! 를 붙이면 터미널 명령이 바로 실행돼)', 'dim'); return { cmd: line, canon: 'claude-bang', ok: true, args: [] }; }
     if ((this.os === 'win' ? WIN : MAC)[first] && first !== 'claude' && first !== 'help') {
       this.claudeSay('지금은 **Claude랑 대화하는 칸**이에요. 터미널 명령을 치려면 먼저 `/exit` 로 나가 주세요.');
       return { cmd: line, canon: 'claude-say', ok: false, args: [] };
@@ -1275,12 +1457,17 @@
   };
   TerminalSim.prototype.clWrite = function (rel) {
     var parent = this.cwd.concat(rel.slice(0, -1)), base = rel[rel.length - 1], p = this.fs.find(parent);
-    var txt = '// 로그인 처리 (연습장에서 Claude가 만든 가짜 파일)\n';
-    if (p.children[base]) { p.children[base].content = txt; this.fs.emit(); return '고쳤어요'; }
+    var txt = '// 로그인 처리 (연습장에서 Claude가 만든 가짜 파일)\n', old = p.children[base];
+    if (old) {
+      // 이미 있으면 한 줄만 바꾼다 (비밀번호 검사를 지워 버리는 "실수")
+      old.content = /if \(pw === saved\) return ok;/.test(old.content) ? old.content.replace(/^(\s*)if \(pw === saved\) return ok;/m, '$1return ok;') : old.content + '\n// Claude가 고친 줄';
+      this.fs.emit(); return '고쳤어요';
+    }
     this.fs.add(parent, base, file(txt)); return '만들었어요';
   };
   TerminalSim.prototype.clAskEdit = function (rel) {
-    this.claudeSay('`' + rel.join('/') + '` 파일을 새로 만들려고 해요.');
+    var exists = !!this.fs.find(this.cwd.concat(rel));
+    this.claudeSay('`' + rel.join('/') + '` 파일을 ' + (exists ? '고치려고' : '새로 만들려고') + ' 해요.');
     this.html('<div class="cl-ask"><b>허락할까요?</b>\n 1. 예\n 2. 예, 이번 세션 동안 파일 수정은 묻지 마\n 3. 아니오 (다르게 하라고 말하기)</div>', 'cl-askwrap');
     this.line('(번호 1 · 2 · 3 중에 골라서 쳐 봐)', 'dim');
     this.claude.pending = { kind: 'edit', rel: rel };

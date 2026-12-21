@@ -208,14 +208,14 @@ window.LESSONS['p2-permissions'] = {
       type: 'project',
       title: '버디챗 로그인 기능, 모드 골라 가며 만들기',
       body: '큰 기능을 추가할 때 모드를 어떻게 바꿔 가는지 따라와. 단계를 눌러 봐.',
-      tree: ['buddy-chat/', 'buddy-chat/.env', 'buddy-chat/CLAUDE.md', 'buddy-chat/ios/', 'buddy-chat/server/', 'buddy-chat/server/package.json'],
+      tree: ['buddy-chat/', 'buddy-chat/server/.env', 'buddy-chat/CLAUDE.md', 'buddy-chat/ios/', 'buddy-chat/server/', 'buddy-chat/server/package.json'],
       steps: [
         { say: '📝 **Plan으로 시작.** 데스크톱은 모드 선택기에서 Plan, 터미널은 아래 명령.', cmd: 'claude --permission-mode plan', focus: ['buddy-chat/'] },
         { say: '"로그인 기능 추가해줘" → Claude가 `server` 와 `ios` 를 둘러보고 **계획서**를 내. 아직 아무것도 안 고쳐.', focus: ['buddy-chat/server/', 'buddy-chat/ios/'] },
-        { say: '계획 검토! 비밀번호 같은 비밀 값을 코드에 **직접 적는** 계획이면 승인하지 말고 "`.env` 로 빼 줘"라고 고쳐 달라고 해.', focus: ['buddy-chat/.env'] },
+        { say: '계획 검토! 비밀번호 같은 비밀 값을 코드에 **직접 적는** 계획이면 승인하지 말고 "`.env` 로 빼 줘"라고 고쳐 달라고 해.', focus: ['buddy-chat/server/.env'] },
         { say: '✅ 계획 승인 → **Accept edits**로 바꿔서 실행. 파일 고치기는 알아서 척척.', focus: ['buddy-chat/server/'] },
         { say: '✋ Claude가 패키지 설치 명령을 치려고 물어봐. 비밀번호를 안전하게 저장해 주는 패키지야. 확인하고 **예**.', cmd: 'npm install bcrypt', focus: ['buddy-chat/server/package.json'] },
-        { say: '🚫 마지막으로 `/permissions` 에서 거부 규칙 `Read(./.env)` 추가. 이제 Claude는 비밀 파일을 못 읽어.', cmd: '/permissions', focus: ['buddy-chat/.env'] }
+        { say: '🚫 마지막으로 `/permissions` 에서 거부 규칙 `Read(./server/.env)` 추가. 이제 Claude는 비밀 파일을 못 읽어.', cmd: '/permissions', focus: ['buddy-chat/server/.env'] }
       ],
       done: '큰 일은 **Plan → 승인 → Accept edits**, 비밀은 **거부 규칙**. 다음은 망쳐도 되돌릴 수 있는 세이브 포인트, **Git**!'
     },

@@ -44,6 +44,6 @@
 - 실행: `index.html` 더블클릭 (맥: `open index.html`). 진도는 브라우저마다 따로 저장.
 
 ## 진행 상황 (2026-12-21)
-- 완료: 지도, 레슨 `p1-first-steps` · `p1-commands`(미션 12개) · `p4-tools`(winget·Homebrew) · `p4-node`(Node·npm) · `p2-memory`(CLAUDE.md와 마크다운) · `p1-paths`(경로, 미션 5개) · `p1-two-ways`(데스크톱 vs 터미널, 가짜 터미널에 Claude 흉내 `card.claude`) · `p2-permissions`(권한 모드 5개, 모드 다이얼 카드 type `modes`, Claude 흉내에 Shift+Tab·결재·계획서), 애플풍 리디자인, 버디챗 페이지, 조사 결과, 용어 사전, 출처.
-- 다음 후보: `p4-git`, `p4-github`. 사용자가 고른 순서대로 한 모듈씩.
+- 완료: 지도, 레슨 `p1-first-steps` · `p1-commands`(미션 12개) · `p4-tools`(winget·Homebrew) · `p4-node`(Node·npm) · `p2-memory`(CLAUDE.md와 마크다운) · `p1-paths`(경로, 미션 5개) · `p1-two-ways`(데스크톱 vs 터미널, 가짜 터미널에 Claude 흉내 `card.claude`) · `p2-permissions`(권한 모드 5개, 모드 다이얼 카드 type `modes`, Claude 흉내에 Shift+Tab·결재·계획서) · `p4-git`(세이브 포인트, 가짜 터미널 git 흉내 `card.git`·`card.gitSeed`, 미션 10개), 애플풍 리디자인, 버디챗 페이지, 조사 결과, 용어 사전, 출처.
+- 다음 후보: `p4-github`, `p2-plan`. 사용자가 고른 순서대로 한 모듈씩.
 - 확인 필요: 데스크톱 사이드바 "Group and sort" 옵션(사용자 스크린샷 대기), "서브에이전트를 스킬로 합치라" 영상 주장.

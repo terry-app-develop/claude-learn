@@ -818,3 +818,9 @@ details summary { cursor: pointer; }
 .mrow.st-block .mst, .mrow.st-warn .mst { color: var(--bad); }
 .mrow.st-warn { background: var(--bad-soft); }
 @media (max-width: 480px) { .mrow { flex-direction: column; align-items: flex-start; gap: 2px; } .mrow .mst { text-align: left; } .mrow .mst small { margin-left: 0; } }
+
+/* 가짜 터미널 git 색 */
+.terminal .g-green { color: #5fd38d; }
+.terminal .g-red { color: #ff6b6b; }
+.terminal .g-yellow { color: #e5c07b; }
+.terminal .g-bold { font-weight: 700; }

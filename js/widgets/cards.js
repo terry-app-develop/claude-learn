@@ -148,12 +148,13 @@
        card.start = 시작 폴더 (홈 기준, 예: 'projects')
        card.os    = 'win' | 'mac' 이면 그 OS로 고정
        card.panel = 'pkgs' 이면 폴더 그림 대신 "설치된 도구" 패널
+       card.git = true 면 git 명령 흉내 (init·status·add·commit·log·diff·restore), card.gitSeed = { at:'projects/x', commits:['메모'] } 면 이미 세이브가 있는 상태로 시작
        card.claude = true 면 claude 를 쳤을 때 Claude Code 대화 흉내 (켜기·말 걸기·/exit)
        card.pkg   = 처음부터 설치돼 있는 도구 { win:{installed:['git']}, mac:{brew:false} } */
     terminal: function (card, ctx) {
       var el = CC.el('<div>' + head(card) + '<div class="tsim"></div></div>');
       new CC.TerminalSim(el.querySelector('.tsim'), {
-        missions: card.missions, seed: card.seed, lockOs: card.os, panel: card.panel, pkg: card.pkg, claudeSim: !!card.claude,
+        missions: card.missions, seed: card.seed, lockOs: card.os, panel: card.panel, pkg: card.pkg, claudeSim: !!card.claude, gitSim: !!card.git, gitSeed: card.gitSeed,
         startCwd: card.start ? ['Users', 'me'].concat(card.start.split('/')) : null,
         onAllDone: function () { ctx.done({ xp: 20 }); }
       });

@@ -365,5 +365,69 @@ window.MISSIONS = {
     why: '켤 때부터 모드를 정할 수도 있어.',
     check: function (s) { return s.claude && s.claudeMode === 'plan' && s.last && s.last.canon === 'claude'; },
     hints: { win: ['먼저 `/exit` 로 끄고, claude 뒤에 --permission-mode 옵션', '`claude --permission-mode plan`'], mac: ['먼저 `/exit` 로 끄고, claude 뒤에 --permission-mode 옵션', '`claude --permission-mode plan`'] }
+  },
+
+  /* ===== P4 Git 세이브 포인트 ① 첫 세이브 (5개) — 시작: projects/buddy-chat, card.git = true ===== */
+  'gi-init': {
+    goal: '버디챗 폴더에서 **Git을 시작**해 (세이브 시스템 켜기)',
+    why: '폴더마다 딱 한 번. 이 폴더를 Git이 지켜보기 시작해.',
+    check: function (s) { return !!s.git && s.inHome('projects/buddy-chat'); },
+    hints: { win: ['git 뒤에 "시작하다(initialize)"의 앞 네 글자', '`git init`'], mac: ['git 뒤에 "시작하다(initialize)"의 앞 네 글자', '`git init`'] }
+  },
+  'gi-status': {
+    goal: '지금 **상태**를 확인해',
+    why: '빨간 파일 = 아직 한 번도 세이브 안 한 파일. 제일 많이 칠 명령이야.',
+    check: function (s) { return !!s.git && s.last && s.last.sub === 'status'; },
+    hints: { win: ['"상태"를 영어로', '`git status`'], mac: ['"상태"를 영어로', '`git status`'] }
+  },
+  'gi-add': {
+    goal: '세이브할 파일을 **전부 골라** (상자에 담기)',
+    why: '점(.)은 "지금 폴더 전부"라는 뜻. 경로 레슨에서 배웠지?',
+    check: function (s) { return !!s.git && s.git.state.staged.length > 0 && !s.git.state.untracked.length; },
+    hints: { win: ['git add 뒤에 "지금 폴더"를 뜻하는 기호 하나', '`git add .`'], mac: ['git add 뒤에 "지금 폴더"를 뜻하는 기호 하나', '`git add .`'] }
+  },
+  'gi-commit': {
+    goal: '메모를 붙여서 **첫 세이브**를 해',
+    why: '이제 언제든 이 순간으로 돌아올 수 있어.',
+    check: function (s) { return !!s.git && s.git.commits.length >= 1; },
+    hints: { win: ['git commit 뒤에 -m 과 따옴표 메모', '`git commit -m "첫 세이브"`'], mac: ['git commit 뒤에 -m 과 따옴표 메모', '`git commit -m "첫 세이브"`'] }
+  },
+  'gi-log': {
+    goal: '**세이브 목록**을 한 줄씩 봐',
+    why: '세이브마다 7글자 번호와 메모가 붙어 있어.',
+    check: function (s) { return !!s.git && s.last && s.last.sub === 'log' && s.last.ok; },
+    hints: { win: ['"기록"을 영어로 + 한 줄 옵션', '`git log --oneline`'], mac: ['"기록"을 영어로 + 한 줄 옵션', '`git log --oneline`'] }
+  },
+
+  /* ===== P4 Git 세이브 포인트 ② 망친 걸 되돌리기 (5개) — gitSeed + card.claude ===== */
+  'gr-log': {
+    goal: '어떤 **세이브**가 있는지 목록부터 봐',
+    why: '돌아갈 곳이 있는지 먼저 확인.',
+    check: function (s) { return !!s.git && s.last && s.last.sub === 'log' && s.last.ok; },
+    hints: { win: ['세이브 목록 = git log, 한 줄씩은 --oneline', '`git log --oneline`'], mac: ['세이브 목록 = git log, 한 줄씩은 --oneline', '`git log --oneline`'] }
+  },
+  'gr-claude': {
+    goal: 'Claude에게 **로그인 코드를 고쳐 달라고** 하고, 끝나면 나와',
+    why: '이번엔 Claude가 고친 뒤로 앱이 망가졌다고 쳐 보자.',
+    check: function (s) { return !s.claude && !!s.git && s.git.state.modified.length > 0; },
+    hints: { win: ['`claude` → `로그인 고쳐줘` → 물어보면 `1` → `/exit`', '순서: `claude`, `로그인 고쳐줘`, `1`, `/exit`'], mac: ['`claude` → `로그인 고쳐줘` → 물어보면 `1` → `/exit`', '순서: `claude`, `로그인 고쳐줘`, `1`, `/exit`'] }
+  },
+  'gr-diff': {
+    goal: '마지막 세이브와 **뭐가 달라졌는지** 줄 단위로 봐',
+    why: '빨강 = 없어진 줄, 초록 = 새로 생긴 줄.',
+    check: function (s) { return !!s.git && s.last && s.last.sub === 'diff' && s.git.state.modified.length > 0; },
+    hints: { win: ['"차이(difference)"의 앞 네 글자', '`git diff`'], mac: ['"차이(difference)"의 앞 네 글자', '`git diff`'] }
+  },
+  'gr-restore': {
+    goal: '망가진 파일을 **마지막 세이브 모습으로** 되돌려',
+    why: '이게 Git을 쓰는 진짜 이유!',
+    check: function (s) { return !!s.git && s.last && s.last.sub === 'restore' && !s.git.state.modified.length; },
+    hints: { win: ['git restore 뒤에 파일 경로', '`git restore server\\login.js` (전부면 `git restore .`)'], mac: ['git restore 뒤에 파일 경로', '`git restore server/login.js` (전부면 `git restore .`)'] }
+  },
+  'gr-clean': {
+    goal: '상태를 확인해서 **깨끗해졌는지** 봐',
+    why: '"working tree clean" = 마지막 세이브와 똑같다는 뜻.',
+    check: function (s) { return !!s.git && s.last && s.last.sub === 'status' && s.git.state.clean; },
+    hints: { win: ['상태 보기 명령', '`git status`'], mac: ['상태 보기 명령', '`git status`'] }
   }
 };

@@ -546,5 +546,49 @@ window.MISSIONS = {
     why: '1은 Auto로 쭉, 2는 파일마다 하나씩 확인. 아무거나 골라 봐.',
     check: function (s) { return s.last && s.last.canon === 'claude-plan-ok' && s.plan.left === 0; },
     hints: { win: ['번호 1이나 2', '`2` (계획서가 안 보이면 `/plan 채팅방 화면 만들어줘` 로 다시 받기)'], mac: ['번호 1이나 2', '`2` (계획서가 안 보이면 `/plan 채팅방 화면 만들어줘` 로 다시 받기)'] }
+  },
+
+  /* ===== P2 대화 정리 (7개) — card.deskDemo: 책상에 쌓인 대화를 요약하고, 비우고, 꺼내기 ===== */
+  'cx-look': {
+    goal: '책상이 **얼마나 찼는지** 확인해',
+    why: '정리하기 전에 먼저 보는 거야.',
+    check: function (s) { return s.last && s.last.canon === 'claude-context'; },
+    hints: { win: ['슬래시(/)로 시작. 컨텍스트를 영어로', '`/context`'], mac: ['슬래시(/)로 시작. 컨텍스트를 영어로', '`/context`'] }
+  },
+  'cx-compact': {
+    goal: '아직 로그인 일이 남았어. **정한 것은 남기고 요약**해',
+    why: '그냥 요약하면 세세한 게 빠질 수 있어. 뒤에 남길 것을 적어.',
+    check: function (s) { return !!s.desk && s.desk.memo === 'kept' && s.last && s.last.canon === 'claude-compact'; },
+    hints: { win: ['/compact 뒤에 남길 것을 한국어로', '`/compact 로그인 화면에서 정한 것 남겨줘`'], mac: ['/compact 뒤에 남길 것을 한국어로', '`/compact 로그인 화면에서 정한 것 남겨줘`'] }
+  },
+  'cx-check': {
+    goal: '요약한 뒤에도 기억하는지, **버튼 색**을 물어봐',
+    why: '서류는 치웠지만 메모 한 장이 남아 있어.',
+    check: function (s) { return s.last && s.last.canon === 'claude-remember'; },
+    hints: { win: ['한국어로 그냥 물어봐', '`버튼 색 뭐로 하기로 했지?`'], mac: ['한국어로 그냥 물어봐', '`버튼 색 뭐로 하기로 했지?`'] }
+  },
+  'cx-clear': {
+    goal: '로그인 끝! 이제 **전혀 다른 일**을 할 거야. 빈 책상에서 시작해',
+    why: '하던 대화는 서랍으로 들어가. 이름을 붙이면 찾기 쉬워.',
+    check: function (s) { return s.last && s.last.canon === 'claude-clear' && !!s.desk && s.desk.memo === 'none'; },
+    hints: { win: ['영어로 "치우다"', '`/clear 로그인-화면`'], mac: ['영어로 "치우다"', '`/clear 로그인-화면`'] }
+  },
+  'cx-gone': {
+    goal: '**버튼 색**을 다시 물어봐',
+    why: '아까랑 똑같은 질문이야. 대답이 어떻게 달라질까?',
+    check: function (s) { return s.last && s.last.canon === 'claude-forgot'; },
+    hints: { win: ['아까 한 질문 그대로 (처음 상태로 돌렸다면 /clear 먼저)', '`버튼 색 뭐로 하기로 했지?`'], mac: ['아까 한 질문 그대로 (처음 상태로 돌렸다면 /clear 먼저)', '`버튼 색 뭐로 하기로 했지?`'] }
+  },
+  'cx-rule': {
+    goal: '이번엔 CLAUDE.md에 있는 걸 물어봐. **세이브 메모는 무슨 말로 써?**',
+    why: '책상을 비웠는데 이건 알까?',
+    check: function (s) { return s.last && s.last.canon === 'claude-rule'; },
+    hints: { win: ['세이브 메모(커밋) 규칙을 물어봐', '`세이브 메모는 무슨 말로 써?`'], mac: ['세이브 메모(커밋) 규칙을 물어봐', '`세이브 메모는 무슨 말로 써?`'] }
+  },
+  'cx-resume': {
+    goal: '서랍에서 **로그인 대화를 다시 꺼내**',
+    why: '목록이 뜨면 번호를 골라.',
+    check: function (s) { return s.last && s.last.canon === 'claude-resumed' && !!s.desk && s.desk.memo !== 'none'; },
+    hints: { win: ['영어로 "이어서 하다"', '`/resume` 치고 → `1`'], mac: ['영어로 "이어서 하다"', '`/resume` 치고 → `1`'] }
   }
 };

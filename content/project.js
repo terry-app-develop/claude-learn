@@ -43,6 +43,7 @@ window.PROJECT = {
     { lesson: 'p2-memory', title: '📝 CLAUDE.md · README 세팅', desc: 'Claude에게 줄 업무 매뉴얼과 사람용 안내판 쓰기.' },
     { lesson: 'p4-node', title: '🟩 서버 시작', desc: 'server/ 에서 npm init, express · socket.io 설치, npm run dev.' },
     { lesson: 'p2-plan', title: '🗺️ 채팅방 화면 — 계획부터', desc: '"채팅방 화면 만들어줘" 전에 Plan 모드로 계획을 받고 승인.' },
+    { lesson: 'p2-context', title: '🗂️ 기능 하나 끝날 때마다 책상 정리', desc: '하던 일은 /compact 로 줄이고, 다음 기능은 /clear 로 새 대화에서.' },
     { lesson: 'p4-git', title: '💾 기능마다 세이브', desc: '채팅방 화면이 되면 commit. 망가지면 돌아갈 세이브 포인트.' },
     { lesson: 'p4-github', title: '☁️ GitHub 백업 → 맥에서 이어서', desc: '비공개 저장소에 push, 맥에서 clone 해서 Xcode로 열기.' },
     { lesson: 'p3-security', title: '🔐 비밀 지키기', desc: '.env 에 API 키, .gitignore 로 안 올리기.' },

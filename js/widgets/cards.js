@@ -178,12 +178,13 @@
        card.git = true 면 git 명령 흉내 (init·status·add·commit·log·diff·restore), card.gitSeed = { at:'projects/x', commits:['메모'] } 면 이미 세이브가 있는 상태로 시작
        card.machines = true 면 윈도우/맥 버튼이 '컴퓨터 2대'가 됨 (폴더 따로, card.seedMac), card.cloud = ['me/buddy-chat'] 은 GitHub 흉내 저장소 (push·pull·clone)
        card.planDemo = 허점 있는 계획서를 말로 다듬는 연습 (모양은 terminal.js 의 planDemo 설명)
+       card.deskDemo = 대화가 쌓인 "책상"을 /compact · /clear 로 정리하는 연습 (모양은 terminal.js 의 deskDemo 설명)
        card.claude = true 면 claude 를 쳤을 때 Claude Code 대화 흉내 (켜기·말 걸기·/exit)
        card.pkg   = 처음부터 설치돼 있는 도구 { win:{installed:['git']}, mac:{brew:false} } */
     terminal: function (card, ctx) {
       var el = CC.el('<div>' + head(card) + '<div class="tsim"></div></div>');
       new CC.TerminalSim(el.querySelector('.tsim'), {
-        missions: card.missions, seed: card.seed, lockOs: card.os, panel: card.panel, pkg: card.pkg, claudeSim: !!card.claude, planDemo: card.planDemo, gitSim: !!card.git, gitSeed: card.gitSeed, machines: !!card.machines, seedMac: card.seedMac, cloud: card.cloud,
+        missions: card.missions, seed: card.seed, lockOs: card.os, panel: card.panel, pkg: card.pkg, claudeSim: !!card.claude, planDemo: card.planDemo, deskDemo: card.deskDemo, gitSim: !!card.git, gitSeed: card.gitSeed, machines: !!card.machines, seedMac: card.seedMac, cloud: card.cloud,
         startCwd: card.start ? ['Users', 'me'].concat(card.start.split('/')) : null,
         onAllDone: function () { ctx.done({ xp: 20 }); }
       });

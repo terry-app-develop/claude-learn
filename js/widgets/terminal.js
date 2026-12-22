@@ -268,7 +268,8 @@
   TerminalSim.prototype.setOs = function (os) {
     if (os === this.os) return;
     if (this.box) { this.box[this.os].cwd = this.cwd; this.fs = this.box[os].fs; this.cwd = this.box[os].cwd; }
-    this.os = os; this.claude = null;
+    this.os = os;
+    if (!this.opts.deskDemo) this.claude = null;
     if (CC.store) CC.store.set('termOs', os);
     this.applyOs();
     if (this.box) this.line(os === 'win' ? '— 🪟 회사 윈도우 PC 앞에 앉았어 (폴더도 이 PC 것) —' : '— 🍎 집 맥 앞에 앉았어. 이 맥엔 아직 버디챗 폴더가 없어! —', 'info');
@@ -278,6 +279,7 @@
   };
 
   TerminalSim.prototype.welcome = function () {
+    if (this.opts.deskDemo) return this.deskOpen();
     if (this.os === 'win') this.line('Windows PowerShell  (연습용 가짜 터미널 · 진짜 PC는 안전해요)', 'dim');
     else this.line('Last login: today on ttys000  (연습용 가짜 터미널 · 진짜 Mac은 안전해요)', 'dim');
     this.line('💡 help 를 치면 쓸 수 있는 명령어 목록이 나와.', 'dim');
@@ -727,6 +729,7 @@
       fs.repos = {}; fs.repos[at.join('/')] = { staged: {}, remote: gs.remote || null, upstream: false, commits: gs.commits.map(function (m) { return { id: gitId(), msg: m, snap: snap }; }) };
     }
     this.planFixed = {}; this.planShown = 0;   // 계획서 다듬기 연습 (card.planDemo)
+    this.desk = this.opts.deskDemo ? { talk: this.opts.deskDemo.talk.map(function (x) { return { e: x.e, t: x.t, n: x.n }; }), memo: 'full', name: this.opts.deskDemo.name, saved: [] } : null;   // 대화 정리 연습 (card.deskDemo)
     this.cloud = {};   // GitHub 흉내: { 'me/buddy-chat': { commits:[] } }
     (this.opts.cloud || []).forEach(function (k) { this.cloud[k] = { commits: [] }; }, this);
   };
@@ -1172,6 +1175,7 @@
   TerminalSim.prototype.renderTree = function () {
     if (!this.treeEl) return;
     if (this.opts.panel === 'pkgs') { this.renderPkgs(); return; }
+    if (this.opts.deskDemo) { this.renderDesk(); return; }
     var self = this, win = this.os === 'win';
     function walk(node, segs, label) {
       var p = segs.join('/');
@@ -1217,7 +1221,7 @@
     if (!this.missions.length || this.mIdx >= this.missions.length) return;
     var self = this, cur = this.missions[this.mIdx];
     var s = {
-      fs: this.fs, cwd: this.cwd, last: this.last, os: this.os, git: this.gitInfo(), cloud: this.cloudCount(), plan: { shown: this.planShown, fixed: this.planFixed, left: this.planLeft() }, claude: !!this.claude, claudeMode: this.claude ? this.claude.mode : null, pkg: this.pkg[this.os], home: this.fs.home,
+      fs: this.fs, cwd: this.cwd, last: this.last, os: this.os, git: this.gitInfo(), cloud: this.cloudCount(), plan: { shown: this.planShown, fixed: this.planFixed, left: this.planLeft() }, desk: this.desk, claude: !!this.claude, claudeMode: this.claude ? this.claude.mode : null, pkg: this.pkg[this.os], home: this.fs.home,
       cwdIs: function (segs) { var c = self.fs.canon(segs); return !!c && sameSegs(c, self.cwd); },
       at: function (p) { return self.fs.find(self.fs.home.concat(p.split('/'))); },  // 홈 기준 경로로 찾기
       inHome: function (p) { return s.cwdIs(self.fs.home.concat(p ? p.split('/') : [])); }
@@ -1591,6 +1595,7 @@
       return { ok: false, canon: 'claude-danger' };
     }
     this.claude = { ctrlc: false, mode: mode, pending: null, editsOk: false };
+    if (this.desk && a !== '-c' && a !== '--continue') this.deskFresh();
     this.html('<span class="cl-badge">✻ Claude Code</span> <span class="dim">(연습장 흉내 · 진짜 화면과 조금 달라)</span>', 'info');
     this.line('작업 폴더: ' + this.herePath(), 'dim');
     if (a === '-c' || a === '--continue') this.line('↺ 이 폴더의 가장 최근 대화를 이어서 시작했어.', 'info');
@@ -1617,6 +1622,7 @@
   TerminalSim.prototype.claudeRun = function (line) {
     var low = line.toLowerCase(), first = low.split(/\s+/)[0];
     if (this.claude.pending && low.charAt(0) !== '/') return this.claudeChoose(low);
+    if (this.desk) { var dr = this.deskRun(line, low, first); if (dr) return dr; }
     if (low === '/permissions') {
       this.line(['(연습장 흉내) 권한 규칙', '  허용(allow): Bash(npm run *)   ← 이런 명령은 안 묻고 실행', '  거부(deny):  Read(./.env)      ← 비밀 파일은 절대 못 읽게', '거부가 항상 먼저 적용돼. 진짜에선 여기서 규칙을 추가·삭제할 수 있어.'].join('\n'));
       return { cmd: line, canon: 'claude-permissions', ok: true, args: [] };
@@ -1626,7 +1632,7 @@
       this.line(['/help         도움말', '/exit         Claude Code 끝내기 (Ctrl+C 두 번도 돼)', '/clear        대화 비우고 새로 시작', '/resume       이전 대화 골라서 이어가기', '/permissions  허용·거부 규칙 보기', '/plan 할 일   Plan 모드로 바꾸고 계획부터 받기', 'Shift+Tab     권한 모드 바꾸기', '(연습장에선 이것만 흉내 내)'].join('\n'));
       return { cmd: line, canon: 'claude-help', ok: true, args: [] };
     }
-    if (low === '/clear') { this.line('(대화를 비웠어. 새 대화 시작)', 'info'); return { cmd: line, canon: 'claude-clear', ok: true, args: [] }; }
+    if (first === '/clear') { this.line('(대화를 비웠어. 새 대화 시작)', 'info'); return { cmd: line, canon: 'claude-clear', ok: true, args: [] }; }
     if (low === '/resume') { this.line('(연습장엔 저장된 이전 대화가 없어. 진짜에선 목록이 떠서 고를 수 있어)', 'info'); return { cmd: line, canon: 'claude-resume', ok: true, args: [] }; }
     if (first === '/plan') {
       var want = line.slice(5).trim();
@@ -1683,6 +1689,114 @@
     this.line('(번호 1 · 2 · 3 중에 골라서 쳐 봐)', 'dim');
     this.claude.pending = { kind: 'edit', rel: rel };
   };
+  /* 대화 정리 연습 (card.deskDemo): Claude가 이미 켜져 있고 대화가 길어진 상태에서 시작. 폴더 그림 자리에 "책상"이 보인다
+     { name:'대화 이름', base:[{ e, t, n }] (항상 있는 것), talk:[{ e, t, n }] (쌓인 대화, n = 차지하는 %, 연습용 숫자),
+       focus:/남길 것/, kept:'제대로 남긴 요약', lost:'대충 남은 요약',
+       ask:{ re, yes, lost, no } (대화에서만 정한 것), rule:{ re, say } (CLAUDE.md에 있어서 늘 아는 것) }
+     desk.memo = 'full'(전부 기억) | 'kept'(요약에 남음) | 'lost'(요약에서 빠짐) | 'none'(새 대화) */
+  TerminalSim.prototype.deskOpen = function () {
+    this.claude = { ctrlc: false, mode: 'default', pending: null, editsOk: false };
+    this.html('<span class="cl-badge">✻ Claude Code</span> <span class="dim">(연습장 흉내 · 숫자는 연습용)</span>', 'info');
+    this.line('「' + this.desk.name + '」 대화를 한참 하던 중이야. 책상 그림을 봐. 서류가 꽤 쌓였지?', 'dim');
+    this.line('쓸 수 있는 명령은 /help', 'dim');
+    this.updatePrompt();
+  };
+  TerminalSim.prototype.deskUsed = function () {
+    return this.opts.deskDemo.base.concat(this.desk.talk).reduce(function (a, x) { return a + x.n; }, 0);
+  };
+  TerminalSim.prototype.renderDesk = function () {
+    var used = this.deskUsed(), d = this.opts.deskDemo;
+    function row(x, cls) { return '<li class="' + cls + '"><span>' + x.e + ' ' + esc(x.t) + '</span><span class="st">' + x.n + '%</span></li>'; }
+    this.treeEl.setAttribute('aria-label', 'Claude의 책상');
+    this.treeEl.innerHTML = '<div class="desk"><div class="desk-top"><b>Claude의 책상</b><span>' + used + '% 참</span></div>' +
+      '<div class="desk-bar' + (used >= 70 ? ' full' : '') + '" role="img" aria-label="책상 사용량 ' + used + '%"><i style="width:' + used + '%"></i></div>' +
+      '<ul>' + d.base.map(function (x) { return row(x, 'base'); }).join('') + this.desk.talk.map(function (x) { return row(x, ''); }).join('') + '</ul>' +
+      (this.desk.talk.length ? '' : '<p>대화 서류가 하나도 없어. 깨끗!</p>') +
+      (this.desk.saved.length ? '<div class="desk-saved"><div>서랍 (<code>/resume</code>)</div>' + this.desk.saved.map(function (s) { return '<span>🗄️ ' + esc(s.name) + '</span>'; }).join('') + '</div>' : '') + '</div>';
+  };
+  TerminalSim.prototype.deskFresh = function (name) {
+    var k = this.desk;
+    if (k.talk.length) k.saved.unshift({ name: name || k.name, talk: k.talk, memo: k.memo });
+    k.talk = []; k.memo = 'none'; k.name = '새 대화';
+    this.renderDesk();
+  };
+  TerminalSim.prototype.deskAdd = function () {
+    var t = this.desk.talk, last = t[t.length - 1];
+    if (last && last.fresh) last.n = Math.min(12, last.n + 1);
+    else t.push({ e: '💬', t: '방금 나눈 대화', n: 1, fresh: true });
+    this.renderDesk();
+  };
+  TerminalSim.prototype.deskAnswer = function (line) {
+    var d = this.opts.deskDemo, m = this.desk.memo;
+    if (d.rule.re.test(line)) { this.claudeSay(d.rule.say); return 'claude-rule'; }
+    if (!d.ask.re.test(line)) return null;
+    this.claudeSay(m === 'none' ? d.ask.no : m === 'lost' ? d.ask.lost : d.ask.yes);
+    return m === 'none' ? 'claude-forgot' : m === 'lost' ? 'claude-lost' : 'claude-remember';
+  };
+  TerminalSim.prototype.deskRun = function (line, low, first) {
+    var self = this, d = this.opts.deskDemo, k = this.desk, arg = line.slice(first.length).trim();
+    function ret(canon, ok) { return { cmd: line, canon: canon, ok: ok !== false, args: [] }; }
+    if (low.charAt(0) === '/') this.claude.pending = null;
+    if (low === '/help') {
+      this.line(['/context        책상에 뭐가 얼마나 쌓였는지 보기', '/compact 남길것  대화를 요약해서 자리 만들기 (같은 일 계속)', '/clear 이름      서랍에 넣고 빈 책상에서 새 대화 (다른 일)', '/resume         서랍에서 지난 대화 꺼내기', '/btw 질문        대화에 안 남기고 잠깐 묻기', '/exit           Claude Code 끝내기'].join('\n'));
+      return ret('claude-help');
+    }
+    if (first === '/context') {
+      this.line('책상 사용량 ' + this.deskUsed() + '%  (연습용 숫자)', 'info');
+      d.base.concat(k.talk).forEach(function (x) { self.line('  ' + x.e + ' ' + pad(x.n + '%', 5) + x.t); });
+      this.line('  ⬜ ' + pad((100 - this.deskUsed()) + '%', 5) + '빈자리', 'dim');
+      return ret('claude-context');
+    }
+    if (first === '/compact') {
+      if (k.memo === 'none') { this.line('(새 대화라 아직 요약할 게 없어)', 'dim'); return ret('claude-compact-none', false); }
+      if (k.memo === 'kept') { this.line('(이미 요약해 뒀어. 자리도 넉넉해!)', 'dim'); return ret('claude-compact-again'); }
+      var good = d.focus.test(arg);
+      if (k.memo === 'lost' && good) this.line('(연습장 찬스! 요약하기 전으로 돌려서 다시 정리할게)', 'dim');
+      k.memo = good ? 'kept' : 'lost';
+      k.talk = [{ e: '📝', t: '요약 메모 한 장', n: 6 }];
+      this.renderDesk();
+      this.line('(대화를 요약했어. 책상이 ' + this.deskUsed() + '%로 줄었어)', 'info');
+      this.html('<div class="cl-ask"><b>📝 요약 메모</b>\n' + CC.mdInline(good ? d.kept : d.lost) + '</div>', 'cl-askwrap');
+      if (!good) this.hint('요약은 됐는데 **세세한 결정이 빠졌어.** 남길 것을 콕 집어서 다시 해 봐: `/compact 로그인 화면에서 정한 것 남겨줘`');
+      return ret(good ? 'claude-compact' : 'claude-compact-lost', good);
+    }
+    if (first === '/clear' || first === '/new' || first === '/reset') {
+      var had = k.talk.length;
+      this.deskFresh(arg);
+      this.line(had ? '(하던 대화는 서랍에 넣고, 빈 책상에서 새 대화를 시작했어)' : '(이미 빈 책상이야. 새 대화 시작)', 'info');
+      return ret('claude-clear');
+    }
+    if (first === '/resume' || first === '/continue') {
+      if (!k.saved.length) { this.line('(서랍이 비어 있어. /clear 를 한 번 하면 여기에 들어가)', 'dim'); return ret('claude-resume', false); }
+      this.html('<div class="cl-ask"><b>어느 대화로 돌아갈까요?</b>\n' + k.saved.map(function (s, i) { return ' ' + (i + 1) + '. ' + esc(s.name); }).join('\n') + '</div>', 'cl-askwrap');
+      this.line('(번호를 쳐. 진짜에선 화살표로 골라)', 'dim');
+      this.claude.pending = { kind: 'resume' };
+      return ret('claude-resume');
+    }
+    if (first === '/btw') {
+      if (!arg) { this.hint('뒤에 질문을 붙여. 예) `/btw 버튼 색 뭐였지?`'); return ret('claude-btw', false); }
+      if (!this.deskAnswer(arg)) this.claudeSay('짧게 답할게요! (연습장 Claude는 여기까지만 흉내 내)');
+      this.line('(이 질문과 답은 책상에 안 쌓였어)', 'dim');
+      return ret('claude-btw');
+    }
+    if (low.charAt(0) === '/' || low.charAt(0) === '!') return null;
+    if ((this.os === 'win' ? WIN : MAC)[first]) return null;
+    this.deskAdd();
+    var c = this.deskAnswer(line);
+    return c ? ret(c) : null;
+  };
+  TerminalSim.prototype.deskPick = function (low) {
+    var k = this.desk, i = parseInt(low, 10) - 1, s = k.saved[i];
+    if (!s) { this.line('(목록에 있는 번호를 골라 줘. 그만두려면 다른 / 명령을 쳐)', 'dim'); return { cmd: low, canon: 'claude-pending', ok: false, args: [] }; }
+    this.claude.pending = null;
+    k.saved.splice(i, 1);
+    this.deskFresh();
+    k.talk = s.talk; k.memo = s.memo; k.name = s.name;
+    this.renderDesk();
+    this.line('(서랍에서 「' + s.name + '」 대화를 꺼냈어. 이어서 말하면 돼)', 'info');
+    return { cmd: low, canon: 'claude-resumed', ok: true, args: [] };
+  };
+
   /* 계획서 다듬기 연습 (card.planDemo): 일부러 허점을 넣은 계획서를 내고, 말로 고치면 계획서가 바뀐다
      { match:/채팅방/, steps:[{ id, t }],
        fixes:[{ id, re:/고쳐 달라는 말/, say:'대답', drop:'단계 id' | set:{ 단계id:'새 문장' } | add:{ id, t } }],
@@ -1769,6 +1883,7 @@
     return { cmd: line, canon: 'claude-edit', ok: true, args: [] };
   };
   TerminalSim.prototype.claudeChoose = function (low) {
+    if (this.claude.pending.kind === 'resume') return this.deskPick(low);
     if (this.claude.pending.demo && !/^([123]|예|네|y|yes|아니오|아니|n|no)$/.test(low)) return this.demoRefine(low);
     var c = this.claude, pd = c.pending, n = /^(1|예|네|y|yes)$/.test(low) ? 1 : /^2$/.test(low) ? 2 : /^(3|아니오|아니|n|no)$/.test(low) ? 3 : 0;
     if (!n) { this.line('(지금은 결재 중이야. 번호 1 · 2 · 3 중에 골라 줘)', 'dim'); return { cmd: low, canon: 'claude-pending', ok: false, args: [] }; }

@@ -804,5 +804,49 @@ window.MISSIONS = {
     why: '화면에 안 나와도 놀라지 마. 윈도우는 한글이 깨질 수 있는데, 그러면 연습장이 알려 주는 한 줄을 먼저 치고 다시 저장해.',
     check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'claude-print' && !!s.last.sub && !!s.last.sub.saved && !s.last.sub.garbled && /\.md$/i.test(s.last.sub.saved); },
     hints: { win: ['맨 뒤에 > 파일이름. 깨지면 알려 준 한 줄부터', '`[Console]::OutputEncoding=[Text.Encoding]::UTF8` 치고 → `claude -p "error.txt 원인 알려줘" > 원인.md`'], mac: ['맨 뒤에 > 파일이름', '`claude -p "error.txt 원인 알려줘" > 원인.md`'] }
+  },
+
+  /* ===== P2 MCP (7개) — card.mcpDemo: 꽂기, 상태 보기, 로그인, 허락, 뽑기 ===== */
+  'mc-add': {
+    goal: '**claude-code-docs** 서버를 꽂아 봐',
+    why: 'Claude Code 공식 설명서야. 로그인이 없어서 첫 연습에 좋아. 주소는 옆의 주소 메모에!',
+    check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'mcp-add' && s.last.sub.known === 'claude-code-docs'; },
+    hints: { win: ['claude mcp add --transport http 이름 주소', '`claude mcp add --transport http claude-code-docs https://code.claude.com/docs/mcp`'], mac: ['claude mcp add --transport http 이름 주소', '`claude mcp add --transport http claude-code-docs https://code.claude.com/docs/mcp`'] }
+  },
+  'mc-list': {
+    goal: '잘 꽂혔는지 **목록**을 봐',
+    why: '꽂았다는 말만 믿지 말고 상태를 확인하는 습관.',
+    check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'mcp-list' && s.last.sub.good > 0; },
+    hints: { win: ['add 자리에 list', '`claude mcp list`'], mac: ['add 자리에 list', '`claude mcp list`'] }
+  },
+  'mc-ask': {
+    goal: 'Claude를 켜고 **공식 문서에서 MCP가 뭔지 찾아 달라고** 한 다음 허락해',
+    why: '답 위에 서버 이름이 나와. 기억으로 한 말이 아니라 진짜 찾아본 거라는 표시야.',
+    check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'mcp-use' && s.last.sub.n === 'claude-code-docs'; },
+    hints: { win: ['claude 로 켜고, 말에 "문서"를 넣어 봐', '`claude` → `문서에서 MCP가 뭔지 찾아줘` → `1`'], mac: ['claude 로 켜고, 말에 "문서"를 넣어 봐', '`claude` → `문서에서 MCP가 뭔지 찾아줘` → `1`'] }
+  },
+  'mc-notion': {
+    goal: '나가서 **notion** 도 꽂아 봐',
+    why: '대화 중에는 못 꽂아. 먼저 /exit!',
+    check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'mcp-add' && s.last.sub.known === 'notion'; },
+    hints: { win: ['/exit 다음에 아까와 똑같이. 이름과 주소만 바꿔', '`/exit` → `claude mcp add --transport http notion https://mcp.notion.com/mcp`'], mac: ['/exit 다음에 아까와 똑같이. 이름과 주소만 바꿔', '`/exit` → `claude mcp add --transport http notion https://mcp.notion.com/mcp`'] }
+  },
+  'mc-login': {
+    goal: '다시 켜고 **notion 에 로그인**해',
+    why: '노션은 내 계정이 필요해. 열린 주소가 진짜 노션인지 꼭 보고.',
+    check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'mcp-login' && !!s.last.sub && s.last.sub.n === 'notion'; },
+    hints: { win: ['Claude 안에서 /mcp, 그다음 번호', '`claude` → `/mcp` → `2` → `1`'], mac: ['Claude 안에서 /mcp, 그다음 번호', '`claude` → `/mcp` → `2` → `1`'] }
+  },
+  'mc-read': {
+    goal: '**노션에서 할 일을 읽어 오라고** 하고 허락해',
+    why: '복사해서 붙여 넣던 일이 말 한마디로!',
+    check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'mcp-use' && s.last.sub.n === 'notion'; },
+    hints: { win: ['말에 "노션"을 넣어 부탁해', '`노션에서 할 일 읽어줘` → `1`'], mac: ['말에 "노션"을 넣어 부탁해', '`노션에서 할 일 읽어줘` → `1`'] }
+  },
+  'mc-remove': {
+    goal: '다 썼으면 정리! 서버를 **하나 뽑아** 봐',
+    why: '안 쓰는 플러그는 뽑아 두는 게 안전해.',
+    check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'mcp-remove'; },
+    hints: { win: ['/exit 다음에 claude mcp remove 이름', '`/exit` → `claude mcp remove claude-code-docs`'], mac: ['/exit 다음에 claude mcp remove 이름', '`/exit` → `claude mcp remove claude-code-docs`'] }
   }
 };

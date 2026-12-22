@@ -710,6 +710,7 @@
   TerminalSim.prototype.c_whoami = function () { this.line(this.os === 'win' ? 'my-pc\\me' : 'me'); };
   TerminalSim.prototype.c_claude = function (args, redirect) {
     if (this.cli) return this.cliRun(args, redirect);
+    if (this.mcp) return args[0] === 'mcp' ? this.mcRun(args.slice(1)) : this.mcOpen(args);
     if (this.opts.pkg) return this.c_bin(args, null, 'claude');
     if (this.opts.claudeSim) return this.startClaude(args);
     this.line('(여기는 연습장이라 Claude Code가 없어. 진짜 터미널에서 claude 를 치면 실행돼. 파트 1 "Claude Code 두 가지 사용법"에서 자세히!)', 'info');
@@ -768,6 +769,7 @@
     this.skill = this.opts.skillDemo ? { open: false, note: '' } : null;   // 스킬 연습 (card.skillDemo)
     this.hook = this.opts.hookDemo ? { fired: '', note: '' } : null;   // 훅 연습 (card.hookDemo)
     this.cli = this.opts.cliDemo ? { list: this.opts.cliDemo.sessions.map(function (x) { return { n: x.n, when: x.when }; }), cur: null, piped: null } : null;   // claude 옵션 연습 (card.cliDemo)
+    this.mcp = this.opts.mcpDemo ? { list: [], always: {} } : null;   // MCP 연결 연습 (card.mcpDemo)
     this.cloud = {};   // GitHub 흉내: { 'me/buddy-chat': { commits:[] } }
     (this.opts.cloud || []).forEach(function (k) { this.cloud[k] = { commits: [] }; }, this);
   };
@@ -1215,7 +1217,7 @@
     if (this.opts.panel === 'pkgs') { this.renderPkgs(); return; }
     if (this.opts.deskDemo) { this.renderDesk(); return; }
     var self = this, win = this.os === 'win';
-    var proj = this.rw || this.slash || this.skill || this.hook || this.cli ? this.fs.home.concat(this.opts.startCwd.slice(2)) : null;   // 되돌리기·슬래시·스킬·훅·CLI 연습은 프로젝트 폴더만 보여 준다 (미리보기 자리 확보)
+    var proj = this.rw || this.slash || this.skill || this.hook || this.cli || this.mcp ? this.fs.home.concat(this.opts.startCwd.slice(2)) : null;   // 되돌리기·슬래시·스킬·훅·CLI·MCP 연습은 프로젝트 폴더만 보여 준다 (미리보기 자리 확보)
     function walk(node, segs, label) {
       var p = segs.join('/');
       var here = sameSegs(segs, self.cwd);
@@ -1231,7 +1233,7 @@
       }
       return h + '</li>';
     }
-    this.treeEl.innerHTML = (this.rw ? this.rwPhone() : '') + (this.skill ? this.skDesk() : '') + (this.hook ? this.hkDesk() : '') + (this.cli ? this.cliDesk() : '') + '<div class="thead">📂 폴더 그림 (실시간)</div><ul>' + (proj ? walk(this.fs.find(proj), proj, proj[proj.length - 1]) : walk(this.fs.root, [], win ? 'C:\\' : '/ (맨 꼭대기)')) + '</ul>';
+    this.treeEl.innerHTML = (this.rw ? this.rwPhone() : '') + (this.skill ? this.skDesk() : '') + (this.hook ? this.hkDesk() : '') + (this.cli ? this.cliDesk() : '') + (this.mcp ? this.mcDesk() : '') + '<div class="thead">📂 폴더 그림 (실시간)</div><ul>' + (proj ? walk(this.fs.find(proj), proj, proj[proj.length - 1]) : walk(this.fs.root, [], win ? 'C:\\' : '/ (맨 꼭대기)')) + '</ul>';
     this.treeEl.classList.toggle('rw-tree', !!proj);
   };
 
@@ -1669,6 +1671,7 @@
     if (this.slash) { var sr = this.slRun(line, low, first); if (sr) return sr; }
     if (this.skill) { var kr = this.skRun(line, low, first); if (kr) return kr; }
     if (this.hook) { var hr = this.hkRun(line, low, first); if (hr) return hr; }
+    if (this.mcp) { var mr = this.mcAsk(line, low, first); if (mr) return mr; }
     if (low === '/permissions') {
       this.line(['(연습장 흉내) 권한 규칙', '  허용(allow): Bash(npm run *)   ← 이런 명령은 안 묻고 실행', '  거부(deny):  Read(./.env)      ← 비밀 파일은 절대 못 읽게', '거부가 항상 먼저 적용돼. 진짜에선 여기서 규칙을 추가·삭제할 수 있어.'].join('\n'));
       return { cmd: line, canon: 'claude-permissions', ok: true, args: [] };
@@ -2434,6 +2437,179 @@
     return { ok: true, canon: 'claude-print', sub: sub };
   };
 
+  /* MCP 연결 연습 (card.mcpDemo): claude mcp add 로 꽂고, list 로 보고, /mcp 로 로그인하고, 쓸 때 허락하고, remove 로 뽑는다
+     { known:[{ n:'notion', url, say:'한 줄 설명', auth:true, site:'notion.com', asks:[{ re, tool, write:true?, title:'허락 창 설명', say }] }] } (asks 마지막은 기본값)
+     문구는 진짜 claude 2.1.334 의 출력과 맞춤 (2026-12-22 이 PC에서 확인). 허락 창과 /mcp 화면은 흉내 */
+  TerminalSim.prototype.mcKnown = function (x) { return this.opts.mcpDemo.known.filter(function (k) { return k.url === x.url; })[0]; };
+  TerminalSim.prototype.mcGet = function (n) { return this.mcp.list.filter(function (x) { return x.n === n; })[0]; };
+  TerminalSim.prototype.mcStat = function (x) {
+    var k = this.mcKnown(x);
+    if (x.scope === 'project' && !x.approved) return ['⏸ Pending approval (run `claude` to approve)', '허락 전', 'wait'];
+    if (x.stdio || !k) return ['✘ Failed to connect', '연결 안 됨', 'fail'];
+    if (k.auth && !x.authed) return ['! Needs authentication', '로그인 필요', 'auth'];
+    return ['✔ Connected', '연결됨', 'ok'];
+  };
+  TerminalSim.prototype.mcDesk = function () {
+    var self = this;
+    return '<div class="desk sk-desk"><div class="thead">🔌 멀티탭</div><ul>' + (this.mcp.list.map(function (x) {
+      var s = self.mcStat(x);
+      return '<li class="' + (s[2] === 'ok' ? 'sk-on' : '') + '"><span><b>' + esc(x.n) + '</b></span><span class="st">' + s[1] + '</span></li>';
+    }).join('') || '<li><span>아직 꽂힌 게 없어</span></li>') + '</ul><p>주소 메모 (공식 문서에서 확인한 주소)</p><ul class="mc-memo">' +
+      this.opts.mcpDemo.known.map(function (k) { return '<li><span><b>' + esc(k.n) + '</b> ' + esc(k.say) + '<br><code>' + esc(k.url) + '</code></span></li>'; }).join('') + '</ul></div>';
+  };
+  TerminalSim.prototype.mcFile = function (scope) {
+    var root = this.fs.home.concat(this.opts.startCwd.slice(2)), win = this.os === 'win';
+    return scope === 'project' ? (win ? winPath : macPath)(root.concat('.mcp.json')) : (win ? 'C:\\Users\\me\\.claude.json' : '/Users/me/.claude.json');
+  };
+  TerminalSim.prototype.mcSave = function () {   // project 범위는 .mcp.json 파일로 보인다
+    var root = this.fs.home.concat(this.opts.startCwd.slice(2)), o = {}, n = 0;
+    this.mcp.list.forEach(function (x) { if (x.scope === 'project') { n++; o[x.n] = x.stdio ? { command: x.url } : { type: 'http', url: x.url }; } });
+    if (n || this.fs.find(root.concat('.mcp.json'))) this.fs.add(root, '.mcp.json', file(JSON.stringify({ mcpServers: o }, null, 2)));
+  };
+  TerminalSim.prototype.mcRun = function (args) {
+    var m = this.mcp, self = this, sub = args[0], x, s;
+    function no(h) { if (h) self.hint(h); return { ok: false, canon: 'mcp' }; }
+    if (!sub || sub === 'help' || sub === '--help' || sub === '-h') {
+      this.line(['claude mcp add       서버 꽂기', 'claude mcp list      꽂힌 서버와 상태 보기', 'claude mcp get 이름   하나만 자세히', 'claude mcp login 이름 로그인', 'claude mcp remove 이름 뽑기'].join('\n'));
+      return { ok: true, canon: 'mcp-help' };
+    }
+    if (sub === 'list') {
+      if (!m.list.length) { this.line('No MCP servers configured. Use `claude mcp add` to add a server.'); this.hint('아직 아무것도 안 꽂았어. `claude mcp add` 부터!'); return { ok: true, canon: 'mcp-list', sub: { n: 0, good: 0 } }; }
+      this.line('Checking MCP server health…\n', 'dim');
+      var good = 0;
+      m.list.forEach(function (y) { var t = self.mcStat(y); if (t[2] === 'ok') good++; self.line(y.n + ': ' + y.url + (y.stdio ? ' ' : ' (HTTP)') + ' - ' + t[0], t[2] === 'ok' ? 'ok' : t[2] === 'fail' ? 'err' : 'info'); });
+      m.list.forEach(function (y) { var t = self.mcStat(y)[2]; if (t === 'auth') self.hint('`' + y.n + '` 은 로그인만 하면 돼. `claude` 를 켜고 `/mcp` 를 쳐 봐.'); if (t === 'fail') self.hint(y.stdio ? '`' + y.n + '` 은 `--transport http` 를 빼먹어서 주소를 프로그램 이름으로 읽었어. `claude mcp remove ' + y.n + '` 으로 뽑고 다시 꽂아.' : '`' + y.n + '` 주소가 틀린 것 같아. 옆의 주소 메모와 비교해 봐.'); });
+      return { ok: true, canon: 'mcp-list', sub: { n: m.list.length, good: good } };
+    }
+    if (sub === 'add') {
+      var o = { scope: 'local', tr: '' }, pos = [], bad = '';
+      for (var i = 1; i < args.length; i++) {
+        var a = args[i];
+        if (a === '--') { pos = pos.concat(args.slice(i + 1)); o.stdio = true; break; }
+        if (a === '-t' || a === '--transport') o.tr = args[++i] || '';
+        else if (a === '-s' || a === '--scope') o.scope = args[++i] || '';
+        else if (a === '-e' || a === '--env' || a === '-H' || a === '--header') { i++; o.key = true; }
+        else if (a.charAt(0) === '-') bad = bad || a;
+        else pos.push(a);
+      }
+      if (bad) { this.err("error: unknown option '" + bad + "'"); return no(/^-[a-z]{2,}$/.test(bad) ? '긴 이름에는 `-` 를 **두 개** 붙여. 예) `-' + bad + '`' : ''); }
+      if (!pos[0]) { this.err("error: missing required argument 'name'"); return no('이름과 주소가 필요해. `claude mcp add --transport http 이름 주소`'); }
+      if (!pos[1]) { this.err("error: missing required argument 'commandOrUrl'"); return no(/^https?:/.test(pos[0]) ? '주소 앞에 **이름**을 하나 붙여. 내가 부르기 쉬운 이름이면 돼.' : '이름 뒤에 **주소**를 붙여. 주소는 옆의 주소 메모에 있어.'); }
+      if (!/^(local|project|user)$/.test(o.scope)) return no('`--scope` 뒤에는 `local` · `project` · `user` 중 하나야.');
+      if (o.tr && !/^(http|sse|stdio)$/.test(o.tr)) return no('`--transport` 뒤에는 `http` 를 적어. (내 컴퓨터에서 도는 서버는 이 옵션을 안 써)');
+      if (this.mcGet(pos[0])) { this.err('MCP server ' + pos[0] + ' already exists in ' + this.mcGet(pos[0]).scope + ' config'); return no('같은 이름이 이미 꽂혀 있어. `claude mcp list` 로 봐.'); }
+      var isUrl = /^https?:/.test(pos[1]), stdio = !o.tr || o.tr === 'stdio';
+      if (isUrl && stdio) this.line('Warning: The command "' + pos[1] + '" looks like a URL, but is treated as a stdio server because --transport wasn\'t set.', 'err');
+      if (o.key) this.hint('열쇠(API 키)를 명령에 그대로 쓰면 기록에 남아. 로그인 방식이 있으면 그걸 써.');
+      x = { n: pos[0], url: pos.slice(1).join(' '), stdio: stdio, scope: o.scope };
+      m.list.push(x); this.mcSave();
+      this.line('Added ' + (stdio ? 'stdio' : 'HTTP') + ' MCP server ' + x.n + ' with ' + (stdio ? 'command' : 'URL') + ': ' + x.url + ' to ' + x.scope + ' config', 'ok');
+      this.line('File modified: ' + this.mcFile(x.scope), 'dim');
+      if (isUrl && stdio) this.hint('주소로 연결할 땐 `--transport http` 가 꼭 필요해. `claude mcp remove ' + x.n + '` 으로 뽑고 다시 꽂아.');
+      else if (!stdio && !this.mcKnown(x)) this.hint('적긴 했는데 주소 메모에 없는 주소야. `claude mcp list` 로 상태를 확인해 봐.');
+      return { ok: true, canon: 'mcp-add', sub: { known: !stdio && this.mcKnown(x) ? this.mcKnown(x).n : '', scope: x.scope } };
+    }
+    if (sub === 'get' || sub === 'remove' || sub === 'login' || sub === 'logout') {
+      if (!args[1]) { this.err("error: missing required argument 'name'"); return no('뒤에 이름을 붙여. 이름은 `claude mcp list` 에 나와.'); }
+      x = this.mcGet(args[1]);
+      if (!x) { this.err('No MCP server named "' + args[1] + '".' + (m.list.length ? ' Configured servers: ' + m.list.map(function (y) { return y.n; }).join(', ') : '')); return no(); }
+      s = this.mcStat(x);
+      if (sub === 'get') {
+        this.line(x.n + ':\n  Scope: ' + ({ local: 'Local config (private to you in this project)', project: 'Project config', user: 'User config' })[x.scope] + '\n  Status: ' + s[0] + '\n  Type: ' + (x.stdio ? 'stdio' : 'http') + '\n  URL: ' + x.url);
+        return { ok: true, canon: 'mcp-get' };
+      }
+      if (sub === 'remove') {
+        m.list.splice(m.list.indexOf(x), 1); this.mcSave();
+        this.line('Removed MCP server "' + x.n + '" from ' + x.scope + ' config', 'ok');
+        this.line('File modified: ' + this.mcFile(x.scope), 'dim');
+        return { ok: true, canon: 'mcp-remove', sub: { n: x.n, left: m.list.length } };
+      }
+      if (sub === 'logout') { x.authed = false; this.line('(' + x.n + ' 로그인 정보를 지웠어)', 'info'); return { ok: true, canon: 'mcp-logout' }; }
+      if (s[2] !== 'auth') { this.line('(' + x.n + ' 은 지금 로그인할 게 없어. 상태: ' + s[1] + ')', 'dim'); return { ok: true, canon: 'mcp-login' }; }
+      x.authed = true;
+      this.line('🌐 브라우저가 열렸어 → ' + this.mcKnown(x).site + ' 에서 로그인하고 허용 (연습장에선 자동으로 됐어)', 'info');
+      return { ok: true, canon: 'mcp-login', sub: { n: x.n } };
+    }
+    this.err("error: unknown command '" + sub + "'");
+    return no('연습장에선 `add` · `list` · `get` · `login` · `remove` 를 쓸 수 있어.');
+  };
+  TerminalSim.prototype.mcBox = function (title, desc, opts) {
+    this.html('<div class="cl-ask"><b>' + esc(title) + '</b>\n<span class="dim">' + esc(desc) + '</span>\n\n' + opts.map(function (t, i) { return ' ' + (i + 1) + '. ' + esc(t); }).join('\n') + '</div>', 'cl-askwrap');
+  };
+  TerminalSim.prototype.mcOpen = function (args) {
+    var r = this.startClaude(args), self = this;
+    if (!this.claude) return r;
+    var wait = this.mcp.list.filter(function (x) { return x.scope === 'project' && !x.approved; })[0];
+    if (wait) {
+      this.mcBox('이 폴더의 .mcp.json 에 새 MCP 서버가 있어: ' + wait.n, wait.url, ['믿을 만해. 쓸게', '안 쓸래']);
+      this.claude.pending = { kind: 'mcp-approve', x: wait };
+    } else if (this.mcp.list.some(function (x) { return self.mcStat(x)[2] === 'auth'; })) this.line('로그인이 필요한 MCP 서버가 있어. /mcp 를 쳐 봐', 'info');
+    return r;
+  };
+  // Claude 안에서 하는 말: /mcp 이거나 서버가 필요한 부탁이면 처리하고, 아니면 null
+  TerminalSim.prototype.mcAsk = function (line, low, first) {
+    var m = this.mcp, self = this, hit = null, job = null;
+    function ret(canon, ok, sub) { return { cmd: line, canon: canon, ok: ok !== false, args: [], sub: sub }; }
+    if (this.claude.pending) this.claude.pending = null;
+    if (first === '/mcp') {
+      if (!m.list.length) { this.line('(꽂힌 서버가 없어. /exit 로 나가서 claude mcp add 로 먼저 꽂아)', 'dim'); return ret('mcp-panel', false); }
+      this.mcBox('MCP 서버', '번호를 골라 봐 (진짜에선 화살표로 골라)', m.list.map(function (x) { return x.n + '   ' + self.mcStat(x)[0]; }));
+      this.claude.pending = { kind: 'mcp-menu' };
+      return ret('mcp-panel');
+    }
+    if (low.charAt(0) === '/' || low.charAt(0) === '!') return null;
+    if (/^claude\s+mcp\b/.test(low)) { this.claudeSay('`claude mcp …` 는 **터미널 명령**이에요. `/exit` 로 나가서 쳐 주세요.'); return ret('claude-say', false); }
+    this.opts.mcpDemo.known.some(function (k) { return k.asks.some(function (a) { if (a.re.test(line)) { hit = k; job = a; return true; } }); });
+    if (!hit) return null;
+    var srv = m.list.filter(function (x) { return self.mcKnown(x) === hit && !x.stdio; })[0], st = srv && this.mcStat(srv)[2];
+    if (!srv) { this.claudeSay('저한테는 **' + hit.n + '** 에 닿는 길이 없어요. 내용을 복사해서 붙여 주시거나, MCP 서버를 꽂아 주세요.'); return ret('mcp-missing', false); }
+    if (st !== 'ok') { this.claudeSay('`' + srv.n + '` 이 꽂혀 있긴 한데 아직 **' + this.mcStat(srv)[1] + '** 상태예요.' + (st === 'auth' ? ' `/mcp` 에서 로그인해 주세요.' : '')); return ret('mcp-missing', false); }
+    if (m.always[srv.n + job.tool]) return this.mcUse(line, srv, job);
+    this.mcBox(srv.n + ' - ' + job.tool + ' (MCP)', job.title, ['예', '예, 이 도구는 앞으로 안 묻기', '아니오']);
+    if (job.write) this.hint('이번엔 읽기가 아니라 **바꾸는 일**이야. 진짜 노션이 바뀌니까 내용을 꼭 읽고 골라.');
+    this.claude.pending = { kind: 'mcp-use', x: srv, job: job };
+    return ret('mcp-ask');
+  };
+  TerminalSim.prototype.mcUse = function (cmd, srv, job) {
+    this.html('<span class="cl-dot">●</span> <b>' + esc(srv.n + ' - ' + job.tool) + '</b> <span class="dim">(MCP)</span>', 'cl-say');
+    this.claudeSay(job.say);
+    return { cmd: cmd, canon: 'mcp-use', ok: true, args: [], sub: { n: this.mcKnown(srv).n, write: !!job.write } };
+  };
+  TerminalSim.prototype.mcChoose = function (low) {
+    var p = this.claude.pending, self = this, n = /^(예|네|y|yes)$/.test(low) ? 1 : /^(아니오|아니|n|no)$/.test(low) ? 9 : parseInt(low, 10) || 0;
+    function ret(canon, ok, sub) { return { cmd: low, canon: canon, ok: ok !== false, args: [], sub: sub }; }
+    if (p.kind === 'mcp-menu') {
+      var x = this.mcp.list[n - 1] || this.mcGet(low), st = x && this.mcStat(x)[2];
+      if (!x) { this.line('(목록의 번호를 골라 줘)', 'dim'); return ret('claude-pending', false); }
+      this.claude.pending = null;
+      if (st === 'auth') {
+        var k = this.mcKnown(x);
+        this.mcBox('🌐 브라우저가 열렸어: ' + k.site, 'Claude Code가 이 계정의 내용을 읽고 쓰게 할까? 비밀번호는 이 사이트에만 쳐. Claude에게는 절대 말하지 마.', ['주소가 ' + k.site + ' 맞아. 로그인하고 허용', '취소']);
+        this.claude.pending = { kind: 'mcp-login', x: x };
+        return ret('mcp-panel');
+      }
+      this.line(x.n + '\n  상태: ' + this.mcStat(x)[0] + '\n  주소: ' + x.url + (st === 'ok' ? '\n  도구: ' + this.mcKnown(x).asks.map(function (a) { return a.tool; }).filter(function (t, i, l) { return l.indexOf(t) === i; }).join(', ') : ''));
+      return ret('mcp-detail');
+    }
+    if (!n) { this.line('(번호를 골라 줘)', 'dim'); return ret('claude-pending', false); }
+    this.claude.pending = null;
+    if (p.kind === 'mcp-login') {
+      if (n !== 1) { this.line('(취소했어. 아직 로그인 필요 상태야)', 'dim'); return ret('claude-deny'); }
+      p.x.authed = true; this.line('✔ ' + p.x.n + ' 에 로그인했어. 이제 연결됨!', 'ok');
+      return ret('mcp-login', true, { n: this.mcKnown(p.x).n });
+    }
+    if (p.kind === 'mcp-approve') {
+      if (n !== 1) { this.line('(이 서버는 안 쓰기로 했어)', 'dim'); return ret('claude-deny'); }
+      p.x.approved = true; this.line('(이제 이 폴더에서 ' + p.x.n + ' 을 쓸 수 있어)', 'info'); return ret('mcp-approve');
+    }
+    if (n > 2) { this.claudeSay('알겠어요, 안 할게요.'); return ret('claude-deny'); }
+    if (n === 2) {
+      this.mcp.always[p.x.n + p.job.tool] = true;
+      if (p.job.write) this.hint('**바꾸는 일**은 매번 물어보게 두는 게 안전해. 다음부턴 1번을 추천해.');
+    }
+    return this.mcUse(low, p.x, p.job);
+  };
+
   /* 계획서 다듬기 연습 (card.planDemo): 일부러 허점을 넣은 계획서를 내고, 말로 고치면 계획서가 바뀐다
      { match:/채팅방/, steps:[{ id, t }],
        fixes:[{ id, re:/고쳐 달라는 말/, say:'대답', drop:'단계 id' | set:{ 단계id:'새 문장' } | add:{ id, t } }],
@@ -2522,6 +2698,7 @@
   TerminalSim.prototype.claudeChoose = function (low) {
     if (this.claude.pending.kind === 'resume') return this.deskPick(low);
     if (this.claude.pending.kind === 'cli-pick') return this.cliPick(low);
+    if (this.mcp) return this.mcChoose(low);
     if (this.rw) return this.rwChoose(low);
     if (this.claude.pending.kind === 'sl-make') return this.slChoose(low);
     if (this.skill) return this.skChoose(low);

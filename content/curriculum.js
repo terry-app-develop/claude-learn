@@ -32,7 +32,7 @@ window.CURRICULUM = [
       { id: 'p2-memory', title: 'CLAUDE.md와 마크다운', status: 'ready', mins: 15, learn: '마크다운 문법 · README vs CLAUDE.md · 버디챗 CLAUDE.md 세팅',
         teaser: '마크다운 실습장 · 버디챗 CLAUDE.md 완성본' },
       { id: 'p2-cli', title: 'CLI 활용', status: 'locked', mins: 8, learn: 'claude 명령의 옵션들' },
-      { id: 'p2-skills', title: '스킬', status: 'locked', mins: 8, learn: '자주 하는 일을 "매뉴얼 묶음"으로' },
+      { id: 'p2-skills', title: '스킬', status: 'ready', mins: 14, learn: 'Claude가 알아서 꺼내 보는 설명서 만들기', teaser: '잠자는 스킬 깨우기 · 수상한 스킬 찾기' },
       { id: 'p2-hooks', title: '훅', status: 'locked', mins: 8, learn: '"~할 때마다 자동으로" 규칙' },
       { id: 'p2-mcp', title: 'MCP', status: 'locked', mins: 8, learn: 'Claude에 외부 서비스 연결하는 플러그' },
       { id: 'p2-subagents', title: '서브에이전트', status: 'locked', mins: 8, learn: '잠깐 쓰는 외주 직원' },
@@ -103,5 +103,6 @@ window.LEARN_PATH = [
   { id: 'p2-context', icon: '🗂️', metaphor: '책상 정리', can: '대화가 길어져도 Claude가 헷갈리지 않게 해' },
   { id: 'p2-rewind', icon: '📸', metaphor: '방 꾸미기 전에 사진 찍기', can: 'Claude가 고친 걸 방금 전으로 되돌려' },
   { id: 'p2-slash', icon: '🎛️', metaphor: '리모컨 단축 버튼', can: '자주 쓰는 명령을 / 하나로 부르고, 내 명령도 만들어' },
-  { id: 'p2-skills', icon: '📖', metaphor: '요리 레시피 카드', can: 'Claude가 필요할 때 알아서 꺼내 보는 설명서를 만들어' }
+  { id: 'p2-skills', icon: '📖', metaphor: '요리 레시피 카드', can: 'Claude가 필요할 때 알아서 꺼내 보는 설명서를 만들어' },
+  { id: 'p2-hooks', icon: '💡', metaphor: '현관 센서등', can: '"~할 때마다 자동으로" 를 만들어' }
 ];

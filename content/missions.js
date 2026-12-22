@@ -672,5 +672,49 @@ window.MISSIONS = {
     why: '먼저 /exit. 그다음 파일 보는 명령은 cat 이었지?',
     check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'cat' && /skill\.md$/i.test(s.last.args[0] || ''); },
     hints: { win: ['/exit 다음에 cat 과 경로', '`/exit` 치고 → `cat .claude\\skills\\easy\\SKILL.md`'], mac: ['/exit 다음에 cat 과 경로', '`/exit` 치고 → `cat .claude/skills/easy/SKILL.md`'] }
+  },
+
+  /* ===== P2 스킬 (7개) — card.skillDemo: 설명 한 줄을 고쳐서 스킬이 스스로 켜지게 만들기 ===== */
+  'sk-list': {
+    goal: 'Claude에게 **무슨 스킬이 있는지** 물어봐',
+    why: '설명 한 줄을 잘 봐. 이것만 보고 언제 쓰는지 알 수 있을까?',
+    check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'skill-list'; },
+    hints: { win: ['말로 물어보면 돼', '`무슨 스킬 있어?`'], mac: ['말로 물어보면 돼', '`무슨 스킬 있어?`'] }
+  },
+  'sk-miss': {
+    goal: '**로그인 실패했을 때 보여 줄 문구**를 써 달라고 해',
+    why: '스킬 이름은 말하지 말고 평소처럼 부탁해 봐.',
+    check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'skill-miss'; },
+    hints: { win: ['문구를 써 줘, 라고 부탁', '`로그인 실패했을 때 보여줄 문구 써줘`'], mac: ['문구를 써 줘, 라고 부탁', '`로그인 실패했을 때 보여줄 문구 써줘`'] }
+  },
+  'sk-fix': {
+    goal: '안 꺼냈네! **스킬 설명을 구체적으로 고쳐** 달라고 하고 허락해',
+    why: '빨간 줄이 초록 줄로 바뀌어. 뭐가 달라졌는지 읽어 봐.',
+    check: function (s) { return /^description: 버디챗/m.test((s.at('projects/buddy-chat/.claude/skills/buddy-copy/SKILL.md') || {}).content || ''); },
+    hints: { win: ['부탁한 다음 1', '`스킬 설명을 구체적으로 고쳐줘` 치고 → `1`'], mac: ['부탁한 다음 1', '`스킬 설명을 구체적으로 고쳐줘` 치고 → `1`'] }
+  },
+  'sk-off': {
+    goal: '이번엔 상관없는 걸 물어봐. **서버 켜는 법!**',
+    why: '스킬이 필요 없을 땐 책상에 안 올라와야 정상이야.',
+    check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'claude-noskill'; },
+    hints: { win: ['서버를 어떻게 켜는지 물어봐', '`서버 켜는 법 알려줘`'], mac: ['서버를 어떻게 켜는지 물어봐', '`서버 켜는 법 알려줘`'] }
+  },
+  'sk-auto': {
+    goal: '아까 그 부탁을 **똑같이 다시** 해 봐',
+    why: '이번엔 말투가 달라질 거야. 책상도 봐!',
+    check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'skill-auto'; },
+    hints: { win: ['로그인 실패 문구를 다시 부탁', '`로그인 실패했을 때 보여줄 문구 써줘`'], mac: ['로그인 실패 문구를 다시 부탁', '`로그인 실패했을 때 보여줄 문구 써줘`'] }
+  },
+  'sk-split': {
+    goal: '좋은 예시를 **examples.md 파일로 따로** 만들어 달라고 해',
+    why: 'SKILL.md 는 짧게, 긴 예시는 옆 파일로.',
+    check: function (s) { return !!s.at('projects/buddy-chat/.claude/skills/buddy-copy/examples.md'); },
+    hints: { win: ['부탁한 다음 1', '`좋은 예시를 examples.md 파일로 따로 빼줘` 치고 → `1`'], mac: ['부탁한 다음 1', '`좋은 예시를 examples.md 파일로 따로 빼줘` 치고 → `1`'] }
+  },
+  'sk-direct': {
+    goal: '마지막! 스킬을 **/ 로 직접** 불러서 친구가 없을 때 문구를 받아',
+    why: 'Claude가 놓칠 때 쓰는 확실한 방법이야.',
+    check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'skill-direct'; },
+    hints: { win: ['/buddy-copy 한 칸 띄고 할 말', '`/buddy-copy 친구가 없을 때`'], mac: ['/buddy-copy 한 칸 띄고 할 말', '`/buddy-copy 친구가 없을 때`'] }
   }
 };

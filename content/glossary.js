@@ -387,5 +387,11 @@ window.GLOSSARY = {
     def: '/ 로 시작하는 명령. 미리 만들어 둔 기능을 바로 켠다. 내가 직접 만들 수도 있다.',
     analogy: '리모컨 버튼. 길게 설명하지 않아도 누르면 바로 된다.',
     example: '/plan, /clear, /rewind. 이름이 기억 안 나면 / 만 쳐서 목록 보기.'
+  },
+  skill: {
+    term: '스킬',
+    def: 'Claude에게 주는 작업 설명서. 설명 한 줄을 보고 필요할 때 Claude가 스스로 꺼내 읽는다. 내가 /이름 으로 부를 수도 있다.',
+    analogy: '레시피 상자. 요리사는 평소에 카드 제목만 보다가, 주문이 들어오면 맞는 카드를 꺼내 읽는다.',
+    example: '.claude/skills/buddy-copy/SKILL.md'
   }
 };

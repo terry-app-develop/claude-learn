@@ -279,7 +279,7 @@
     if (os === this.os) return;
     if (this.box) { this.box[this.os].cwd = this.cwd; this.fs = this.box[os].fs; this.cwd = this.box[os].cwd; }
     this.os = os;
-    if (!this.opts.deskDemo && !this.opts.rewindDemo && !this.opts.slashDemo) this.claude = null;
+    if (!this.opts.deskDemo && !this.opts.rewindDemo && !this.opts.slashDemo && !this.opts.skillDemo) this.claude = null;
     if (CC.store) CC.store.set('termOs', os);
     this.applyOs();
     if (this.box) this.line(os === 'win' ? '— 🪟 회사 윈도우 PC 앞에 앉았어 (폴더도 이 PC 것) —' : '— 🍎 집 맥 앞에 앉았어. 이 맥엔 아직 버디챗 폴더가 없어! —', 'info');
@@ -292,6 +292,7 @@
     if (this.opts.deskDemo) return this.deskOpen();
     if (this.opts.rewindDemo) return this.rwOpen();
     if (this.opts.slashDemo) return this.slOpen();
+    if (this.opts.skillDemo) return this.skOpen();
     if (this.os === 'win') this.line('Windows PowerShell  (연습용 가짜 터미널 · 진짜 PC는 안전해요)', 'dim');
     else this.line('Last login: today on ttys000  (연습용 가짜 터미널 · 진짜 Mac은 안전해요)', 'dim');
     this.line('💡 help 를 치면 쓸 수 있는 명령어 목록이 나와.', 'dim');
@@ -752,6 +753,7 @@
     this.desk = this.opts.deskDemo ? { talk: this.opts.deskDemo.talk.map(function (x) { return { e: x.e, t: x.t, n: x.n }; }), memo: 'full', name: this.opts.deskDemo.name, saved: [] } : null;   // 대화 정리 연습 (card.deskDemo)
     this.rw = this.opts.rewindDemo ? { list: [], tracked: {} } : null;   // 되돌리기 연습 (card.rewindDemo)
     this.slash = this.opts.slashDemo ? { sel: -1 } : null;   // 슬래시 메뉴 연습 (card.slashDemo)
+    this.skill = this.opts.skillDemo ? { open: false, note: '' } : null;   // 스킬 연습 (card.skillDemo)
     this.cloud = {};   // GitHub 흉내: { 'me/buddy-chat': { commits:[] } }
     (this.opts.cloud || []).forEach(function (k) { this.cloud[k] = { commits: [] }; }, this);
   };
@@ -1199,7 +1201,7 @@
     if (this.opts.panel === 'pkgs') { this.renderPkgs(); return; }
     if (this.opts.deskDemo) { this.renderDesk(); return; }
     var self = this, win = this.os === 'win';
-    var proj = this.rw || this.slash ? this.fs.home.concat(this.opts.startCwd.slice(2)) : null;   // 되돌리기·슬래시 연습은 프로젝트 폴더만 보여 준다 (미리보기 자리 확보)
+    var proj = this.rw || this.slash || this.skill ? this.fs.home.concat(this.opts.startCwd.slice(2)) : null;   // 되돌리기·슬래시·스킬 연습은 프로젝트 폴더만 보여 준다 (미리보기 자리 확보)
     function walk(node, segs, label) {
       var p = segs.join('/');
       var here = sameSegs(segs, self.cwd);
@@ -1215,7 +1217,7 @@
       }
       return h + '</li>';
     }
-    this.treeEl.innerHTML = (this.rw ? this.rwPhone() : '') + '<div class="thead">📂 폴더 그림 (실시간)</div><ul>' + (proj ? walk(this.fs.find(proj), proj, proj[proj.length - 1]) : walk(this.fs.root, [], win ? 'C:\\' : '/ (맨 꼭대기)')) + '</ul>';
+    this.treeEl.innerHTML = (this.rw ? this.rwPhone() : '') + (this.skill ? this.skDesk() : '') + '<div class="thead">📂 폴더 그림 (실시간)</div><ul>' + (proj ? walk(this.fs.find(proj), proj, proj[proj.length - 1]) : walk(this.fs.root, [], win ? 'C:\\' : '/ (맨 꼭대기)')) + '</ul>';
     this.treeEl.classList.toggle('rw-tree', !!proj);
   };
 
@@ -1651,6 +1653,7 @@
     if (this.desk) { var dr = this.deskRun(line, low, first); if (dr) return dr; }
     if (this.rw) { var rr = this.rwRun(line, low, first); if (rr) return rr; }
     if (this.slash) { var sr = this.slRun(line, low, first); if (sr) return sr; }
+    if (this.skill) { var kr = this.skRun(line, low, first); if (kr) return kr; }
     if (low === '/permissions') {
       this.line(['(연습장 흉내) 권한 규칙', '  허용(allow): Bash(npm run *)   ← 이런 명령은 안 묻고 실행', '  거부(deny):  Read(./.env)      ← 비밀 파일은 절대 못 읽게', '거부가 항상 먼저 적용돼. 진짜에선 여기서 규칙을 추가·삭제할 수 있어.'].join('\n'));
       return { cmd: line, canon: 'claude-permissions', ok: true, args: [] };
@@ -2066,6 +2069,111 @@
     return { cmd: low, canon: 'claude-made', ok: true, args: [] };
   };
 
+  /* 스킬 연습 (card.skillDemo): description 한 줄을 보고 Claude가 스킬을 꺼낼지 정하는 걸 보여 준다
+     { name, dir:'.claude/skills/buddy-copy', vague:'흐릿한 설명', clear:'구체적인 설명', body:'SKILL.md 본문',
+       extra:{ file:'examples.md', c:'내용', link:'본문에 더할 줄' }, asks:[{ re, plain:'스킬 없이', good:'스킬 쓰고' }] (마지막은 기본값),
+       rest:[{ re, say }] (마지막은 기본값) }
+     공식 문서: 이름·설명은 늘 대화에 들어 있고, 본문은 쓸 때만 읽으며 읽은 뒤에는 그 대화에 남는다. 세션 중에 고친 SKILL.md 도 바로 반영 */
+  TerminalSim.prototype.skOpen = function () {
+    this.claude = { ctrlc: false, mode: 'default', pending: null, editsOk: false };
+    this.html('<span class="cl-badge">✻ Claude Code</span> <span class="dim">(연습장 흉내 · 진짜 화면과 조금 달라)</span>', 'info');
+    this.line('버디챗 폴더에서 Claude를 켜 둔 상태야. 스킬이 하나 들어 있어.', 'dim');
+    this.updatePrompt();
+  };
+  TerminalSim.prototype.skSegs = function (f) { var d = this.opts.skillDemo; return this.fs.home.concat(this.opts.startCwd.slice(2), d.dir.split('/'), f); };
+  TerminalSim.prototype.skDesc = function () { var n = this.fs.find(this.skSegs('SKILL.md')), m = n && /^description:\s*(.*)$/m.exec(n.content || ''); return m ? m[1] : ''; };
+  TerminalSim.prototype.skHas = function () { return !!this.fs.find(this.skSegs(this.opts.skillDemo.extra.file)); };
+  TerminalSim.prototype.skSave = function (desc, extra) {
+    var d = this.opts.skillDemo, dirSegs = this.skSegs('x').slice(0, -1);
+    this.fs.add(dirSegs, 'SKILL.md', file('---\nname: ' + d.name + '\ndescription: ' + desc + '\n---\n\n' + d.body + (extra ? '\n' + d.extra.link : '')));
+    if (extra) this.fs.add(dirSegs, d.extra.file, file(d.extra.c));
+  };
+  // 폴더 그림 위에 보이는 "Claude 책상": 설명은 늘, 본문은 꺼냈을 때만
+  TerminalSim.prototype.skDesk = function () {
+    var d = this.opts.skillDemo, k = this.skill;
+    return '<div class="desk sk-desk"><div class="thead">🗂️ Claude 책상 위</div><ul>' +
+      '<li><span><b>' + esc(d.name) + '</b><br>' + esc(this.skDesc()) + '</span><span class="st">늘 보임</span></li>' +
+      '<li class="' + (k.open ? 'sk-on' : 'base') + '"><span>' + (k.open ? '설명서 본문' : '설명서 본문은 상자 안') + '</span><span class="st">' + (k.open ? '꺼내 놓음' : '아직 안 읽음') + '</span></li></ul>' +
+      (k.note ? '<p>' + esc(k.note) + '</p>' : '') + '</div>';
+  };
+  TerminalSim.prototype.skAsk = function (kind, title, body) {
+    this.html('<div class="cl-ask"><b>📄 ' + esc(title) + '</b>\n' + body + '\n\n<b>이렇게 바꿀까요?</b>\n 1. 예\n 2. 아니오</div>', 'cl-askwrap');
+    this.claude.pending = { kind: kind };
+  };
+  TerminalSim.prototype.skRun = function (line, low, first) {
+    var d = this.opts.skillDemo, k = this.skill, self = this, desc = this.skDesc(), clear = desc === d.clear;
+    function ret(canon, ok) { return { cmd: line, canon: canon, ok: ok !== false, args: [] }; }
+    function pick(list) { return list.filter(function (x) { return !x.re || x.re.test(line); })[0]; }
+    function use(text) {
+      k.open = true;
+      self.line('(' + d.dir + '/SKILL.md 를 읽었어' + (self.skHas() ? '. 예시가 필요해서 ' + d.extra.file + ' 도 같이 읽었어' : '') + ')', 'dim');
+      self.claudeSay(d.asks.filter(function (x) { return !x.re || x.re.test(text); })[0].good);
+    }
+    if (low.charAt(0) === '/') {
+      this.claude.pending = null;
+      if (first === '/skills') { this.line('Skills\n  ' + d.name + '   ' + desc + '   (project)', 'info'); return ret('skill-list'); }
+      if (first === '/reload-skills') { this.line('(스킬 폴더를 다시 훑었어. 쓸 수 있는 스킬 1개)', 'info'); return ret('skill-reload'); }
+      if (first === '/' + d.name) {
+        var arg = line.slice(first.length).trim();
+        if (!arg) { this.claudeSay('어떤 문구를 써 드릴까요? `/' + d.name + ' 친구가 없을 때` 처럼 뒤에 붙여 주세요.'); return ret('skill-direct', false); }
+        k.note = '이번엔 네가 직접 불렀어.'; use(arg);
+        return ret('skill-direct');
+      }
+      if (first === '/exit') { k.open = false; k.note = ''; }
+      if (first === '/clear') { k.open = false; k.note = '새 대화라 책상이 비었어. 설명 한 줄은 그대로 보여.'; }
+      return null;
+    }
+    if ((this.os === 'win' ? WIN : MAC)[first]) return null;
+    var copy = /문구|메시지|버튼|알림|뭐라고|안내\s*(글|문|말)|(말|글)을?\s*(써|적|만들|지어)/.test(line), named = low.indexOf(d.name) >= 0;
+    if (/예시|examples?/i.test(line) && /파일|따로|나눠|빼|examples/i.test(line)) {
+      if (this.skHas()) { this.claudeSay('`' + d.extra.file + '` 는 이미 따로 있어요.'); return ret('claude-say'); }
+      this.claudeSay('예시는 옆 파일로 빼고, SKILL.md 에는 안내 한 줄만 남길게요.');
+      this.skAsk('sk-split', d.dir + '/' + d.extra.file + ' (새 파일)', '<span class="dim">' + esc(d.extra.c) + '</span>\n\n<b>SKILL.md 에 더할 줄</b>\n<span class="ok">+ ' + esc(d.extra.link) + '</span>');
+      return ret('claude-asked');
+    }
+    if (/설명|description|스킬|skill/i.test(line) && /고쳐|고치|바꿔|바꾸|구체|수정|자세|다듬/.test(line)) {
+      if (clear) { this.claudeSay('설명은 이미 구체적이에요. 언제 쓰는지까지 적혀 있어요.'); return ret('claude-say'); }
+      this.claudeSay('**언제 쓰는지**가 빠져 있네요. 사람들이 실제로 할 말을 넣어 볼게요.');
+      this.skAsk('sk-fix', d.dir + '/SKILL.md', '<span class="err">- description: ' + esc(desc) + '</span>\n<span class="ok">+ description: ' + esc(d.clear) + '</span>');
+      return ret('claude-asked');
+    }
+    if (copy) {
+      if (clear || named) {
+        this.line('● 스킬 사용: ' + d.name, 'ok');
+        k.note = clear ? '설명과 부탁이 맞아서 스스로 꺼냈어.' : '네가 이름을 말해서 꺼냈어.';
+        use(line);
+        if (!clear) this.hint('이름을 말했으니까 꺼냈네. `/clear` 로 새 대화를 열고, 이름 없이 부탁하면 어떻게 될까?');
+        return ret(clear ? 'skill-auto' : 'skill-named');
+      }
+      if (k.open) {   // 이름을 불러 꺼낸 본문은 이 대화에 남아 있다
+        k.note = '아까 꺼낸 설명서가 아직 책상에 있어서 그대로 썼어.';
+        this.claudeSay(d.asks.filter(function (x) { return !x.re || x.re.test(line); })[0].good);
+        this.hint('아까 이름으로 꺼낸 설명서가 이 대화에 남아 있어서야. `/clear` 로 책상을 치우고 다시 부탁해 봐.');
+        return ret('skill-named');
+      }
+      this.claudeSay(pick(d.asks).plain);
+      k.note = '설명만 보고는 지금 쓸 스킬인지 몰랐어.';
+      this.hint('딱딱하지? 버디챗 말투 스킬이 있는데 **안 꺼냈어.** 설명이 "' + desc + '" 뿐이라 언제 쓰는지 알 수 없었거든.');
+      return ret('skill-miss');
+    }
+    if (/스킬|skill/i.test(line)) {
+      this.claudeSay('지금 쓸 수 있는 스킬은 1개예요.\n\n**' + d.name + '**: ' + desc);
+      return ret('skill-list');
+    }
+    this.claudeSay(pick(d.rest).say);
+    k.note = '이번 부탁에는 스킬이 필요 없었어.';
+    return ret('claude-noskill');
+  };
+  TerminalSim.prototype.skChoose = function (low) {
+    var d = this.opts.skillDemo, kind = this.claude.pending.kind, n = /^(1|예|네|y|yes)$/.test(low) ? 1 : /^(2|아니오|아니|n|no)$/.test(low) ? 2 : 0;
+    if (!n) { this.line('(1 또는 2 를 골라 줘)', 'dim'); return { cmd: low, canon: 'claude-pending', ok: false, args: [] }; }
+    this.claude.pending = null;
+    if (n === 2) { this.claudeSay('알겠어요, 그대로 둘게요.'); return { cmd: low, canon: 'claude-deny', ok: true, args: [] }; }
+    if (kind === 'sk-fix') { this.skSave(d.clear, this.skHas()); this.claudeSay('고쳤어요! 이제 문구를 부탁하시면 제가 알아서 꺼내 볼게요.'); }
+    else { this.skSave(this.skDesc(), true); this.claudeSay('나눴어요! `SKILL.md` 는 짧아지고, 예시는 필요할 때만 읽어요.'); }
+    return { cmd: low, canon: 'claude-made', ok: true, args: [] };
+  };
+
   /* 계획서 다듬기 연습 (card.planDemo): 일부러 허점을 넣은 계획서를 내고, 말로 고치면 계획서가 바뀐다
      { match:/채팅방/, steps:[{ id, t }],
        fixes:[{ id, re:/고쳐 달라는 말/, say:'대답', drop:'단계 id' | set:{ 단계id:'새 문장' } | add:{ id, t } }],
@@ -2155,6 +2263,7 @@
     if (this.claude.pending.kind === 'resume') return this.deskPick(low);
     if (this.rw) return this.rwChoose(low);
     if (this.claude.pending.kind === 'sl-make') return this.slChoose(low);
+    if (this.skill) return this.skChoose(low);
     if (this.claude.pending.demo && !/^([123]|예|네|y|yes|아니오|아니|n|no)$/.test(low)) return this.demoRefine(low);
     var c = this.claude, pd = c.pending, n = /^(1|예|네|y|yes)$/.test(low) ? 1 : /^2$/.test(low) ? 2 : /^(3|아니오|아니|n|no)$/.test(low) ? 3 : 0;
     if (!n) { this.line('(지금은 결재 중이야. 번호 1 · 2 · 3 중에 골라 줘)', 'dim'); return { cmd: low, canon: 'claude-pending', ok: false, args: [] }; }

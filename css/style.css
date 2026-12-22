@@ -887,3 +887,9 @@ details summary { cursor: pointer; }
 .sl-row.on b { color: var(--term-blue); }
 .sl-row em { font-style: normal; color: var(--term-ok); white-space: nowrap; }
 .sl-none { padding: 3px 8px; color: var(--term-dim); }
+
+/* 스킬 연습: 폴더 그림 위의 "Claude 책상" */
+.sk-desk { margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.sk-desk li.sk-on { box-shadow: inset 0 0 0 1.5px var(--good); }
+.cl-ask .ok { color: var(--term-ok); }
+.cl-ask .err { color: var(--term-err); }

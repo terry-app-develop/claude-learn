@@ -980,5 +980,37 @@ window.MISSIONS = {
     why: '"고쳤어요" 는 끝이 아니야. 내 눈으로 확인하면 끝!',
     check: function (s) { return !!s.last && s.last.canon === 'er-run' && /^(ok)$/.test(s.last.sub.e); },
     hints: { win: ['/exit 다음에 아까 그 명령', '`/exit` → `npm run dev`'], mac: ['/exit 다음에 아까 그 명령', '`/exit` → `npm run dev`'] }
+  },
+
+  /* ===== P3 폴더 규칙 (5개) — 시작: projects, card.claude = true ===== */
+  'fd-new': {
+    goal: '버디챗 **옆에** `fx-alert` 폴더를 만들어',
+    why: '새 앱은 새 폴더부터. 지금 projects 안에 있으니 바로 만들면 옆자리야.',
+    check: function (s) { return !!s.at('projects/fx-alert'); },
+    hints: { win: ['폴더 만들기 명령 + 이름', '`mkdir fx-alert`'], mac: ['폴더 만들기 명령 + 이름', '`mkdir fx-alert`'] }
+  },
+  'fd-in': {
+    goal: '새 폴더 **안으로 들어가**',
+    why: '안 들어가고 만들면 파일이 서랍 밖에 쌓여.',
+    check: function (s) { return s.inHome('projects/fx-alert'); },
+    hints: { win: ['폴더 이동 명령 + 이름', '`cd fx-alert`'], mac: ['폴더 이동 명령 + 이름', '`cd fx-alert`'] }
+  },
+  'fd-ribs': {
+    goal: '안에 `ios` 와 `docs` 칸을 만들어',
+    why: '앱 코드와 문서를 나눠 두는 칸이야.',
+    check: function (s) { return !!s.at('projects/fx-alert/ios') && !!s.at('projects/fx-alert/docs'); },
+    hints: { win: ['하나씩 만들어도 되고, 쉼표로 한 번에 만들어도 돼', '`mkdir ios, docs`'], mac: ['하나씩 만들어도 되고, 띄어서 한 번에 만들어도 돼', '`mkdir ios docs`'] }
+  },
+  'fd-readme': {
+    goal: '맨 위에 `README.md` 파일을 만들어',
+    why: '이 서랍이 뭔지 알려 주는 안내판. 전체에 해당하니까 맨 위에 둬.',
+    check: function (s) { return !!s.at('projects/fx-alert/README.md'); },
+    hints: { win: ['빈 파일을 만드는 명령은 New-Item', '`New-Item README.md`'], mac: ['빈 파일을 만드는 명령은 touch', '`touch README.md`'] }
+  },
+  'fd-claude': {
+    goal: '**이 폴더에서** Claude를 켜',
+    why: 'Claude는 켠 자리의 폴더에서 일해. 버디챗은 안 건드려.',
+    check: function (s) { return s.claude && s.inHome('projects/fx-alert'); },
+    hints: { win: ['fx-alert 안에 있는지 보고, 한 단어만', '`claude`'], mac: ['fx-alert 안에 있는지 보고, 한 단어만', '`claude`'] }
   }
 };

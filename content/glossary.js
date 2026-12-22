@@ -471,5 +471,11 @@ window.GLOSSARY = {
     def: '내 사이트나 서버를 대신 켜 두는 컴퓨터를 빌려주는 서비스.',
     analogy: '장사할 가게 자리를 빌려주는 건물주.',
     example: '파일만 보여 주는 사이트는 GitHub Pages로도 충분하다.'
+  },
+  projectfolder: {
+    term: '프로젝트 폴더',
+    def: '앱 하나에 필요한 파일을 모두 모아 둔 폴더. Claude와 git은 이 폴더를 기준으로 일한다.',
+    analogy: '이름표를 붙인 서랍 한 칸.',
+    example: 'projects/buddy-chat, projects/fx-alert 처럼 나란히 둔다.'
   }
 };

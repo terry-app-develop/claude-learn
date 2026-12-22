@@ -1035,3 +1035,23 @@ details summary { cursor: pointer; }
 .wl-fail b { display: block; color: var(--bad); }
 .wl-fail p { margin: 8px 0 0; font-size: 15px; }
 @media (max-width: 640px) { .wl { grid-template-columns: 1fr; } .wl-pc .btn { display: inline-block; width: auto; margin-right: 4px; } .wl-ver { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin-top: 4px; } .wl-ver dd { margin: 0; } }
+
+/* ---- 폴더 이름 지어 보기 (namelab) ---- */
+.nl { margin-top: 14px; padding: 16px 18px; border-radius: var(--r-sm); background: var(--surface-2); }
+.nl-say { font-size: 17px; font-weight: 600; }
+.nl-in { display: flex; align-items: center; gap: 10px; margin: 12px 0; padding: 4px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 22px; }
+.nl-in:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.nl-in input { flex: 1; min-width: 0; padding: 9px 0; border: 0; outline: none; background: transparent; color: var(--ink); font: 500 18px/1.4 var(--mono); }
+.nl-hear { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 30px; }
+.nl-hear small { width: 100%; color: var(--ink-2); font-size: 13.5px; }
+.nl-hear code { padding: 2px 9px; border-radius: 7px; background: var(--surface); overflow-wrap: anywhere; }
+.nl-hear code.no { background: var(--bad-soft); color: var(--bad); }
+.nl-hear code.ok { background: var(--good-soft); color: var(--good); }
+.nl-hear em { font-style: normal; font-size: 14.5px; color: var(--bad); }
+.nl-rules { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 15px; }
+.nl-rules li { margin: 0; }
+.nl-rules .ok, .nl-why .ok { color: var(--good); }
+.nl-rules .no { color: var(--bad); }
+.nl-why { min-height: 78px; margin-top: 10px; font-size: 15.5px; }
+.nl-why p { margin: 0 0 6px; }
+.nl-go[hidden] { display: none; }

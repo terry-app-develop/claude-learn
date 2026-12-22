@@ -43,7 +43,7 @@ window.CURRICULUM = [
     id: 'p3', num: 3, emoji: '🧰', title: '바이브코딩 필수 세팅', short: '세팅',
     tagline: '사고 안 나게 시작하기',
     modules: [
-      { id: 'p3-folders', title: '프로젝트 폴더 규칙', status: 'locked', mins: 6, learn: '앱 하나 = 폴더 하나 · 띄어쓰기·한글 피하기' },
+      { id: 'p3-folders', title: '프로젝트 폴더 규칙', status: 'ready', mins: 15, learn: '앱 하나에 폴더 하나, 이름은 쉽게', teaser: '폴더 이름을 직접 지어 보고 바로 검사받기' },
       { id: 'p3-onedrive', title: 'OneDrive 함정', status: 'locked', mins: 5, learn: '바탕화면·문서 동기화 폴더가 위험한 이유' },
       { id: 'p3-claudemd', title: 'CLAUDE.md 템플릿', status: 'locked', mins: 6, learn: '복붙해서 바로 쓰는 템플릿' },
       { id: 'p3-security', title: '보안 체크리스트', status: 'ready', mins: 15, learn: 'API 키 · .env · .gitignore · 승인 버튼 읽는 법', teaser: '가장 중요한 모듈!' },
@@ -113,5 +113,6 @@ window.LEARN_PATH = [
   { id: 'p4-asking', icon: '🙋', metaphor: '택시 기사에게 목적지 말하기', can: '막혔을 때 한 번에 통하게 물어봐' },
   { id: 'p4-vscode', icon: '🪟', metaphor: '작업실과 상담 창구', can: '코드를 직접 볼 때와 부탁할 때를 나눠 써' },
   { id: 'p4-web', icon: '🏪', metaphor: '우리 집 부엌과 진짜 가게', can: '내 컴퓨터에서만 보이는 사이트와 세상에 연 사이트를 구분해' },
-  { id: 'p3-folders', icon: '🗄️', metaphor: '이름표 붙인 서랍장', can: '프로젝트마다 폴더를 깔끔하게 나눠' }
+  { id: 'p3-folders', icon: '🗄️', metaphor: '이름표 붙인 서랍장', can: '프로젝트마다 폴더를 깔끔하게 나눠' },
+  { id: 'p3-onedrive', icon: '🌧️', metaphor: '자동으로 치워 주는 책상', can: '프로젝트를 안전한 자리에 둬' }
 ];

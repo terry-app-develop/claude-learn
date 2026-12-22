@@ -483,5 +483,23 @@ window.GLOSSARY = {
     def: '폴더 안의 파일을 인터넷과 다른 기기에 자동으로 똑같이 맞춰 주는 기능. OneDrive, iCloud Drive가 대표. 지우는 것도 따라간다.',
     analogy: '내 책상을 다른 집에도 똑같이 차려 주는 복사 도우미.',
     example: '사진과 문서에는 좋지만 git으로 관리하는 코드 폴더는 밖에 둔다.'
+  },
+  xcode: {
+    term: 'Xcode',
+    def: 'Apple이 무료로 주는 아이폰·맥 앱 제작 도구. 코드를 진짜 앱으로 조립(빌드)한다. 맥에서만 쓸 수 있다.',
+    analogy: '아이폰 앱 공장.',
+    example: 'Mac App Store에서 받는다.'
+  },
+  simulator: {
+    term: '시뮬레이터',
+    def: '맥 화면 안에서 돌아가는 가짜 아이폰. 진짜 폰이 없어도 앱을 켜 볼 수 있다.',
+    analogy: '운전 학원의 모의 운전석.',
+    example: '"시뮬레이터로 켜서 채팅방 화면을 확인해 줘."'
+  },
+  testflight: {
+    term: 'TestFlight',
+    def: '출시 전 시험판 앱을 친구들에게 나눠 주는 Apple 서비스. 유료 개발자 멤버십이 필요하다.',
+    analogy: '정식 개업 전의 시식회.',
+    example: '친구가 TestFlight 앱을 깔고 초대를 받으면 버디챗을 써 볼 수 있다.'
   }
 };

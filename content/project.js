@@ -62,6 +62,7 @@ window.PROJECT = {
     { lesson: 'p3-folders', title: '🗄️ 두 번째 앱은 옆 서랍에', desc: '버디챗 폴더는 그대로 두고, 환율 알림 앱을 새 폴더에서 시작하기.' },
     { lesson: 'p3-onedrive', title: '☂️ 안전한 자리로 이사', desc: 'OneDrive 바탕화면에 있던 버디챗을 projects 폴더로 옮기고 다시 켜 보기.' },
     { lesson: 'p3-claudemd', title: '📋 안내문 키우기', desc: '열 줄로 시작해서, 같은 말을 두 번 할 때마다 CLAUDE.md에 한 줄씩.' },
+    { lesson: 'p3-recommend', title: '🧰 맥에서 첫 화면 띄우기', desc: 'Xcode와 시뮬레이터를 준비하고 "안녕, 버디챗" 글자 하나 띄우기.' },
     { lesson: 'p5-pm', title: '🏢 AI 팀으로 나눠서', desc: '00-총괄 · 01-iOS · 02-서버 세션 + docs/PLAN.md 로 인수인계.' }
   ]
 };

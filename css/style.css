@@ -1101,3 +1101,24 @@ details summary { cursor: pointer; }
 .mb-act { display: flex; flex-wrap: wrap; gap: 8px; }
 .mb-msg { min-height: 24px; margin: 8px 0 0; font-size: 14.5px; color: var(--good); }
 @media (max-width: 720px) { .mb { grid-template-columns: 1fr; } }
+
+/* ---- 필요할 때 하나씩 담는 공구함 (kitlab) ---- */
+.vs-task .kt-next { margin-top: 10px; }
+.kt { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.kt button { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 11px 14px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.kt button:hover:not(:disabled) { border-color: var(--accent); }
+.kt button:disabled { cursor: default; }
+.kt button.on { background: var(--good-soft); border-color: transparent; }
+.kt-e { flex: none; font-size: 24px; }
+.kt-n { flex: 1; min-width: 0; }
+.kt-n b { display: block; font-size: 15.5px; font-weight: 600; }
+.kt-n small { display: block; color: var(--ink-2); font-size: 13.5px; line-height: 1.4; }
+.kt em { flex: none; max-width: 76px; font-style: normal; font-size: 13px; color: var(--ink-2); text-align: right; }
+.kt .on em { color: var(--good); font-weight: 600; }
+.kt-msg { min-height: 50px; margin-top: 12px; font-size: 15.5px; }
+.kt button.no { border-color: var(--bad); }
+.kt button.no small { color: var(--bad); }
+.kt-msg p { margin: 0; }
+.kt-msg .ok { color: var(--good); }
+.kt-box { margin-top: 12px; font-size: 14px; color: var(--ink-2); }
+@media (max-width: 640px) { .kt { grid-template-columns: 1fr; } }

@@ -73,7 +73,7 @@ window.CURRICULUM = [
     tagline: '세션·에이전트 운영',
     modules: [
       { id: 'p5-concepts', title: '세션 vs 서브에이전트', status: 'ready', mins: 15, learn: '일을 나눌 때와 나누지 말 때', teaser: '할 일마다 누구에게 맡길지 고르고 대가 비교하기' },
-      { id: 'p5-sidebar', title: '사이드바 정리', status: 'locked', mins: 8, learn: '프로젝트별 묶기 · 이름 규칙 · 정리 미니게임' },
+      { id: 'p5-sidebar', title: '사이드바 정리', status: 'ready', mins: 13, learn: '이름 붙이기, 묶기, 보관하기', teaser: '어질러진 대화방 여섯 개 대청소하기' },
       { id: 'p5-pm', title: '총괄 세션 운영법', status: 'locked', mins: 10, learn: 'PM 세션 · 인수인계 파일 4종 · branch/worktree · 충돌 체험' },
       { id: 'p5-reels', title: '릴스 속 AI 회사의 실체', status: 'locked', mins: 8, learn: '영상 분해 · 과장 vs 쓸모' },
       { id: 'p5-simulator', title: 'AI 회사 시뮬레이터', status: 'locked', mins: 12, learn: '조직도 · 업무 카드 드래그 · 실행 애니메이션', teaser: '업무 카드를 직원에게 끌어다 놓고 "실행"!' },
@@ -118,5 +118,6 @@ window.LEARN_PATH = [
   { id: 'p3-claudemd', icon: '📋', metaphor: '냉장고에 붙인 쪽지', can: '새 프로젝트마다 CLAUDE.md를 금방 채워' },
   { id: 'p3-recommend', icon: '🧰', metaphor: '처음 사는 공구 세트', can: '아이폰 앱을 만들 때 쓸 도구를 골라' },
   { id: 'p5-concepts', icon: '🏢', metaphor: '정직원과 외주 직원', can: '일을 나눌지 말지 스스로 정해' },
-  { id: 'p5-sidebar', icon: '🗃️', metaphor: '이름표 붙인 서류철', can: '대화방이 많아져도 바로 찾아' }
+  { id: 'p5-sidebar', icon: '🗃️', metaphor: '이름표 붙인 서류철', can: '대화방이 많아져도 바로 찾아' },
+  { id: 'p5-pm', icon: '📋', metaphor: '인수인계 노트', can: '방을 여러 개 써도 일이 안 끊겨' }
 ];

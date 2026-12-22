@@ -501,5 +501,11 @@ window.GLOSSARY = {
     def: '출시 전 시험판 앱을 친구들에게 나눠 주는 Apple 서비스. 유료 개발자 멤버십이 필요하다.',
     analogy: '정식 개업 전의 시식회.',
     example: '친구가 TestFlight 앱을 깔고 초대를 받으면 버디챗을 써 볼 수 있다.'
+  },
+  archive: {
+    term: 'Archive(보관)',
+    def: '끝난 세션을 목록에서 치우는 것. 지우는 게 아니라서 Archived 목록에서 다시 꺼낼 수 있다.',
+    analogy: '끝난 서류를 보관함에 넣기.',
+    example: '다 만든 "버디챗 친구 추가" 방을 보관하기.'
   }
 };

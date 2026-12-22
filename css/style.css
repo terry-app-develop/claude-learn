@@ -1146,3 +1146,30 @@ details summary { cursor: pointer; }
 @keyframes sl-grow { from { width: 0; } }
 @media (prefers-reduced-motion: reduce) { .sl-m u { animation: none; } }
 @media (max-width: 640px) { .sl-who button { padding: 12px 2px; } .sl-who b { font-size: 14px; white-space: nowrap; letter-spacing: -.02em; } }
+
+/* ---- 어질러진 사이드바 (sidelab) ---- */
+.sb { display: grid; grid-template-columns: 270px 1fr; margin-top: 14px; border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; }
+.sb-list { padding: 12px 8px; background: var(--bg); min-height: 330px; }
+.sb-list button { border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; }
+.sb-top { display: flex; align-items: center; justify-content: space-between; padding: 0 8px 6px; font-size: 14px; }
+.sb-top button { padding: 6px 0; color: var(--link); font-size: 14px; }
+.sb-menu { margin: 0 8px 8px; padding: 8px; border-radius: 10px; background: var(--surface); }
+.sb-menu small { display: block; padding: 0 8px 4px; color: var(--ink-2); font-size: 13px; }
+.sb-menu button { display: block; width: 100%; padding: 7px 8px; border-radius: 6px; font-size: 14.5px; text-align: left; }
+.sb-menu button:hover { background: var(--bg); }
+.sb-h { padding: 8px 8px 4px; color: var(--ink-2); font-size: 13px; }
+.sb-row { display: flex; align-items: center; gap: 9px; width: 100%; min-width: 0; padding: 8px; border-radius: 8px; font-size: 15px !important; text-align: left; }
+.sb-row span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-row i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.sb-row i.busy { background: var(--good); }
+.sb-row:hover { background: var(--surface); }
+.sb-row.on { background: var(--accent-soft); }
+.sb-all { padding: 10px 8px; color: var(--link) !important; font-size: 14px !important; }
+.sb-room { min-width: 0; padding: 18px; }
+.sb-room label { display: block; color: var(--ink-2); font-size: 14px; }
+.sb-room input { display: block; width: 100%; margin-top: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; }
+.sb-room p { margin: 12px 0; font-size: 15.5px; }
+.sb-btn { display: flex; flex-wrap: wrap; gap: 8px; }
+.sb-msg { min-height: 48px; margin-top: 12px; font-size: 15px; }
+.sb-none { color: var(--ink-2); padding: 0 8px; }
+@media (max-width: 640px) { .sb { grid-template-columns: 1fr; } .sb-list { min-height: 0; } .sb-room { min-height: 260px; padding: 16px; } }

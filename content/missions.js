@@ -936,5 +936,49 @@ window.MISSIONS = {
     why: '안 쓰는 상자는 치우는 게 안전해.',
     check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'plug-rm'; },
     hints: { win: ['빼기는 uninstall', '`claude plugin uninstall commit-commands`'], mac: ['빼기는 uninstall', '`claude plugin uninstall commit-commands`'] }
+  },
+
+  /* ===== P4 에러 메시지 읽기 (7개) — card.errDemo: 고장 셋을 읽고 고치기 ===== */
+  'er-fail': {
+    goal: '버디챗 서버를 켜 봐. **에러가 날 거야!**',
+    why: '겁먹지 말고 path 라고 적힌 줄을 찾아 봐. 어느 폴더를 보고 있지?',
+    check: function (s) { return !!s.last && s.last.canon === 'er-run' && s.last.sub.e !== 'ok'; },
+    hints: { win: ['서버를 켜는 명령은 npm run 으로 시작해', '`npm run dev`'], mac: ['서버를 켜는 명령은 npm run 으로 시작해', '`npm run dev`'] }
+  },
+  'er-folder': {
+    goal: 'package.json 이 있는 **server 폴더로 들어가서** 다시 켜 봐',
+    why: '첫 고장: 다른 폴더에 서 있었어. 고치면 다음 에러가 나오는데, 그건 **한 걸음 나아갔다**는 뜻이야.',
+    check: function (s) { return !!s.last && s.last.canon === 'er-run' && /^(mod|ref|ok)$/.test(s.last.sub.e); },
+    hints: { win: ['폴더 이동은 cd', '`cd server` → `npm run dev`'], mac: ['폴더 이동은 cd', '`cd server` → `npm run dev`'] }
+  },
+  'er-install': {
+    goal: '없다고 한 **부품을 설치**해',
+    why: '둘째 고장: express 라는 부품이 없대. package.json 목록대로 채우면 돼.',
+    check: function (s) { return !!s.at('projects/buddy-chat/server/node_modules/express'); },
+    hints: { win: ['이름 없이 install 만 치면 목록대로 다 깔려', '`npm install`'], mac: ['이름 없이 install 만 치면 목록대로 다 깔려', '`npm install`'] }
+  },
+  'er-typo': {
+    goal: '다시 켜서 **셋째 에러**를 읽어 봐',
+    why: '이번엔 내 파일 이름과 줄 번호가 나와. 몇 번째 줄인지 찾아 봐.',
+    check: function (s) { return !!s.last && s.last.canon === 'er-run' && /^(ref|ok)$/.test(s.last.sub.e); },
+    hints: { win: ['↑ 키를 누르면 아까 친 명령이 다시 나와', '`npm run dev`'], mac: ['↑ 키를 누르면 아까 친 명령이 다시 나와', '`npm run dev`'] }
+  },
+  'er-line': {
+    goal: 'index.js 를 열어서 **7번째 줄**을 눈으로 봐',
+    why: '4번째 줄에서 만든 이름과 7번째 줄의 이름을 견줘 봐.',
+    check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'cat' && /index\.js$/i.test(s.last.args.join(' ')); },
+    hints: { win: ['파일 내용을 보는 명령은 cat', '`cat index.js`'], mac: ['파일 내용을 보는 명령은 cat', '`cat index.js`'] }
+  },
+  'er-ask': {
+    goal: 'Claude를 켜고 **에러 글을 붙여서** 물어봐. 고쳐 준다고 하면 허락해',
+    why: '먼저 "안 돼" 라고만 해 봐도 재밌어. 뭐라고 되묻는지 봐.',
+    check: function (s) { var f = s.at('projects/buddy-chat/server/index.js'); return !!f && !!f.content && f.content.indexOf('(mesage)') < 0; },
+    hints: { win: ['ReferenceError 가 든 줄을 그대로 옮겨 적으면 돼. 그다음 1', '`claude` → `ReferenceError: mesage is not defined` → `1`'], mac: ['ReferenceError 가 든 줄을 그대로 옮겨 적으면 돼. 그다음 1', '`claude` → `ReferenceError: mesage is not defined` → `1`'] }
+  },
+  'er-ok': {
+    goal: '나가서 **정말 고쳐졌는지** 다시 켜 봐',
+    why: '"고쳤어요" 는 끝이 아니야. 내 눈으로 확인하면 끝!',
+    check: function (s) { return !!s.last && s.last.canon === 'er-run' && /^(ok)$/.test(s.last.sub.e); },
+    hints: { win: ['/exit 다음에 아까 그 명령', '`/exit` → `npm run dev`'], mac: ['/exit 다음에 아까 그 명령', '`/exit` → `npm run dev`'] }
   }
 };

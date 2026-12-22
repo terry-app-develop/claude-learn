@@ -713,6 +713,7 @@
     if (this.ag) { if (!/^(-c|--continue)$/.test(args[0] || '')) this.ag.talk = []; this.ag.jobs = []; }
     if (this.plug && /^plugins?$/.test(args[0] || '')) return this.plRun(args.slice(1));
     if (this.mcp) return args[0] === 'mcp' ? this.mcRun(args.slice(1)) : this.mcOpen(args);
+    if (this.er) return this.startClaude(args);
     if (this.opts.pkg) return this.c_bin(args, null, 'claude');
     if (this.opts.claudeSim) return this.startClaude(args);
     this.line('(여기는 연습장이라 Claude Code가 없어. 진짜 터미널에서 claude 를 치면 실행돼. 파트 1 "Claude Code 두 가지 사용법"에서 자세히!)', 'info');
@@ -774,6 +775,7 @@
     this.mcp = this.opts.mcpDemo ? { list: [], always: {} } : null;   // MCP 연결 연습 (card.mcpDemo)
     this.ag = this.opts.agentDemo ? { talk: [], jobs: [], limit: false, fixed: false } : null;   // 서브에이전트 연습 (card.agentDemo)
     this.plug = this.opts.pluginDemo ? { inst: [] } : null;   // 플러그인 연습 (card.pluginDemo)
+    this.er = this.opts.errDemo ? { now: null, seen: [] } : null;   // 에러 읽기 연습 (card.errDemo)
     this.cloud = {};   // GitHub 흉내: { 'me/buddy-chat': { commits:[] } }
     (this.opts.cloud || []).forEach(function (k) { this.cloud[k] = { commits: [] }; }, this);
   };
@@ -797,6 +799,7 @@
       if (args[0] === 'auth') { this.line('✓ Logged in to github.com account me (연습장에선 이미 로그인돼 있다고 칠게)'); return { ok: true }; }
     }
     if (state === 'ready') {
+      if (this.er && bin === 'node' && a && a.charAt(0) !== '-') return this.erNode(a);
       if (/^(-v|--version|-version|version)$/i.test(a)) this.line(VERS[bin] || '1.0.0');
       else if (!a && bin === 'node') this.line('Welcome to Node.js ' + VERS.node + '.\nType ".help" for more information.\n> (연습장에선 바로 빠져나왔어. 진짜에선 Ctrl+C 두 번으로 나와)');
       else this.line('(' + name + (a ? ' ' + args.join(' ') : '') + ' — 연습장에선 실제 실행은 생략. 설치는 확인됐어 ✅)', 'info');
@@ -1112,7 +1115,7 @@
     if (sub === 'run' || sub === 'start' || sub === 'test' || sub === 'run-script') {
       var script = sub === 'start' || sub === 'test' ? sub : names[0];
       var pj5 = this.readPJ();
-      if (!pj5) { this.npmNoPJ(); return { ok: false }; }
+      if (!pj5) { if (this.er) return this.erNoPJ(); this.npmNoPJ(); return { ok: false }; }
       var sc = pj5.scripts || {};
       if (!script) { this.line('Scripts available in ' + pj5.name + ' via `npm run-script`:\n' + Object.keys(sc).map(function (k) { return '  ' + k + '\n    ' + sc[k]; }).join('\n')); return; }
       if (!sc[script]) {
@@ -1123,6 +1126,7 @@
       var cmd = sc[script], prog = cmd.split(' ')[0];
       this.line('\n> ' + pj5.name + '@' + pj5.version + ' ' + script + '\n> ' + cmd + '\n');
       if (prog === 'echo') { this.line(cmd.replace(/^echo\s+"?([^"]*)"?.*$/, '$1')); return { ok: !/exit 1/.test(cmd) }; }
+      if (this.er && prog === 'node') return this.erNode(cmd.split(' ')[1]);
       var nmBin = this.fs.find(this.cwd.concat(['node_modules', prog]));
       if (!nmBin) {
         if (this.os === 'win') this.err("'" + prog + "'은(는) 내부 또는 외부 명령, 실행할 수 있는 프로그램, 또는\n배치 파일이 아닙니다.");
@@ -1221,7 +1225,7 @@
     if (this.opts.panel === 'pkgs') { this.renderPkgs(); return; }
     if (this.opts.deskDemo) { this.renderDesk(); return; }
     var self = this, win = this.os === 'win';
-    var proj = this.rw || this.slash || this.skill || this.hook || this.cli || this.mcp || this.ag || this.plug ? this.fs.home.concat(this.opts.startCwd.slice(2)) : null;   // 되돌리기·슬래시·스킬·훅·CLI·MCP 연습은 프로젝트 폴더만 보여 준다 (미리보기 자리 확보)
+    var proj = this.rw || this.slash || this.skill || this.hook || this.cli || this.mcp || this.ag || this.plug || this.er ? this.fs.home.concat(this.opts.startCwd.slice(2)) : null;   // 되돌리기·슬래시·스킬·훅·CLI·MCP 연습은 프로젝트 폴더만 보여 준다 (미리보기 자리 확보)
     function walk(node, segs, label) {
       var p = segs.join('/');
       var here = sameSegs(segs, self.cwd);
@@ -1237,7 +1241,7 @@
       }
       return h + '</li>';
     }
-    this.treeEl.innerHTML = (this.rw ? this.rwPhone() : '') + (this.skill ? this.skDesk() : '') + (this.hook ? this.hkDesk() : '') + (this.cli ? this.cliDesk() : '') + (this.mcp ? this.mcDesk() : '') + (this.ag ? this.agDesk() : '') + (this.plug ? this.plDesk() : '') + '<div class="thead">📂 폴더 그림 (실시간)</div><ul>' + (proj ? walk(this.fs.find(proj), proj, proj[proj.length - 1]) : walk(this.fs.root, [], win ? 'C:\\' : '/ (맨 꼭대기)')) + '</ul>';
+    this.treeEl.innerHTML = (this.rw ? this.rwPhone() : '') + (this.skill ? this.skDesk() : '') + (this.hook ? this.hkDesk() : '') + (this.cli ? this.cliDesk() : '') + (this.mcp ? this.mcDesk() : '') + (this.ag ? this.agDesk() : '') + (this.plug ? this.plDesk() : '') + (this.er ? this.erDesk() : '') + '<div class="thead">📂 폴더 그림 (실시간)</div><ul>' + (proj ? walk(this.fs.find(proj), proj, proj[proj.length - 1]) : walk(this.fs.root, [], win ? 'C:\\' : '/ (맨 꼭대기)')) + '</ul>';
     this.treeEl.classList.toggle('rw-tree', !!proj);
   };
 
@@ -1678,6 +1682,7 @@
     if (this.mcp) { var mr = this.mcAsk(line, low, first); if (mr) return mr; }
     if (this.ag) { var ar = this.agRun(line, low, first); if (ar) return ar; }
     if (this.plug) { var pr = this.plAsk(line, low, first); if (pr) return pr; }
+    if (this.er) { var er = this.erAsk(line, low); if (er) return er; }
     if (low === '/permissions') {
       this.line(['(연습장 흉내) 권한 규칙', '  허용(allow): Bash(npm run *)   ← 이런 명령은 안 묻고 실행', '  거부(deny):  Read(./.env)      ← 비밀 파일은 절대 못 읽게', '거부가 항상 먼저 적용돼. 진짜에선 여기서 규칙을 추가·삭제할 수 있어.'].join('\n'));
       return { cmd: line, canon: 'claude-permissions', ok: true, args: [] };
@@ -2908,6 +2913,93 @@
     return ret('plug-install', true, { n: pd.n, scope: scope });
   };
 
+  /* 에러 읽기 연습 (card.errDemo): 고장 셋(다른 폴더, 부품 없음, 이름 오타)이 있는 버디챗 서버를 켜 보며 고친다
+     에러 문구는 이 PC의 node 26 · npm 이 낸 진짜 출력에서 옮겼고, node:internal 줄은 몇 개 줄였다.
+     canon: er-run(sub.e = nopj | nofile | mod | ref | ok) · er-ask · er-vague · er-hide · er-fixed */
+  var ER_BAD = 'console.log(mesage)', ER_GOOD = 'console.log(message)';
+  TerminalSim.prototype.erOut = function (e, now) {   // 진단표에 적기
+    this.er.now = now; this.er.cur = e;
+    if (now && this.er.seen.indexOf(e) < 0) this.er.seen.push(e);
+    return { ok: e === 'ok', canon: 'er-run', sub: { e: e } };
+  };
+  TerminalSim.prototype.erP = function (segs) { return this.os === 'win' ? winPath(segs) : macPath(segs); };
+  TerminalSim.prototype.erNoPJ = function () {
+    var p = this.erP(this.cwd.concat('package.json'));
+    this.err('npm error code ENOENT\nnpm error syscall open\nnpm error path ' + p + '\nnpm error errno -' + (this.os === 'win' ? '4058' : '2') +
+      "\nnpm error enoent Could not read package.json: Error: ENOENT: no such file or directory, open '" + p.replace(/\\/g, '\\\\') + "'\nnpm error enoent This is related to npm not being able to find a file.");
+    return this.erOut('nopj', { n: 'ENOENT', w: 'package.json 을 못 읽음', at: this.cwd[this.cwd.length - 1] + ' 폴더', m: '여기엔 그 파일이 없어' });
+  };
+  TerminalSim.prototype.erNode = function (name) {
+    var segs = resolve(this.cwd, name, this.os, this.fs.home), node = this.fs.find(segs) || this.fs.find(segs.slice(0, -1).concat(segs[segs.length - 1] + '.js'));
+    var load = 'node:internal/modules/cjs/loader', head = load + ':1607\n  throw err;\n  ^\n\n', tail = '\n\nNode.js ' + VERS.node;
+    if (!node || node.type === 'dir') {
+      this.err(head + "Error: Cannot find module '" + this.erP(segs) + "'\n    at Module._resolveFilename (" + load + ':1603:15)\n    at Module._load (' + load + ":1370:5) {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}" + tail);
+      return this.erOut('nofile', { n: 'MODULE_NOT_FOUND', w: '실행할 파일을 못 찾음', at: this.cwd[this.cwd.length - 1] + ' 폴더', m: '파일 이름이나 폴더가 달라' });
+    }
+    segs = this.fs.canon(segs);
+    var txt = node.content || '', full = this.erP(segs), rel = segs.slice(-2).join('/'), has = this.fs.find(segs.slice(0, -1).concat(['node_modules', 'express']));
+    if (/require\('express'\)/.test(txt) && !has) {
+      this.err(head + "Error: Cannot find module 'express'\nRequire stack:\n- " + full + '\n    at Module._resolveFilename (' + load + ':1603:15)\n    at Module.require (' + load + ':1713:12)\n    at Object.<anonymous> (' + full + ":1:17) {\n  code: 'MODULE_NOT_FOUND'\n}" + tail);
+      return this.erOut('mod', { n: 'Cannot find module', w: "'express' 를 못 찾음", at: rel + ' 1번째 줄', m: '부품이 아직 안 깔렸어' });
+    }
+    var ls = txt.split('\n'), i = ls.map(function (l) { return l.indexOf(ER_BAD) >= 0; }).indexOf(true);
+    if (i >= 0) {
+      var col = ls[i].indexOf('mesage'), call = ls.map(function (l) { return /^start\(\)/.test(l); }).indexOf(true);
+      this.err(full + ':' + (i + 1) + '\n' + ls[i] + '\n' + new Array(col + 1).join(' ') + '^\n\nReferenceError: mesage is not defined\n    at start (' + full + ':' + (i + 1) + ':' + (col + 1) + ')\n    at Object.<anonymous> (' + full + ':' + (call + 1) + ':1)\n    at Module._compile (' + load + ':1968:14)\n    at Module.load (' + load + ':1690:32)' + tail);
+      return this.erOut('ref', { n: 'ReferenceError', w: 'mesage 가 뭔지 모름', at: rel + ' ' + (i + 1) + '번째 줄', m: '그런 이름을 만든 적이 없어' });
+    }
+    this.line('버디챗 서버가 켜졌어 (http://localhost:3000)', 'ok');
+    this.line('(진짜라면 서버가 계속 켜져 있고, 끄려면 Ctrl+C. 연습장에선 바로 끝낼게)', 'dim');
+    return this.erOut('ok', null);
+  };
+  TerminalSim.prototype.erDesk = function () {
+    var r = this.er.now, LAB = { nopj: '다른 폴더에 있었음', nofile: '파일을 못 찾음', mod: '부품이 없었음', ref: '이름 오타' }, self = this;
+    function row(a, b) { return '<li class="base"><span><small>' + a + '</small><br>' + esc(b) + '</span></li>'; }
+    return '<div class="desk sk-desk"><div class="thead">🩺 에러 진단표</div><ul>' +
+      (r ? row('에러 이름', r.n) + row('무슨 일', r.w) + row('어디서', r.at) + row('쉽게 말하면', r.m) : '<li class="' + (this.er.seen.length ? 'sk-on' : 'base') + '"><span>' + (this.er.seen.length ? '지금은 에러 없음' : '아직 비어 있어. 서버를 켜 봐') + '</span></li>') + '</ul>' +
+      (this.er.seen.length ? '<p>지금까지 만난 에러</p><ul class="mc-memo">' + this.er.seen.map(function (e) { return '<li><span>' + (r && e === self.er.cur ? '🩹 ' : '✅ ') + LAB[e] + '</span></li>'; }).join('') + '</ul>' : '') + '</div>';
+  };
+  TerminalSim.prototype.erFile = function () { return this.fs.find(this.fs.home.concat(this.opts.startCwd.slice(2), ['server', 'index.js'])); };
+  TerminalSim.prototype.erAsk = function (line, low) {
+    var f = this.erFile(), bad = f && f.content.indexOf(ER_BAD) >= 0;
+    function ret(canon, ok) { return { cmd: line, canon: canon, ok: ok !== false, args: [] }; }
+    if (low.charAt(0) === '/' || low.charAt(0) === '!') return null;
+    if (/숨겨|숨기|안\s*보이게|무시/.test(low)) {
+      this.claudeSay('숨길 수는 있지만 **고장은 그대로** 남아요. 에러 글을 보여 주시면 원인을 고칠게요.');
+      return ret('er-hide');
+    }
+    if (/mesage|referenceerror|not defined|index\.js.*7|7\s*번?째?\s*줄/.test(low)) {
+      if (!bad) { this.claudeSay('그 오타는 이미 고쳐져 있어요. `/exit` 로 나가서 다시 켜 보세요.'); return ret('er-ask'); }
+      this.claudeSay('`server/index.js` 7번째 줄을 봤어요. 4번째 줄에서 만든 이름은 `message` 인데, 7번째 줄에는 `mesage` 로 **s가 하나 빠져** 있어요. 이름만 맞추면 돼요.');
+      this.hkAsk('er-fix', [['✏️ server/index.js 7번째 줄', '- ' + ER_BAD + '\n+ ' + ER_GOOD]], '이렇게 고칠까요?');
+      return ret('er-ask');
+    }
+    if (/express|cannot find module|module_not_found/.test(low)) {
+      this.claudeSay('`express` 라는 부품이 안 깔려 있다는 뜻이에요. `server` 폴더에서 `npm install` 을 한 번 해 주세요.');
+      return ret('er-tell');
+    }
+    if (/enoent|package\.json/.test(low)) {
+      this.claudeSay('지금 폴더에 `package.json` 이 없다는 뜻이에요. `cd server` 로 들어가서 다시 켜 보세요.');
+      return ret('er-tell');
+    }
+    if (/안\s*돼|안\s*되|안\s*켜|고쳐|에러|오류|망가|왜|도와|이상/.test(low)) {
+      this.claudeSay('**어떤 명령**을 쳤을 때 **뭐라고** 나왔나요? 에러 글을 그대로 붙여 주시면 바로 볼게요.');
+      this.line('(진짜 Claude는 직접 실행해서 찾아내기도 해. 그래도 에러 글이 있으면 더 빠르고 정확해)', 'dim');
+      return ret('er-vague');
+    }
+    return null;
+  };
+  TerminalSim.prototype.erChoose = function (low) {
+    function ret(canon, ok) { return { cmd: low, canon: canon, ok: ok !== false, args: [] }; }
+    var yes = /^(1|예|네|y|yes)$/.test(low);
+    if (!yes && !/^([23]|아니오|아니|n|no)$/.test(low)) { this.line('(지금은 허락을 기다리는 중이야. 1 이나 2 를 골라 줘)', 'dim'); return ret('claude-pending', false); }
+    this.claude.pending = null;
+    if (!yes) { this.claudeSay('알겠어요, 고치지 않을게요.'); return ret('claude-deny'); }
+    var f = this.erFile(); f.content = f.content.replace(ER_BAD, ER_GOOD); this.fs.emit();
+    this.claudeSay('고쳤어요. 이제 **다시 켜서 확인**해 보세요.');
+    return ret('er-fixed');
+  };
+
   /* 계획서 다듬기 연습 (card.planDemo): 일부러 허점을 넣은 계획서를 내고, 말로 고치면 계획서가 바뀐다
      { match:/채팅방/, steps:[{ id, t }],
        fixes:[{ id, re:/고쳐 달라는 말/, say:'대답', drop:'단계 id' | set:{ 단계id:'새 문장' } | add:{ id, t } }],
@@ -2999,6 +3091,7 @@
     if (this.mcp) return this.mcChoose(low);
     if (this.ag) return this.agChoose(low);
     if (this.plug) return this.plChoose(low);
+    if (this.er) return this.erChoose(low);
     if (this.rw) return this.rwChoose(low);
     if (this.claude.pending.kind === 'sl-make') return this.slChoose(low);
     if (this.skill) return this.skChoose(low);

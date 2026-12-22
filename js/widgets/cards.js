@@ -122,7 +122,7 @@
        lines: [{ t:'코드 한 줄', bad:true, why:'왜 위험한지' }, { t:'...', why:'왜 괜찮은지 (선택)' }] */
     spot: function (card, ctx) {
       var total = card.lines.filter(function (l) { return l.bad; }).length, found = {};
-      var el = CC.el('<div>' + head(card) + '<div class="spot"><div class="spot-bar"><span>' + CC.esc(card.file || '') + '</span><span class="spot-count"></span></div><ol class="spot-lines"></ol><div class="spot-why" aria-live="polite"></div></div></div>');
+      var el = CC.el('<div>' + head(card) + '<div class="spot' + (card.good ? ' good' : '') + '"><div class="spot-bar"><span>' + CC.esc(card.file || '') + '</span><span class="spot-count"></span></div><ol class="spot-lines"></ol><div class="spot-why" aria-live="polite"></div></div></div>');
       var ol = el.querySelector('.spot-lines'), why = el.querySelector('.spot-why'), cnt = el.querySelector('.spot-count');
       ol.innerHTML = card.lines.map(function (l, i) { return '<li><button type="button" data-i="' + i + '"><code>' + (l.t ? CC.esc(l.t) : '&nbsp;') + '</code></button></li>'; }).join('');
       function count() { var n = Object.keys(found).length; cnt.textContent = (card.noun || '비밀') + ' ' + total + '개 중 ' + n + '개 찾음'; if (n === total) { why.innerHTML += '<p class="spot-done">' + CC.mdInline(card.done || '다 찾았어!') + '</p>'; ctx.done(); } }
@@ -136,7 +136,7 @@
           count();
         } else {
           b.classList.remove('miss'); void b.offsetWidth; b.classList.add('miss');
-          why.innerHTML = '<p>👍 ' + CC.mdInline(l.why || '이 줄은 괜찮아.') + '</p>';
+          why.innerHTML = '<p>' + (card.good ? '' : '👍 ') + CC.mdInline(l.why || '이 줄은 괜찮아.') + '</p>';
         }
       });
       count();
@@ -187,12 +187,13 @@
        card.mcpDemo = claude mcp add/list/remove 와 /mcp 로그인, 쓸 때 허락 창 + 멀티탭 그림 (모양은 terminal.js 의 mcpDemo 설명)
        card.agentDemo = 서브에이전트에게 맡기고 보고서만 받는 연습 + 내 책상과 외주 직원 그림 (모양은 terminal.js 의 agentDemo 설명)
        card.pluginDemo = /plugin 으로 상자를 열어 보고 설치하고 쓰고 끄고 빼는 연습 + 설치한 상자 그림 (모양은 terminal.js 의 pluginDemo 설명)
+       card.errDemo = true 면 고장 난 버디챗 서버를 켜 보며 에러를 읽고 고치는 연습 + 에러 진단표
        card.claude = true 면 claude 를 쳤을 때 Claude Code 대화 흉내 (켜기·말 걸기·/exit)
        card.pkg   = 처음부터 설치돼 있는 도구 { win:{installed:['git']}, mac:{brew:false} } */
     terminal: function (card, ctx) {
       var el = CC.el('<div>' + head(card) + '<div class="tsim"></div></div>');
       new CC.TerminalSim(el.querySelector('.tsim'), {
-        missions: card.missions, seed: card.seed, lockOs: card.os, panel: card.panel, pkg: card.pkg, claudeSim: !!card.claude, planDemo: card.planDemo, deskDemo: card.deskDemo, rewindDemo: card.rewindDemo, slashDemo: card.slashDemo, skillDemo: card.skillDemo, hookDemo: card.hookDemo, cliDemo: card.cliDemo, mcpDemo: card.mcpDemo, agentDemo: card.agentDemo, pluginDemo: card.pluginDemo, gitSim: !!card.git, gitSeed: card.gitSeed, machines: !!card.machines, seedMac: card.seedMac, cloud: card.cloud,
+        missions: card.missions, seed: card.seed, lockOs: card.os, panel: card.panel, pkg: card.pkg, claudeSim: !!card.claude, planDemo: card.planDemo, deskDemo: card.deskDemo, rewindDemo: card.rewindDemo, slashDemo: card.slashDemo, skillDemo: card.skillDemo, hookDemo: card.hookDemo, cliDemo: card.cliDemo, mcpDemo: card.mcpDemo, agentDemo: card.agentDemo, pluginDemo: card.pluginDemo, errDemo: card.errDemo, gitSim: !!card.git, gitSeed: card.gitSeed, machines: !!card.machines, seedMac: card.seedMac, cloud: card.cloud,
         startCwd: card.start ? ['Users', 'me'].concat(card.start.split('/')) : null,
         onAllDone: function () { ctx.done({ xp: 20 }); }
       });

@@ -417,5 +417,17 @@ window.GLOSSARY = {
     def: '플러그인 이름과 받아 올 곳을 적어 둔 목록.',
     analogy: '캠핑 가게의 상품 목록. 목록에 있다고 다 가게가 만든 건 아니다.',
     example: 'claude-plugins-official 이 Anthropic의 공식 목록.'
+  },
+  error: {
+    term: '에러(오류)',
+    def: '컴퓨터가 하던 일을 못 끝냈을 때 남기는 글. 무슨 일인지와 어디서 막혔는지가 적혀 있다.',
+    analogy: '병원에 들고 가는 증상 쪽지. 버리지 말고 그대로 보여 주면 치료가 빨라진다.',
+    example: 'ReferenceError: mesage is not defined (index.js 7번째 줄)'
+  },
+  stacktrace: {
+    term: '스택 트레이스',
+    def: '에러 아래에 at 으로 시작하며 이어지는 줄들. 막힌 곳까지 어떤 순서로 갔는지 보여 준다.',
+    analogy: '길을 잃은 곳까지 되짚어 본 발자국.',
+    example: 'at start (index.js:7:15) 처럼 내 파일 이름이 있는 줄만 보면 된다.'
   }
 };

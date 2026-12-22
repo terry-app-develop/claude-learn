@@ -116,6 +116,55 @@
       return el;
     },
 
+    /* 질문 다듬기: 상황을 읽고 부탁을 직접 쓴다. 조각(어디, 지금, 바라는 모습…)이 들어가면 불이 켜지고 택시가 움직인다
+       rounds: [{ scene:'상황 설명', start:'처음 적혀 있는 허술한 부탁', ok:'다 갖췄을 때 Claude의 답',
+         checks:[{ label:'어디', re:/채팅방/ (또는 배열 = 전부 맞아야), miss:'빠졌을 때 Claude가 짐작한 결과', add:'조각 예시 문장' }] }]
+       낱말만 보고 판단하는 연습용이라, 뜻이 통해도 불이 안 켜질 수 있다 */
+    promptlab: function (card, ctx) {
+      var el = CC.el('<div>' + head(card) + '<div class="plab"></div></div>'), box = el.querySelector('.plab'), n = 0;
+      function hit(c, v) { return [].concat(c.re).every(function (r) { return r.test(v); }); }
+      function round() {
+        var r = card.rounds[n], sent = 0;
+        box.innerHTML = '<div class="pl-scene"><b>상황' + (card.rounds.length > 1 ? ' ' + (n + 1) + ' / ' + card.rounds.length : '') + '</b>' + md(r.scene) + '</div>' +
+          '<div class="pl-road" aria-hidden="true"><span class="pl-cab">🚕</span><span class="pl-goal">🏁</span></div>' +
+          '<textarea rows="4" aria-label="Claude에게 할 부탁" spellcheck="false"></textarea>' +
+          '<ul class="pl-lights">' + r.checks.map(function (c) { return '<li><span class="pl-dot"></span>' + CC.esc(c.label) + '</li>'; }).join('') + '</ul>' +
+          '<button type="button" class="btn primary pl-send">Claude에게 보내기</button><div class="pl-reply" aria-live="polite"></div><div class="pl-adds"></div>';
+        var ta = box.querySelector('textarea'), rep = box.querySelector('.pl-reply'), adds = box.querySelector('.pl-adds'), send = box.querySelector('.pl-send'), lis = box.querySelectorAll('.pl-lights li');
+        ta.value = r.start || '';
+        function look() {
+          var on = r.checks.map(function (c, i) { var h = hit(c, ta.value); lis[i].classList.toggle('on', h); return h; });
+          var k = on.filter(Boolean).length;
+          box.querySelector('.pl-cab').style.left = (k / on.length * 86) + '%';
+          return on;
+        }
+        function chips(on) {
+          adds.innerHTML = '<p>막히면 빠진 조각을 눌러서 넣어 봐.</p>' + r.checks.map(function (c, i) { return on[i] ? '' : '<button type="button" class="btn sm" data-i="' + i + '">' + CC.esc(c.label) + ' 넣기</button>'; }).join('');
+        }
+        ta.addEventListener('input', function () { var on = look(); if (adds.innerHTML) { if (on.indexOf(false) < 0) adds.innerHTML = ''; else chips(on); } });
+        adds.addEventListener('click', function (e) {
+          var b = e.target.closest('button'); if (!b) return;
+          ta.value = ta.value.replace(/\s+$/, '') + (ta.value.trim() ? (/[.!?]\s*$/.test(ta.value) ? ' ' : '. ') : '') + r.checks[+b.getAttribute('data-i')].add;
+          var on = look(); if (on.indexOf(false) < 0) adds.innerHTML = ''; else chips(on);
+        });
+        send.addEventListener('click', function () {
+          if (!ta.value.trim()) { rep.innerHTML = '<p>아직 빈 칸이야. 한 줄만 써 봐.</p>'; ta.focus(); return; }
+          var on = look(), miss = r.checks.filter(function (c, i) { return !on[i]; }); sent++;
+          if (miss.length) {
+            rep.innerHTML = '<p><b>Claude</b> 몰라서 짐작한 게 ' + miss.length + '개 있어요.</p><ul>' + miss.map(function (c) { return '<li>' + CC.mdInline(c.miss) + '</li>'; }).join('') + '</ul>';
+            chips(on); return;
+          }
+          var last = n === card.rounds.length - 1;
+          rep.innerHTML = '<p><b>Claude</b> ' + CC.mdInline(r.ok) + '</p><p class="pl-win">' + (sent === 1 ? '한 번에 도착!' : sent + '번 만에 도착! 다음엔 한 번에 가 보자.') + '</p>' + (last ? (card.done ? '<p>' + CC.mdInline(card.done) + '</p>' : '') : '<button type="button" class="btn primary pl-next">다음 상황</button>');
+          adds.innerHTML = ''; ta.readOnly = true; send.hidden = true; CC.confetti(rep);
+          if (last) ctx.done(); else rep.querySelector('.pl-next').addEventListener('click', function () { n++; round(); });
+        });
+        look();
+      }
+      round();
+      return el;
+    },
+
     /* 비밀 찾기: 코드·대화 줄을 눌러서 비밀(키·비밀번호)이 든 줄을 전부 찾으면 통과
        file: '파일 이름 (위에 표시)'
        noun: '비밀' 대신 셀 이름 (예: '허점'), icon: 찾았을 때 그림 (기본 🔑)

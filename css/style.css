@@ -907,3 +907,29 @@ details summary { cursor: pointer; }
 .sk-desk .mc-memo code { overflow-wrap: anywhere; user-select: all; }
 .sk-desk .ag-head { margin-top: 16px; }
 .sk-desk small { color: var(--ink-3); font-size: 12.5px; }
+
+/* ---- 질문 다듬기 카드 (promptlab) ---- */
+.pl-scene { margin-top: 14px; padding: 14px 16px; border-radius: var(--r-sm, 12px); background: var(--surface-2); }
+.pl-scene b { display: block; font-size: 13.5px; color: var(--ink-3); margin-bottom: 4px; }
+.pl-scene p { margin: 0; }
+.pl-road { position: relative; height: 44px; margin: 14px 4px 6px; border-bottom: 2px dashed var(--line); }
+.pl-cab, .pl-goal { position: absolute; bottom: 0; font-size: 26px; line-height: 1.2; }
+.pl-cab { left: 0; transform: scaleX(-1); transition: left .6s cubic-bezier(.3, .8, .3, 1); }
+.pl-goal { right: 0; }
+.plab textarea { display: block; width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-sm, 12px); background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; line-height: 1.6; resize: vertical; }
+.plab textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.plab textarea[readonly] { background: var(--surface-2); }
+.pl-lights { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 16px; padding: 0; }
+.pl-lights li { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 15px; color: var(--ink-3); }
+.pl-dot { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+.pl-lights li.on { color: var(--ink); font-weight: 600; }
+.pl-lights li.on .pl-dot { background: var(--good); box-shadow: none; }
+.pl-send[hidden] { display: none; }
+.pl-reply:not(:empty) { margin-top: 14px; padding: 14px 16px; border-radius: var(--r-sm, 12px); background: var(--surface-2); }
+.pl-reply p { margin: 0 0 8px; }
+.pl-reply ul { margin: 0; padding-left: 1.2em; }
+.pl-reply > :last-child { margin-bottom: 0; }
+.pl-win { color: var(--good); font-weight: 600; }
+.pl-adds p { margin: 12px 0 8px; font-size: 14.5px; color: var(--ink-3); }
+.pl-adds .btn { margin: 0 8px 8px 0; }
+@media (prefers-reduced-motion: reduce) { .pl-cab { transition: none; } }

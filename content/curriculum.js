@@ -25,7 +25,7 @@ window.CURRICULUM = [
     tagline: 'claude-howto를 눌러보며 배우기',
     modules: [
       { id: 'p2-permissions', title: '권한 모드', status: 'ready', mins: 12, learn: 'Manual · Accept edits · Plan · Auto · Bypass — 뭘 언제?' },
-      { id: 'p2-plan', title: 'Plan 모드', status: 'locked', mins: 6, learn: '먼저 계획 받고, 승인하고, 실행' },
+      { id: 'p2-plan', title: 'Plan 모드', status: 'ready', mins: 13, learn: '먼저 계획 받고, 승인하고, 실행' },
       { id: 'p2-context', title: '대화 정리 /clear · /compact', status: 'locked', mins: 6, learn: '책상 정리하는 두 가지 방법' },
       { id: 'p2-rewind', title: '되돌리기 /rewind', status: 'locked', mins: 6, learn: '체크포인트와 그 한계 (git이 필요한 이유)' },
       { id: 'p2-slash', title: '슬래시 커맨드', status: 'locked', mins: 8, learn: '/로 시작하는 단축 명령 · Claude 화면 시뮬레이터', teaser: 'Claude Code 화면 시뮬레이터가 열려요' },
@@ -98,5 +98,7 @@ window.LEARN_PATH = [
   { id: 'p2-permissions', icon: '🔑', metaphor: '직원에게 맡기는 열쇠 개수', can: 'Claude에게 얼마나 맡길지 모드를 골라' },
   { id: 'p4-git', icon: '💾', metaphor: '게임 세이브 포인트', can: '망쳐도 예전 상태로 되돌아가' },
   { id: 'p4-github', icon: '☁️', metaphor: '클라우드 금고', can: '윈도우·맥 어디서든 같은 코드로 일해' },
-  { id: 'p3-security', icon: '🔐', metaphor: '금고 비밀번호 지키기', can: 'API 키를 안전하게 숨겨' }
+  { id: 'p3-security', icon: '🔐', metaphor: '금고 비밀번호 지키기', can: 'API 키를 안전하게 숨겨' },
+  { id: 'p2-plan', icon: '📐', metaphor: '공사 전에 도면부터', can: '계획서를 읽고 고친 다음 일을 맡겨' },
+  { id: 'p2-context', icon: '🗂️', metaphor: '책상 정리', can: '대화가 길어져도 Claude가 헷갈리지 않게 해' }
 ];

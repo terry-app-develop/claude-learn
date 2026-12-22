@@ -508,5 +508,43 @@ window.MISSIONS = {
     why: '이제 다음 세이브부터는 .env가 안 들어가.',
     check: function (s) { return !!s.git && s.git.commits.length >= 2 && s.git.head['server/.env'] === undefined && !!s.at('projects/buddy-chat/server/.env'); },
     hints: { win: ['add 하고 commit', '`git add .` → `git commit -m ".env 빼기"`'], mac: ['add 하고 commit', '`git add .` → `git commit -m ".env 빼기"`'] }
+  },
+
+  /* ===== P2 Plan 모드 (6개) — card.planDemo: 허점 3개 있는 계획서를 말로 다듬기 ===== */
+  'pl-mode': {
+    goal: 'Claude Code를 **Plan 모드로** 켜',
+    why: '켠 다음 Shift+Tab으로 바꿔도 되고, 처음부터 Plan으로 켜도 돼.',
+    check: function (s) { return s.claudeMode === 'plan'; },
+    hints: { win: ['claude 뒤에 --permission-mode 옵션', '`claude --permission-mode plan`'], mac: ['claude 뒤에 --permission-mode 옵션', '`claude --permission-mode plan`'] }
+  },
+  'pl-ask': {
+    goal: '**채팅방 화면**을 만들어 달라고 해',
+    why: 'Plan 모드라서 파일 대신 계획서가 올 거야.',
+    check: function (s) { return s.plan.shown > 0; },
+    hints: { win: ['한국어로 그냥 부탁해', '`채팅방 화면 만들어줘`'], mac: ['한국어로 그냥 부탁해', '`채팅방 화면 만들어줘`'] }
+  },
+  'pl-scope': {
+    goal: '계획서에서 **부탁하지 않은 일**을 찾아 빼 달라고 해',
+    why: '난 채팅방 화면만 부탁했어. 고칠 점은 그냥 말로 하면 돼.',
+    check: function (s) { return !!s.plan.fixed.scope; },
+    hints: { win: ['채팅방이랑 상관없는 화면이 끼어 있어', '`로그인 화면은 빼 줘`'], mac: ['채팅방이랑 상관없는 화면이 끼어 있어', '`로그인 화면은 빼 줘`'] }
+  },
+  'pl-secret': {
+    goal: '이번엔 **비밀이 새는 줄**을 고쳐 달라고 해',
+    why: '비밀은 코드가 아니라 .env 서랍에. 지난 레슨 기억나지?',
+    check: function (s) { return !!s.plan.fixed.secret; },
+    hints: { win: ['비밀번호를 어디에 적는다고 했지?', '`비밀번호는 코드에 적지 말고 .env에 둬`'], mac: ['비밀번호를 어디에 적는다고 했지?', '`비밀번호는 코드에 적지 말고 .env에 둬`'] }
+  },
+  'pl-verify': {
+    goal: '빠진 게 하나 있어. **확인하는 단계**를 넣어 달라고 해',
+    why: '다 만든 뒤 뭘 보고 "됐다"고 할지 미리 정하는 거야.',
+    check: function (s) { return !!s.plan.fixed.verify; },
+    hints: { win: ['만든 다음 잘 되는지 어떻게 알지?', '`마지막에 확인하는 단계도 넣어줘`'], mac: ['만든 다음 잘 되는지 어떻게 알지?', '`마지막에 확인하는 단계도 넣어줘`'] }
+  },
+  'pl-approve': {
+    goal: '이제 마음에 들어. 계획을 **승인**해',
+    why: '1은 Auto로 쭉, 2는 파일마다 하나씩 확인. 아무거나 골라 봐.',
+    check: function (s) { return s.last && s.last.canon === 'claude-plan-ok' && s.plan.left === 0; },
+    hints: { win: ['번호 1이나 2', '`2` (계획서가 안 보이면 `/plan 채팅방 화면 만들어줘` 로 다시 받기)'], mac: ['번호 1이나 2', '`2` (계획서가 안 보이면 `/plan 채팅방 화면 만들어줘` 로 다시 받기)'] }
   }
 };

@@ -69,7 +69,7 @@ window.LESSONS['p2-permissions'] = {
       body: '위에서 **모드를 하나씩 눌러 봐.** 같은 일인데 Claude의 반응이 바뀌어. (공식 문서 기준, 다섯 개 다 눌러야 다음으로)',
       modes: [
         { id: 'default', name: 'Manual', keys: 1, sub: '고치기·명령 전에 **매번 결재**. 처음 보는 프로젝트에 딱.' },
-        { id: 'plan', name: 'Plan', keys: 1, sub: '**둘러보고 계획서부터**. 승인 전엔 파일을 안 고쳐.' },
+        { id: 'plan', name: 'Plan', keys: 1, sub: '**둘러보고 계획서부터**. 승인 전엔 파일 수정을 보통 막아.' },
         { id: 'acceptEdits', name: 'Accept edits', keys: 2, sub: '**파일 고치기와 간단한 정리**는 알아서. 다른 명령은 물어봐.' },
         { id: 'auto', name: 'Auto', keys: 4, sub: '안 묻고 일하되 **안전 검사**가 위험한 일을 걸러. 완벽하진 않아.' },
         { id: 'bypassPermissions', name: 'Bypass', keys: 5, sub: '거의 **전부 안 묻고** 해. 격리된 컨테이너·가상 머신 전용.' }

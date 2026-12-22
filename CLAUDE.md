@@ -25,7 +25,7 @@
 
 ## 구조
 - `content/curriculum.js` 전체 목차(지도). 모듈 열기 = status `'ready'`. 홈의 "학습 길" 순서 = 같은 파일의 `LEARN_PATH`
-- `content/lessons/<id>.js` 레슨 카드. 카드 type: reveal, scene(움직이는 비유 애니메이션), twin, quiz, sort, tiles, terminal, path, boss, cmds, match, typein, project(버디챗 단계), mdlab(마크다운 실습), modes(권한 모드 다이얼), spot(비밀 찾기: 줄 눌러서 비밀 찾기)
+- `content/lessons/<id>.js` 레슨 카드. 카드 type: reveal, scene(움직이는 비유 애니메이션), twin, quiz, sort, tiles, terminal, path, boss, cmds, match, typein, project(버디챗 단계), mdlab(마크다운 실습), modes(권한 모드 다이얼), spot(줄 눌러서 비밀·허점 찾기, `noun`·`icon`으로 이름 바꾸기)
 - `content/missions.js` 가짜 터미널 미션 (`check(s)` 함수)
 - `content/project.js` 예시 프로젝트 버디챗(폴더 구조 + 개발 일지). 페이지 `#/project`
 - `content/research.js` 조사 결과
@@ -43,7 +43,7 @@
   - 다른 기기에서 작업 시작 전 `git pull`, 끝나면 commit + push → 충돌 방지
 - 실행: `index.html` 더블클릭 (맥: `open index.html`). 진도는 브라우저마다 따로 저장.
 
-## 진행 상황 (2026-12-21)
-- 완료: 지도, 레슨 `p1-first-steps` · `p1-commands`(미션 12개) · `p4-tools`(winget·Homebrew) · `p4-node`(Node·npm) · `p2-memory`(CLAUDE.md와 마크다운) · `p1-paths`(경로, 미션 5개) · `p1-two-ways`(데스크톱 vs 터미널, 가짜 터미널에 Claude 흉내 `card.claude`) · `p2-permissions`(권한 모드 5개, 모드 다이얼 카드 type `modes`, Claude 흉내에 Shift+Tab·결재·계획서) · `p4-git`(세이브 포인트, 가짜 터미널 git 흉내 `card.git`·`card.gitSeed`, 미션 10개) · `p4-github`(클라우드 백업, 가짜 터미널 '컴퓨터 2대' `card.machines`·GitHub 흉내 `card.cloud`, push·pull·clone) · `p3-security`(API 키·.env·.gitignore·승인 버튼·확장 도구, 가짜 git이 .gitignore와 `git rm --cached` 지원, 비밀 찾기 카드 type `spot`), 애플풍 리디자인, 버디챗 페이지, 조사 결과, 용어 사전, 출처.
-- 다음 후보: `p2-plan`. 학습 길(`LEARN_PATH`)의 마지막 정거장이 p3-security라, 새 레슨은 LEARN_PATH에도 추가. 사용자가 고른 순서대로 한 모듈씩.
-- 확인 필요: 데스크톱 사이드바 "Group and sort" 옵션(사용자 스크린샷 대기), "서브에이전트를 스킬로 합치라" 영상 주장.
+## 진행 상황 (2026-12-22)
+- 완료: 지도, 레슨 `p1-first-steps` · `p1-commands`(미션 12개) · `p4-tools`(winget·Homebrew) · `p4-node`(Node·npm) · `p2-memory`(CLAUDE.md와 마크다운) · `p1-paths`(경로, 미션 5개) · `p1-two-ways`(데스크톱 vs 터미널, 가짜 터미널에 Claude 흉내 `card.claude`) · `p2-permissions`(권한 모드 5개, 모드 다이얼 카드 type `modes`, Claude 흉내에 Shift+Tab·결재·계획서) · `p4-git`(세이브 포인트, 가짜 터미널 git 흉내 `card.git`·`card.gitSeed`, 미션 10개) · `p4-github`(클라우드 백업, 가짜 터미널 '컴퓨터 2대' `card.machines`·GitHub 흉내 `card.cloud`, push·pull·clone) · `p3-security`(API 키·.env·.gitignore·승인 버튼·확장 도구, 가짜 git이 .gitignore와 `git rm --cached` 지원, 비밀 찾기 카드 type `spot`) · `p2-plan`(계획서 검토·다듬기·승인, 허점 있는 계획서를 말로 고치는 `card.planDemo`, `/plan` 흉내, 미션 6개), 애플풍 리디자인, 버디챗 페이지, 조사 결과, 용어 사전, 출처.
+- 다음 후보: `p2-context`(학습 길 다음 정거장), `p2-rewind`. 새 레슨은 LEARN_PATH에도 추가. 사용자가 고른 순서대로 한 모듈씩.
+- 확인 필요: 데스크톱 앱의 계획 승인 버튼 글자, 데스크톱 사이드바 "Group and sort" 옵션(사용자 스크린샷 대기), "서브에이전트를 스킬로 합치라" 영상 주장.

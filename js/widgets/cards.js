@@ -118,20 +118,21 @@
 
     /* 비밀 찾기: 코드·대화 줄을 눌러서 비밀(키·비밀번호)이 든 줄을 전부 찾으면 통과
        file: '파일 이름 (위에 표시)'
+       noun: '비밀' 대신 셀 이름 (예: '허점'), icon: 찾았을 때 그림 (기본 🔑)
        lines: [{ t:'코드 한 줄', bad:true, why:'왜 위험한지' }, { t:'...', why:'왜 괜찮은지 (선택)' }] */
     spot: function (card, ctx) {
       var total = card.lines.filter(function (l) { return l.bad; }).length, found = {};
       var el = CC.el('<div>' + head(card) + '<div class="spot"><div class="spot-bar"><span>' + CC.esc(card.file || '') + '</span><span class="spot-count"></span></div><ol class="spot-lines"></ol><div class="spot-why" aria-live="polite"></div></div></div>');
       var ol = el.querySelector('.spot-lines'), why = el.querySelector('.spot-why'), cnt = el.querySelector('.spot-count');
       ol.innerHTML = card.lines.map(function (l, i) { return '<li><button type="button" data-i="' + i + '"><code>' + (l.t ? CC.esc(l.t) : '&nbsp;') + '</code></button></li>'; }).join('');
-      function count() { var n = Object.keys(found).length; cnt.textContent = '비밀 ' + total + '개 중 ' + n + '개 찾음'; if (n === total) { why.innerHTML += '<p class="spot-done">' + CC.mdInline(card.done || '다 찾았어!') + '</p>'; ctx.done(); } }
+      function count() { var n = Object.keys(found).length; cnt.textContent = (card.noun || '비밀') + ' ' + total + '개 중 ' + n + '개 찾음'; if (n === total) { why.innerHTML += '<p class="spot-done">' + CC.mdInline(card.done || '다 찾았어!') + '</p>'; ctx.done(); } }
       ol.addEventListener('click', function (e) {
         var b = e.target.closest('button'); if (!b) return;
         var i = +b.getAttribute('data-i'), l = card.lines[i];
         if (l.bad) {
           if (found[i]) return;
           found[i] = true; b.classList.add('hit');
-          why.innerHTML = '<p class="spot-bad">🔑 ' + CC.mdInline(l.why || '비밀이 들어 있어!') + '</p>';
+          why.innerHTML = '<p class="spot-bad">' + (card.icon || '🔑') + ' ' + CC.mdInline(l.why || '비밀이 들어 있어!') + '</p>';
           count();
         } else {
           b.classList.remove('miss'); void b.offsetWidth; b.classList.add('miss');
@@ -176,12 +177,13 @@
        card.panel = 'pkgs' 이면 폴더 그림 대신 "설치된 도구" 패널
        card.git = true 면 git 명령 흉내 (init·status·add·commit·log·diff·restore), card.gitSeed = { at:'projects/x', commits:['메모'] } 면 이미 세이브가 있는 상태로 시작
        card.machines = true 면 윈도우/맥 버튼이 '컴퓨터 2대'가 됨 (폴더 따로, card.seedMac), card.cloud = ['me/buddy-chat'] 은 GitHub 흉내 저장소 (push·pull·clone)
+       card.planDemo = 허점 있는 계획서를 말로 다듬는 연습 (모양은 terminal.js 의 planDemo 설명)
        card.claude = true 면 claude 를 쳤을 때 Claude Code 대화 흉내 (켜기·말 걸기·/exit)
        card.pkg   = 처음부터 설치돼 있는 도구 { win:{installed:['git']}, mac:{brew:false} } */
     terminal: function (card, ctx) {
       var el = CC.el('<div>' + head(card) + '<div class="tsim"></div></div>');
       new CC.TerminalSim(el.querySelector('.tsim'), {
-        missions: card.missions, seed: card.seed, lockOs: card.os, panel: card.panel, pkg: card.pkg, claudeSim: !!card.claude, gitSim: !!card.git, gitSeed: card.gitSeed, machines: !!card.machines, seedMac: card.seedMac, cloud: card.cloud,
+        missions: card.missions, seed: card.seed, lockOs: card.os, panel: card.panel, pkg: card.pkg, claudeSim: !!card.claude, planDemo: card.planDemo, gitSim: !!card.git, gitSeed: card.gitSeed, machines: !!card.machines, seedMac: card.seedMac, cloud: card.cloud,
         startCwd: card.start ? ['Users', 'me'].concat(card.start.split('/')) : null,
         onAllDone: function () { ctx.done({ xp: 20 }); }
       });

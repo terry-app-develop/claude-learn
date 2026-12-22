@@ -726,6 +726,7 @@
       var snap = this.gitWork(at);
       fs.repos = {}; fs.repos[at.join('/')] = { staged: {}, remote: gs.remote || null, upstream: false, commits: gs.commits.map(function (m) { return { id: gitId(), msg: m, snap: snap }; }) };
     }
+    this.planFixed = {}; this.planShown = 0;   // 계획서 다듬기 연습 (card.planDemo)
     this.cloud = {};   // GitHub 흉내: { 'me/buddy-chat': { commits:[] } }
     (this.opts.cloud || []).forEach(function (k) { this.cloud[k] = { commits: [] }; }, this);
   };
@@ -1216,7 +1217,7 @@
     if (!this.missions.length || this.mIdx >= this.missions.length) return;
     var self = this, cur = this.missions[this.mIdx];
     var s = {
-      fs: this.fs, cwd: this.cwd, last: this.last, os: this.os, git: this.gitInfo(), cloud: this.cloudCount(), claude: !!this.claude, claudeMode: this.claude ? this.claude.mode : null, pkg: this.pkg[this.os], home: this.fs.home,
+      fs: this.fs, cwd: this.cwd, last: this.last, os: this.os, git: this.gitInfo(), cloud: this.cloudCount(), plan: { shown: this.planShown, fixed: this.planFixed, left: this.planLeft() }, claude: !!this.claude, claudeMode: this.claude ? this.claude.mode : null, pkg: this.pkg[this.os], home: this.fs.home,
       cwdIs: function (segs) { var c = self.fs.canon(segs); return !!c && sameSegs(c, self.cwd); },
       at: function (p) { return self.fs.find(self.fs.home.concat(p.split('/'))); },  // 홈 기준 경로로 찾기
       inHome: function (p) { return s.cwdIs(self.fs.home.concat(p ? p.split('/') : [])); }
@@ -1622,13 +1623,22 @@
     }
     if (low === '/exit') { this.exitClaude(); return { cmd: '/exit', canon: 'claude-exit', ok: true, args: [] }; }
     if (low === '/help') {
-      this.line(['/help         도움말', '/exit         Claude Code 끝내기 (Ctrl+C 두 번도 돼)', '/clear        대화 비우고 새로 시작', '/resume       이전 대화 골라서 이어가기', '/permissions  허용·거부 규칙 보기', 'Shift+Tab     권한 모드 바꾸기', '(연습장에선 이것만 흉내 내)'].join('\n'));
+      this.line(['/help         도움말', '/exit         Claude Code 끝내기 (Ctrl+C 두 번도 돼)', '/clear        대화 비우고 새로 시작', '/resume       이전 대화 골라서 이어가기', '/permissions  허용·거부 규칙 보기', '/plan 할 일   Plan 모드로 바꾸고 계획부터 받기', 'Shift+Tab     권한 모드 바꾸기', '(연습장에선 이것만 흉내 내)'].join('\n'));
       return { cmd: line, canon: 'claude-help', ok: true, args: [] };
     }
     if (low === '/clear') { this.line('(대화를 비웠어. 새 대화 시작)', 'info'); return { cmd: line, canon: 'claude-clear', ok: true, args: [] }; }
     if (low === '/resume') { this.line('(연습장엔 저장된 이전 대화가 없어. 진짜에선 목록이 떠서 고를 수 있어)', 'info'); return { cmd: line, canon: 'claude-resume', ok: true, args: [] }; }
-    if (low.charAt(0) === '/') { this.line('(연습장에선 /help · /exit · /clear · /resume · /permissions 만 흉내 내)', 'dim'); return { cmd: line, canon: 'claude-slash', ok: false, args: [] }; }
+    if (first === '/plan') {
+      var want = line.slice(5).trim();
+      if (want.toLowerCase() === 'open') { this.line('(연습장에선 생략. 진짜에선 지금 계획서를 사이드바나 편집기로 열어 줘)', 'dim'); return { cmd: line, canon: 'claude-slash', ok: true, args: [] }; }
+      this.claude.mode = 'plan'; this.claude.pending = null; this.claude.refine = false;
+      this.line(CL_MODES.plan.bar, 'cl-modeline');
+      if (want) return this.claudeRequest(want);
+      return { cmd: line, canon: 'claude-mode', ok: true, args: [] };
+    }
+    if (low.charAt(0) === '/') { this.line('(연습장에선 /help · /exit · /clear · /resume · /permissions · /plan 만 흉내 내)', 'dim'); return { cmd: line, canon: 'claude-slash', ok: false, args: [] }; }
     if (low.charAt(0) === '!') { this.line('(연습장에선 생략. 진짜 Claude Code에선 ! git status 처럼 앞에 ! 를 붙이면 터미널 명령이 바로 실행돼)', 'dim'); return { cmd: line, canon: 'claude-bang', ok: true, args: [] }; }
+    if (this.claude.refine && this.claude.mode === 'plan') return this.demoRefine(line);
     if ((this.os === 'win' ? WIN : MAC)[first] && first !== 'claude' && first !== 'help') {
       this.claudeSay('지금은 **Claude랑 대화하는 칸**이에요. 터미널 명령을 치려면 먼저 `/exit` 로 나가 주세요.');
       return { cmd: line, canon: 'claude-say', ok: false, args: [] };
@@ -1647,7 +1657,7 @@
   TerminalSim.prototype.cycleMode = function () {
     if (!this.claude) return;
     this.claude.mode = CL_MODES[this.claude.mode].next;
-    this.claude.pending = null;
+    this.claude.pending = null; this.claude.refine = false;
     this.line(CL_MODES[this.claude.mode].bar, 'cl-modeline');
     this.last = { cmd: 'shift+tab', canon: 'claude-mode', ok: true, args: [] };
     this.updatePrompt(); this.checkMission();
@@ -1673,8 +1683,78 @@
     this.line('(번호 1 · 2 · 3 중에 골라서 쳐 봐)', 'dim');
     this.claude.pending = { kind: 'edit', rel: rel };
   };
+  /* 계획서 다듬기 연습 (card.planDemo): 일부러 허점을 넣은 계획서를 내고, 말로 고치면 계획서가 바뀐다
+     { match:/채팅방/, steps:[{ id, t }],
+       fixes:[{ id, re:/고쳐 달라는 말/, say:'대답', drop:'단계 id' | set:{ 단계id:'새 문장' } | add:{ id, t } }],
+       writes:[{ p:'ios/A.swift', c:'고친 계획대로 만든 내용' (없으면 안 만듦), bad:{ fix:'fix id', c:'안 고쳤을 때 내용' } }] } */
+  TerminalSim.prototype.planLeft = function () {
+    var d = this.opts.planDemo, f = this.planFixed || {};
+    return d ? d.fixes.filter(function (x) { return !f[x.id]; }).length : 0;
+  };
+  TerminalSim.prototype.demoSteps = function () {
+    var d = this.opts.planDemo, f = this.planFixed, steps = d.steps.map(function (x) { return { id: x.id, t: x.t }; });
+    d.fixes.forEach(function (x) {
+      if (!f[x.id]) return;
+      if (x.drop) steps = steps.filter(function (st) { return st.id !== x.drop; });
+      if (x.set) steps.forEach(function (st) { if (x.set[st.id]) { st.t = x.set[st.id]; st.fixed = true; } });
+      if (x.add) steps.push({ id: x.add.id, t: x.add.t, fixed: true });
+    });
+    return steps;
+  };
+  TerminalSim.prototype.demoShow = function () {
+    this.planShown++;
+    this.html('<div class="cl-ask"><b>📝 계획' + (this.planShown > 1 ? ' (고친 판)' : '') + '</b>\n' + this.demoSteps().map(function (st, i) { return ' ' + (i + 1) + '. ' + CC.mdInline(st.t) + (st.fixed ? ' <span class="g-green">(고침)</span>' : ''); }).join('\n') +
+      '\n\n<b>이 계획대로 진행할까요?</b>\n 1. 예, Auto 모드로\n 2. 예, 수정은 하나씩 확인\n 3. 아니오, 계획 계속 다듬기</div>', 'cl-askwrap');
+    this.line('(번호를 고르거나, 고칠 점을 바로 말해도 돼)', 'dim');
+    this.claude.refine = false;
+    this.claude.pending = { kind: 'plan', demo: true };
+  };
+  TerminalSim.prototype.demoRefine = function (line) {
+    var self = this, f = this.planFixed, hit = this.opts.planDemo.fixes.filter(function (x) { return !f[x.id] && x.re.test(line); });
+    this.claude.pending = null;
+    if (!hit.length) {
+      this.claudeSay('어느 부분을 바꿀까요? 뺄 것, 바꿀 것, 더할 것을 말해 주세요.');
+      this.hint('계획서를 한 줄씩 다시 읽어 봐. 예) `로그인 화면은 빼 줘`');
+      this.claude.refine = true;
+      return { cmd: line, canon: 'claude-plan-no', ok: false, args: [] };
+    }
+    hit.forEach(function (x) { f[x.id] = true; self.claudeSay(x.say); });
+    this.demoShow();
+    return { cmd: line, canon: 'claude-plan', ok: true, args: [] };
+  };
+  TerminalSim.prototype.demoWrites = function () {
+    var f = this.planFixed;
+    return this.opts.planDemo.writes.map(function (w) { return { p: w.p, c: w.bad && !f[w.bad.fix] ? w.bad.c : w.c }; }).filter(function (w) { return w.c != null; });
+  };
+  TerminalSim.prototype.demoWrite = function (w) {
+    var segs = this.cwd.concat(w.p.split('/')), parent = segs.slice(0, -1), old = this.fs.find(segs);
+    if (old) { old.content = w.c; this.fs.emit(); }
+    else { if (!this.fs.find(parent)) this.fs.put(parent, dir()); this.fs.add(parent, segs[segs.length - 1], file(w.c)); }
+  };
+  TerminalSim.prototype.demoAsk = function (queue, noPlan) {
+    this.claudeSay('`' + queue[0].p + '` 파일을 ' + (this.fs.find(this.cwd.concat(queue[0].p.split('/'))) ? '고치려고' : '새로 만들려고') + ' 해요. (남은 파일 ' + queue.length + '개)');
+    this.html('<div class="cl-ask"><b>허락할까요?</b>\n 1. 예\n 2. 예, 이번 세션 동안 파일 수정은 묻지 마\n 3. 아니오 (다르게 하라고 말하기)</div>', 'cl-askwrap');
+    this.claude.pending = { kind: 'demo', queue: queue, noPlan: noPlan };
+  };
+  TerminalSim.prototype.demoFinish = function (noPlan) {
+    var n = this.planLeft();
+    this.claudeSay('다 만들었어요. 오른쪽 폴더 그림을 확인해 보세요.');
+    if (n) this.hint((noPlan ? '계획서를 안 보고 맡겼더니 **부탁과 다른 점**이 섞여 들어갔어.' : '그런데 계획서에 **허점 ' + n + '개**가 남은 채로 만들어졌어.') + ' `/plan 채팅방 화면 만들어줘` 로 계획부터 다시 받아 봐.');
+  };
   TerminalSim.prototype.claudeRequest = function (line) {
-    var c = this.claude, rel = this.clTarget(), path = rel.join('/');
+    var c = this.claude, rel = this.clTarget(), path = rel.join('/'), demo = this.opts.planDemo, self = this;
+    if (demo && demo.match.test(line)) {
+      if (c.mode === 'plan') {
+        this.claudeSay('먼저 폴더를 둘러봤어요. **계획**을 드릴게요. (아직 파일을 안 고쳤어요)');
+        this.demoShow();
+        return { cmd: line, canon: 'claude-plan', ok: true, args: [] };
+      }
+      var ws = this.demoWrites();
+      if (c.mode === 'default' && !c.editsOk) { this.demoAsk(ws, true); return { cmd: line, canon: 'claude-asked', ok: true, args: [] }; }
+      ws.forEach(function (w) { self.demoWrite(w); });
+      this.demoFinish(true);
+      return { cmd: line, canon: 'claude-edit', ok: true, args: [] };
+    }
     if (c.mode === 'plan') {
       this.claudeSay('먼저 폴더를 둘러봤어요. **계획**을 드릴게요. (아직 아무것도 안 고쳤어요)');
       this.html('<div class="cl-ask"><b>📝 계획</b>\n 1. <code>' + esc(path) + '</code> 에 로그인 처리 만들기\n 2. 앱 쪽에 로그인 화면 붙이기\n 3. 잘 되는지 테스트\n\n<b>이 계획대로 진행할까요?</b>\n 1. 예, Auto 모드로\n 2. 예, 수정은 하나씩 확인\n 3. 아니오, 계획 계속 다듬기</div>', 'cl-askwrap');
@@ -1689,9 +1769,29 @@
     return { cmd: line, canon: 'claude-edit', ok: true, args: [] };
   };
   TerminalSim.prototype.claudeChoose = function (low) {
+    if (this.claude.pending.demo && !/^([123]|예|네|y|yes|아니오|아니|n|no)$/.test(low)) return this.demoRefine(low);
     var c = this.claude, pd = c.pending, n = /^(1|예|네|y|yes)$/.test(low) ? 1 : /^2$/.test(low) ? 2 : /^(3|아니오|아니|n|no)$/.test(low) ? 3 : 0;
     if (!n) { this.line('(지금은 결재 중이야. 번호 1 · 2 · 3 중에 골라 줘)', 'dim'); return { cmd: low, canon: 'claude-pending', ok: false, args: [] }; }
     c.pending = null;
+    var self = this;
+    if (pd.kind === 'demo') {
+      if (n === 3) { this.claudeSay('알겠어요, 여기서 멈출게요. 어떻게 하면 좋을지 알려 주세요.'); return { cmd: low, canon: 'claude-deny', ok: true, args: [] }; }
+      if (n === 2) c.editsOk = true;
+      (n === 2 ? pd.queue : pd.queue.slice(0, 1)).forEach(function (w) { self.demoWrite(w); self.claudeSay('`' + w.p + '` 완료.'); });
+      var rest = n === 2 ? [] : pd.queue.slice(1);
+      if (rest.length) this.demoAsk(rest, pd.noPlan); else this.demoFinish(pd.noPlan);
+      return { cmd: low, canon: 'claude-approve', ok: true, args: [] };
+    }
+    if (pd.demo) {
+      if (n === 3) { c.refine = true; this.claudeSay('좋아요. 무엇을 바꿀까요?'); return { cmd: low, canon: 'claude-plan-no', ok: true, args: [] }; }
+      c.mode = n === 1 ? 'auto' : 'default';
+      this.line(CL_MODES[c.mode].bar, 'cl-modeline');
+      this.updatePrompt();
+      this.claudeSay('계획 승인! 이대로 시작할게요.');
+      var ws = this.demoWrites();
+      if (n === 1) { ws.forEach(function (w) { self.demoWrite(w); }); this.demoFinish(); } else { c.editsOk = false; this.demoAsk(ws); }
+      return { cmd: low, canon: 'claude-plan-ok', ok: true, args: [] };
+    }
     var path = pd.rel.join('/');
     if (pd.kind === 'edit') {
       if (n === 3) { this.claudeSay('알겠어요, 안 만들게요. 어떻게 하면 좋을지 알려 주세요.'); return { cmd: low, canon: 'claude-deny', ok: true, args: [] }; }

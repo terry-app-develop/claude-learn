@@ -77,7 +77,7 @@ window.CURRICULUM = [
       { id: 'p5-pm', title: '총괄 세션 운영법', status: 'ready', mins: 18, learn: '총괄과 작업 방, 인수인계 파일 네 개, worktree', teaser: '두 방이 같은 파일을 고치면 생기는 일 겪어 보기' },
       { id: 'p5-reels', title: '릴스 속 AI 회사의 실체', status: 'ready', mins: 14, learn: '과장은 걷어 내고 쓸모만 챙기기', teaser: '릴스 한 장면씩 멈춰서 진짜 정체 맞히기' },
       { id: 'p5-simulator', title: 'AI 회사 시뮬레이터', status: 'ready', mins: 16, learn: '일 맡기고 돌려 보기, 한 방과 세 방 비교하기', teaser: '업무 카드를 직원에게 끌어다 놓고 "실행"!' },
-      { id: 'p5-templates', title: '실전 템플릿', status: 'locked', mins: 8, learn: '아이폰 앱 기준 세션 구성표 · 첫 프롬프트 · HANDOFF.md' }
+      { id: 'p5-templates', title: '실전 템플릿', status: 'ready', mins: 15, learn: '세션 구성표, 방마다 첫 부탁, HANDOFF.md 틀', teaser: '앱 이름만 넣으면 복사해서 바로 쓰는 부탁이 완성돼' }
     ]
   }
 ];

@@ -44,20 +44,38 @@ cd ~/projects/claude-learn && git pull
 
 ---
 
-## 지금 상태: 시제품
-- ✅ 학습 지도 (5개 파트 · 34개 모듈 목차)
-- ✅ 첫 레슨 "터미널 첫걸음" (가짜 터미널 미션 3개, 중간 퀴즈, 보스 퀴즈)
-- ✅ 조사 결과 페이지, 용어 사전, 출처
-- 🔒 나머지 모듈은 시제품 확인 후 제작
+## 들어 있는 것
+- 5개 파트, 레슨 35개 (레슨마다 비유 애니메이션, 직접 해 보는 연습, 퀴즈, 예시 앱 "버디챗")
+- 가짜 터미널 미션 (윈도우와 맥)
+- 버디챗 개발 일지, 용어 사전, 조사 결과, 출처 페이지
 
 ## 폴더 구조
 ```
-index.html          ← 이걸 더블클릭
-css/style.css       ← 색·모양 (다크/라이트)
-content/            ← 내용 (레슨·퀴즈·용어·미션) — 내용 추가는 여기만!
-js/                 ← 화면 코드
-reference/          ← 교재 원본 (git에 안 올림 → 맥에는 없음, 필요하면 다시 clone)
+index.html              ← 이걸 더블클릭
+css/style.css           ← 색과 모양 (다크/라이트)
+content/                ← 내용은 전부 여기
+  curriculum.js         ← 전체 목차와 학습 길 순서
+  lessons/<이름>.js      ← 레슨 하나 = 파일 하나
+  glossary.js           ← 용어 사전
+  missions.js           ← 가짜 터미널 미션
+  project.js            ← 예시 앱 버디챗
+  research.js           ← 영상과 문서 조사 결과
+js/                     ← 화면 코드 (core 공통, widgets 연습 카드)
+CLAUDE.md               ← Claude가 읽는 안내문
+reference/              ← 교재 원본 (GitHub에는 안 올림)
 ```
+
+## 내용 추가하는 법
+제일 쉬운 방법은 이 폴더를 연 Claude Code에게 말하는 거야. 규칙은 CLAUDE.md 에 다 적혀 있어.
+
+```text
+"단축키 모음" 레슨을 하나 추가해 줘. 기존 레슨 형식을 그대로 따르고, 학습 길 맨 뒤에 넣어 줘.
+```
+
+직접 고친다면:
+- **글자만 고치기**: `content/lessons/` 에서 그 레슨 파일을 열어 고치고 새로고침
+- **용어 추가**: `content/glossary.js` 에 한 묶음 추가하고, 레슨 글에서 `[[키]]` 로 부르기
+- **레슨 추가**: ① `content/lessons/새이름.js` 만들기 (비슷한 레슨을 복사) ② `content/curriculum.js` 의 목차와 `LEARN_PATH` 에 추가 ③ `index.html` 에 `<script>` 한 줄 추가
 
 ## 출처
 [claude-howto](https://github.com/luongnv89/claude-howto) (MIT License, © 2024 luongnv89) 를 참고해 초보용으로 새로 썼어. 자세한 건 앱의 "출처" 페이지 참고.

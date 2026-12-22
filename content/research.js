@@ -15,7 +15,7 @@ window.RESEARCH = {
       n: 1, emoji: '🛟', title: '겁 없는 연습장',
       seen: 'WebTerm(브라우저 터미널 연습장) 소개 영상: "초보는 뭔가 망가뜨릴까 봐 터미널을 못 연다" → 가입 없이, 끄면 사라지는 안전한 연습 공간을 줌.',
       applied: '진짜 PC에 영향 없는 **가짜 터미널**. 틀리면 혼내는 대신 힌트.',
-      link: '#/lesson/p1-first-steps/6', linkLabel: '가짜 터미널 해보기'
+      link: '#/lesson/p1-first-steps/7', linkLabel: '가짜 터미널 해보기'
     },
     {
       n: 2, emoji: '🍙', title: '한입 크기 + 바로 실습',
@@ -27,7 +27,7 @@ window.RESEARCH = {
       n: 3, emoji: '✨', title: '즉각적인 감정 피드백',
       seen: '"중독적인 앱의 비밀" 영상: 듀오링고는 캐릭터 애니메이션 같은 "감정적 피드백"으로 반응하는 느낌을 줌. (영상은 이후 사용자 수가 크게 늘었다고 주장 — 인과관계는 영상의 해석)',
       applied: '정답이면 초록 + 축하 효과, 오답이면 흔들림 + 해설 + "관련 카드 다시 보기".',
-      link: '#/lesson/p1-first-steps/2', linkLabel: '중간 퀴즈 풀어보기'
+      link: '#/lesson/p1-first-steps/3', linkLabel: '중간 퀴즈 풀어보기'
     },
     {
       n: 4, emoji: '⚖️', title: '장치는 적게, 압박은 없게',
@@ -38,8 +38,8 @@ window.RESEARCH = {
     {
       n: 5, emoji: '🎁', title: '"다음이 궁금하게"',
       seen: '같은 영상: 잃을까 봐 두려운 마음(스트릭)보다 "다음에 뭐가 나올까" 하는 기대감이 더 건강하고 강한 동기.',
-      applied: '🔒 잠긴 모듈에 미리보기 한 줄, 레슨 끝에 다음 모듈 티저, 마지막엔 보스 퀴즈.',
-      link: '#/lesson/p1-first-steps/8', linkLabel: '보스 퀴즈 가기'
+      applied: '레슨 끝에 다음 레슨 미리보기 한 줄, 마지막엔 보스 퀴즈.',
+      link: '#/lesson/p1-first-steps/11', linkLabel: '보스 퀴즈 가기'
     }
   ],
 

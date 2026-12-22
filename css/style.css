@@ -41,7 +41,7 @@
   --r-sm: 10px;
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Segoe UI Variable Text", "Segoe UI", "Malgun Gothic", "맑은 고딕", sans-serif;
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Apple SD Gothic Neo", "Segoe UI Variable Display", "Segoe UI", "Malgun Gothic", "맑은 고딕", sans-serif;
-  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, Menlo, monospace;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, Menlo, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", monospace;
   color-scheme: light;
 }
 [data-theme="dark"] {
@@ -1274,3 +1274,18 @@ details summary { cursor: pointer; }
 .dk-room li.dim { opacity: .45; filter: blur(.8px); }
 .dk-room li.sum { color: var(--ink-2); font-style: normal; }
 @media (max-width: 640px) { .dk { gap: 8px; } .dk-col { padding: 10px; } }
+
+/* ---- 실전 템플릿 상자 (tplkit) ---- */
+.tk-form { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 14px; margin-top: 16px; }
+.tk-list { margin-top: 4px; }
+.tk-h { margin: 14px 0 6px; color: var(--ink-2); font-size: 14px; }
+.tk-row { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; width: 100%; padding: 11px 14px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+.tk-h + .tk-row { border-top-color: transparent; }
+.tk-row b { font-weight: 600; overflow-wrap: anywhere; }
+.tk-row small { color: var(--ink-2); font-size: 13px; }
+.tk-row:hover { background: var(--surface-2); }
+.tk-row.on { border-radius: var(--r-sm); background: var(--accent-soft); }
+.tk-doc { margin: 8px 0 14px; }
+.tk-doc + .tk-row { border-top-color: transparent; }
+.tk-bad { color: var(--bad); }
+@media (max-width: 640px) { .tk-form { grid-template-columns: 1fr; } .tk-row { grid-template-columns: 1fr; padding: 10px 12px; } }

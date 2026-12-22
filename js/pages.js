@@ -65,10 +65,11 @@
         '<span class="today-stats"><span><b>' + lessonsDone + '</b> 레슨 완료</span><span><b>' + st.xp + '</b> XP</span><span><b>' + st.badges.length + '</b> 배지</span></span></div>' +
         '</div></section>';
     } else {
-      today = '<section class="today"><div class="today-icon" aria-hidden="true">🏁</div><div>' +
-        '<div class="today-label">지금 열린 레슨</div><h1 class="today-title">모두 끝냈어</h1>' +
-        '<p class="today-desc">다음 레슨은 만드는 중이야. 그동안 끝낸 레슨을 복습해도 좋아.</p>' +
-        '<div class="today-actions"><span class="today-stats"><span><b>' + lessonsDone + '</b> 레슨 완료</span><span><b>' + st.xp + '</b> XP</span><span><b>' + st.badges.length + '</b> 배지</span></span></div></div></section>';
+      var more = stops.some(function (x) { return x.m.status !== 'ready'; });
+      today = '<section class="today"><div class="today-icon" aria-hidden="true">' + (more ? '🏁' : '🎓') + '</div><div>' +
+        '<div class="today-label">' + (more ? '지금 열린 레슨' : '학습 길 완주') + '</div><h1 class="today-title">모두 끝냈어</h1>' +
+        '<p class="today-desc">' + (more ? '다음 레슨은 만드는 중이야. 그동안 끝낸 레슨을 복습해도 좋아.' : '이제 네 앱을 만들 차례야. 화면 하나짜리 작은 앱부터 시작해 봐.') + '</p>' +
+        '<div class="today-actions">' + (more ? '' : '<a class="btn primary lg" href="#/lesson/p5-templates/2">첫 부탁 복사하러 가기</a>') + '<span class="today-stats"><span><b>' + lessonsDone + '</b> 레슨 완료</span><span><b>' + st.xp + '</b> XP</span><span><b>' + st.badges.length + '</b> 배지</span></span></div></div></section>';
     }
 
     app.innerHTML = today + learnPath(stops, hereIdx) +
@@ -182,7 +183,7 @@
     var first = store.completeLesson(L.id);
     var gotBadge = L.badge && store.addBadge(L.badge);
     var P = (window.LEARN_PATH || []).map(function (x) { return x.id; }), at = P.indexOf(L.id), nextId = null;
-    for (var j = at + 1; at >= 0 && j < P.length; j++) { var fm = findModule(P[j]); if (fm && fm.mod.status === 'ready' && !store.isLessonDone(P[j])) { nextId = P[j]; break; } }
+    for (var j = 1; at >= 0 && j < P.length; j++) { var pid = P[(at + j) % P.length], fm = findModule(pid); if (fm && fm.mod.status === 'ready' && !store.isLessonDone(pid)) { nextId = pid; break; } }   // 끝까지 갔으면 앞쪽에 남은 레슨으로
     var next = findModule(nextId || L.next || '');
     app.innerHTML = '<div class="card finish"><div class="trophy">' + (L.badge ? L.badge.emoji : '🏆') + '</div>' +
       '<h2>' + CC.esc(L.title) + ' 완료</h2>' +

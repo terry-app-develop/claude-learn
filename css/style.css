@@ -877,3 +877,13 @@ details summary { cursor: pointer; }
 .rw-phone.mess u { background: #ff3b7f; transform: rotate(-3deg); }
 .rw-phone.mess u:nth-of-type(2) { background: #0a9b4a; transform: rotate(3deg); }
 .rw-phone.mess u:nth-of-type(3) { background: #e86100; transform: rotate(-1deg); }
+
+/* 슬래시 메뉴 연습: 입력칸 아래에 뜨는 명령 목록 */
+.sl-menu { margin-top: 6px; max-height: 196px; overflow-y: auto; border-top: 1px solid rgba(255,255,255,.12); padding-top: 4px; }
+.sl-menu[hidden] { display: none; }
+.sl-row { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: 8px; padding: 3px 8px; border-radius: 6px; cursor: pointer; color: var(--term-dim); }
+.sl-row b { color: var(--term-ink); font-weight: 500; }
+.sl-row.on { background: rgba(255,255,255,.14); color: var(--term-ink); }
+.sl-row.on b { color: var(--term-blue); }
+.sl-row em { font-style: normal; color: var(--term-ok); white-space: nowrap; }
+.sl-none { padding: 3px 8px; color: var(--term-dim); }

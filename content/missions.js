@@ -634,5 +634,43 @@ window.MISSIONS = {
     why: '먼저 /exit 로 나가야 터미널 명령을 칠 수 있어.',
     check: function (s) { return !!s.last && s.last.sub === 'restore' && !!s.at('projects/buddy-chat/docs/ideas.md'); },
     hints: { win: ['/exit 다음에 git restore', '`/exit` 치고 → `git restore docs\\ideas.md`'], mac: ['/exit 다음에 git restore', '`/exit` 치고 → `git restore docs/ideas.md`'] }
+  },
+
+  /* ===== P2 슬래시 커맨드 (6개) — card.slashDemo: / 메뉴에서 고르고, 나만의 명령 만들기 ===== */
+  'sl-menu': {
+    goal: '입력칸에 **/** 한 글자만 쳐 봐 (Enter 없이)',
+    why: '명령 목록이 떠. 쭉 훑어봐.',
+    check: function (s) { return !!s.last && s.last.canon === 'claude-menu'; },
+    hints: { win: ['물음표 키에 같이 있는 글자', '`/`'], mac: ['물음표 키에 같이 있는 글자', '`/`'] }
+  },
+  'sl-pick': {
+    goal: '**/us** 까지만 치고 Enter! 사용량 명령을 불러',
+    why: '끝까지 안 쳐도 맨 위에 강조된 명령이 실행돼.',
+    check: function (s) { return !!s.last && s.last.canon === 'claude-usage'; },
+    hints: { win: ['세 글자만: / u s', '`/us`'], mac: ['세 글자만: / u s', '`/us`'] }
+  },
+  'sl-typo': {
+    goal: '이번엔 일부러 틀려 봐. **/halp** 치고 Enter',
+    why: '틀려도 괜찮다는 걸 몸으로 확인하기.',
+    check: function (s) { return !!s.last && s.last.canon === 'claude-unknown'; },
+    hints: { win: ['help 를 틀리게', '`/halp`'], mac: ['help 를 틀리게', '`/halp`'] }
+  },
+  'sl-make': {
+    goal: 'Claude에게 **쉽게 설명해 주는 /easy 명령을 만들어** 달라고 하고 허락해',
+    why: '허락하기 전에 파일 내용을 읽어 봐. 그냥 부탁하는 글이야.',
+    check: function (s) { return !!s.at('projects/buddy-chat/.claude/skills/easy/SKILL.md'); },
+    hints: { win: ['말로 부탁한 다음 1', '`쉽게 설명해 주는 easy 명령 만들어줘` 치고 → `1`'], mac: ['말로 부탁한 다음 1', '`쉽게 설명해 주는 easy 명령 만들어줘` 치고 → `1`'] }
+  },
+  'sl-use': {
+    goal: '새 버튼을 써 보자! /easy 뒤에 **궁금한 말**을 붙여',
+    why: '로그인, git, 서버, API 중에 골라 봐.',
+    check: function (s) { return !!s.last && s.last.canon === 'claude-mine' && s.last.ok; },
+    hints: { win: ['/easy 한 칸 띄고 단어', '`/easy 로그인`'], mac: ['/easy 한 칸 띄고 단어', '`/easy 로그인`'] }
+  },
+  'sl-file': {
+    goal: '버튼의 정체를 확인해. Claude를 끄고 **SKILL.md 를 열어 봐**',
+    why: '먼저 /exit. 그다음 파일 보는 명령은 cat 이었지?',
+    check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'cat' && /skill\.md$/i.test(s.last.args[0] || ''); },
+    hints: { win: ['/exit 다음에 cat 과 경로', '`/exit` 치고 → `cat .claude\\skills\\easy\\SKILL.md`'], mac: ['/exit 다음에 cat 과 경로', '`/exit` 치고 → `cat .claude/skills/easy/SKILL.md`'] }
   }
 };

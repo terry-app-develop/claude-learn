@@ -205,6 +205,7 @@
       '<div class="terminal"><div class="term-titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span></div>' +
       '<div class="term-body"><div class="term-out"></div><div class="term-input-row"><span class="p"></span>' +
       '<input class="term-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="명령어 입력"></div>' +
+      (o.slashDemo ? '<div class="sl-menu" hidden></div>' : '') +
       (o.claudeSim ? '<div class="cl-status" hidden><span class="cl-mode"></span><button type="button" class="cl-cycle" title="권한 모드 바꾸기">Shift+Tab</button></div>' : '') + '</div></div>' +
       (o.hideTree ? '' : '<div class="tree" aria-label="폴더 트리"></div>') + '</div>';
 
@@ -234,7 +235,16 @@
       var c = e.target.closest('.mhint code, .term-hint code');
       if (!c) return;
       self.input.value = c.textContent; self.input.focus();
+      if (self.slash) self.slMenu();
     });
+    if (o.slashDemo) {
+      this.menuEl = this.root.querySelector('.sl-menu');
+      this.input.addEventListener('input', function () { self.slMenu(); });
+      this.menuEl.addEventListener('mousedown', function (e) {
+        var b = e.target.closest('[data-n]');
+        if (b) { e.preventDefault(); self.input.value = '/' + b.getAttribute('data-n') + ' '; self.slMenu(); self.input.focus(); }
+      });
+    }
     this.input.addEventListener('keydown', function (e) { self.onKey(e); });
 
     this.applyOs();
@@ -269,7 +279,7 @@
     if (os === this.os) return;
     if (this.box) { this.box[this.os].cwd = this.cwd; this.fs = this.box[os].fs; this.cwd = this.box[os].cwd; }
     this.os = os;
-    if (!this.opts.deskDemo && !this.opts.rewindDemo) this.claude = null;
+    if (!this.opts.deskDemo && !this.opts.rewindDemo && !this.opts.slashDemo) this.claude = null;
     if (CC.store) CC.store.set('termOs', os);
     this.applyOs();
     if (this.box) this.line(os === 'win' ? '— 🪟 회사 윈도우 PC 앞에 앉았어 (폴더도 이 PC 것) —' : '— 🍎 집 맥 앞에 앉았어. 이 맥엔 아직 버디챗 폴더가 없어! —', 'info');
@@ -281,6 +291,7 @@
   TerminalSim.prototype.welcome = function () {
     if (this.opts.deskDemo) return this.deskOpen();
     if (this.opts.rewindDemo) return this.rwOpen();
+    if (this.opts.slashDemo) return this.slOpen();
     if (this.os === 'win') this.line('Windows PowerShell  (연습용 가짜 터미널 · 진짜 PC는 안전해요)', 'dim');
     else this.line('Last login: today on ttys000  (연습용 가짜 터미널 · 진짜 Mac은 안전해요)', 'dim');
     this.line('💡 help 를 치면 쓸 수 있는 명령어 목록이 나와.', 'dim');
@@ -311,6 +322,7 @@
   /* 키보드 */
   TerminalSim.prototype.onKey = function (e) {
     var inp = this.input;
+    if (this.slash && this.slKey(e)) return;
     if (e.key === 'Enter') { e.preventDefault(); var v = inp.value; inp.value = ''; this.run(v); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); if (this.hIdx > 0) { this.hIdx--; inp.value = this.history[this.hIdx] || ''; } }
     else if (e.key === 'ArrowDown') { e.preventDefault(); if (this.hIdx < this.history.length) { this.hIdx++; inp.value = this.history[this.hIdx] || ''; } }
@@ -739,6 +751,7 @@
     this.planFixed = {}; this.planShown = 0;   // 계획서 다듬기 연습 (card.planDemo)
     this.desk = this.opts.deskDemo ? { talk: this.opts.deskDemo.talk.map(function (x) { return { e: x.e, t: x.t, n: x.n }; }), memo: 'full', name: this.opts.deskDemo.name, saved: [] } : null;   // 대화 정리 연습 (card.deskDemo)
     this.rw = this.opts.rewindDemo ? { list: [], tracked: {} } : null;   // 되돌리기 연습 (card.rewindDemo)
+    this.slash = this.opts.slashDemo ? { sel: -1 } : null;   // 슬래시 메뉴 연습 (card.slashDemo)
     this.cloud = {};   // GitHub 흉내: { 'me/buddy-chat': { commits:[] } }
     (this.opts.cloud || []).forEach(function (k) { this.cloud[k] = { commits: [] }; }, this);
   };
@@ -1186,7 +1199,7 @@
     if (this.opts.panel === 'pkgs') { this.renderPkgs(); return; }
     if (this.opts.deskDemo) { this.renderDesk(); return; }
     var self = this, win = this.os === 'win';
-    var proj = this.rw ? this.fs.home.concat(this.opts.startCwd.slice(2)) : null;   // 되돌리기 연습은 프로젝트 폴더만 보여 준다 (미리보기 자리 확보)
+    var proj = this.rw || this.slash ? this.fs.home.concat(this.opts.startCwd.slice(2)) : null;   // 되돌리기·슬래시 연습은 프로젝트 폴더만 보여 준다 (미리보기 자리 확보)
     function walk(node, segs, label) {
       var p = segs.join('/');
       var here = sameSegs(segs, self.cwd);
@@ -1637,6 +1650,7 @@
     if (this.claude.pending && low.charAt(0) !== '/') return this.claudeChoose(low);
     if (this.desk) { var dr = this.deskRun(line, low, first); if (dr) return dr; }
     if (this.rw) { var rr = this.rwRun(line, low, first); if (rr) return rr; }
+    if (this.slash) { var sr = this.slRun(line, low, first); if (sr) return sr; }
     if (low === '/permissions') {
       this.line(['(연습장 흉내) 권한 규칙', '  허용(allow): Bash(npm run *)   ← 이런 명령은 안 묻고 실행', '  거부(deny):  Read(./.env)      ← 비밀 파일은 절대 못 읽게', '거부가 항상 먼저 적용돼. 진짜에선 여기서 규칙을 추가·삭제할 수 있어.'].join('\n'));
       return { cmd: line, canon: 'claude-permissions', ok: true, args: [] };
@@ -1928,6 +1942,130 @@
     return ret('claude-rewound-' + act[0]);
   };
 
+  /* 슬래시 메뉴 연습 (card.slashDemo): / 를 치면 목록이 뜨고, 글자로 좁히고, 나만의 명령을 만든다
+     { name:'easy', desc:'메뉴 설명', p:'.claude/skills/easy/SKILL.md', c:'파일 내용', make:/만들어 달라는 말/, answers:[{ re, say }], other:'그 밖의 대답' }
+     규칙은 공식 문서 "How the command menu matches what you type": 이름·별칭의 단어 앞부분과 맞으면 맨 위를 강조하고 Enter로 실행,
+     오타면 비슷한 것만 보여 주고 강조하지 않음 → Enter는 친 그대로 보내서 Unknown command */
+  var SLASH = [
+    ['clear', '빈 책상에서 새 대화 시작', ['new', 'reset']], ['compact', '대화를 요약해서 자리 만들기'], ['context', '책상이 얼마나 찼는지 보기'],
+    ['diff', '지금까지 바뀐 내용 보기'], ['doctor', '설치와 설정 건강검진'], ['exit', 'Claude Code 끝내기', ['quit']], ['help', '도움말'],
+    ['init', 'CLAUDE.md 초안 만들기'], ['memory', 'CLAUDE.md 열어서 고치기'], ['model', '모델 바꾸기'], ['permissions', '허용·거부 규칙 보기'],
+    ['plan', '계획부터 받기'], ['resume', '지난 대화 이어 가기', ['continue']], ['rewind', '방금 전으로 되돌리기', ['undo']], ['usage', '사용량과 한도 보기', ['cost']]
+  ];
+  TerminalSim.prototype.slOpen = function () {
+    this.claude = { ctrlc: false, mode: 'default', pending: null, editsOk: false };
+    this.html('<span class="cl-badge">✻ Claude Code</span> <span class="dim">(연습장 흉내 · 명령은 자주 쓰는 것만 넣었어)</span>', 'info');
+    this.line('버디챗 폴더에서 Claude를 켜 둔 상태야. 입력칸에 / 를 쳐 봐.', 'dim');
+    this.updatePrompt(); this.slMenu();
+  };
+  TerminalSim.prototype.slMine = function () { var d = this.opts.slashDemo; return !!this.fs.find(this.fs.home.concat(this.opts.startCwd.slice(2), d.p.split('/'))); };
+  TerminalSim.prototype.slList = function () {
+    var d = this.opts.slashDemo, l = SLASH.map(function (x) { return { n: x[0], d: x[1], a: x[2] || [] }; });
+    if (this.slMine()) l.push({ n: d.name, d: d.desc, a: [], mine: true });
+    return l.sort(function (a, b) { return a.n < b.n ? -1 : 1; });
+  };
+  TerminalSim.prototype.slFind = function (name) { return this.slList().filter(function (x) { return x.n === name || x.a.indexOf(name) >= 0; })[0]; };
+  // 입력칸 글자에 맞는 목록. hit = 진짜로 맞는 것(강조), 아니면 오타로 보고 비슷한 것만
+  TerminalSim.prototype.slMatch = function (v) {
+    if (!this.claude || this.claude.pending || !/^\/[^\s\/]*$/.test(v)) return null;
+    var q = v.slice(1).toLowerCase(), all = this.slList();
+    if (!q) return { q: q, items: all, hit: false };
+    var rank = function (x) { return x.n.indexOf(q) === 0 ? 0 : x.a.some(function (a) { return a.indexOf(q) === 0; }) ? 1 : 9; };
+    var hits = all.filter(function (x) { return rank(x) < 9; }).sort(function (a, b) { return rank(a) - rank(b) || a.n.length - b.n.length; });
+    if (hits.length) return { q: q, items: hits, hit: true };
+    return { q: q, items: q.length > 2 ? all.filter(function (x) { return lev(x.n, q) <= 2; }) : [], hit: false };
+  };
+  TerminalSim.prototype.slMenu = function (keep) {
+    if (!this.menuEl) return;
+    var m = this.slMatch(this.input.value), s = this.slash;
+    this.menuEl.hidden = !m;
+    if (!m) { s.sel = -1; return; }
+    if (!keep) s.sel = m.hit ? 0 : -1;
+    this.menuEl.innerHTML = m.items.length ? m.items.map(function (x, i) {
+      return '<div class="sl-row' + (i === s.sel ? ' on' : '') + '" data-n="' + x.n + '"><b>/' + x.n + '</b><span>' + esc(x.d) + (x.mine ? ' <em>내가 만든 것</em>' : '') + '</span></div>';
+    }).join('') : '<div class="sl-none">No commands match "/' + esc(m.q) + '"</div>';
+    var on = this.menuEl.querySelector('.on');
+    this.menuEl.scrollTop = on ? Math.max(0, on.offsetTop - this.menuEl.offsetTop - 60) : 0;
+    this.scroll();
+    if (this.input.value === '/' && !(this.last && this.last.canon === 'claude-menu')) {
+      this.last = { cmd: '/', canon: 'claude-menu', ok: true, args: [] };
+      this.checkMission();
+    }
+  };
+  // 메뉴가 떠 있을 때의 키보드. 처리했으면 true
+  TerminalSim.prototype.slKey = function (e) {
+    var m = this.slMatch(this.input.value), s = this.slash, n = m ? m.items.length : 0;
+    if (!m) return false;
+    if (this.menuEl.hidden && e.key !== 'Enter') return false;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (n) { s.sel = s.sel < 0 ? (e.key === 'ArrowDown' ? 0 : n - 1) : (s.sel + (e.key === 'ArrowDown' ? 1 : n - 1)) % n; this.slMenu(true); }
+      return true;
+    }
+    if (e.key === 'Tab' && !e.shiftKey) {
+      e.preventDefault();
+      if (n) { this.input.value = '/' + m.items[Math.max(0, s.sel)].n + ' '; this.slMenu(); }
+      return true;
+    }
+    if (e.key === 'Escape') { e.preventDefault(); this.menuEl.hidden = true; return true; }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (this.menuEl.hidden) s.sel = m.hit ? 0 : -1;   // 메뉴를 거치지 않고 바로 붙여 넣은 경우
+      var pick = m.items[s.sel], v = pick ? '/' + pick.n : this.input.value;
+      this.input.value = ''; this.menuEl.hidden = true; s.sel = -1;
+      if (v === '/') { this.line('(목록만 연 상태야. 글자를 더 치거나 화살표로 골라 봐)', 'dim'); return true; }
+      this.run(v);
+      return true;
+    }
+    return false;
+  };
+  TerminalSim.prototype.slRun = function (line, low, first) {
+    var d = this.opts.slashDemo, self = this;
+    function ret(canon, ok, arg) { return { cmd: line, canon: canon, ok: ok !== false, args: arg ? [arg] : [] }; }
+    if (this.menuEl) this.menuEl.hidden = true;
+    if (low.charAt(0) === '/') {
+      this.claude.pending = null;
+      var c = this.slFind(first.slice(1)), arg = line.slice(first.length).trim();
+      if (!c) {
+        this.err('Unknown command: ' + first);
+        var near = this.slList().filter(function (x) { return lev(x.n, first.slice(1)) <= 2; })[0];
+        this.hint(near ? '그런 명령은 없대. 혹시 `/' + near.n + '`? 틀려도 아무 일 안 일어나니까 편하게 쳐 봐.' : '그런 명령은 없대. `/` 만 쳐서 목록을 보면 돼.');
+        return ret('claude-unknown', false);
+      }
+      if (c.n === 'plan' || c.n === 'permissions') return null;
+      if (c.n === 'exit') { this.exitClaude(); return ret('claude-exit'); }
+      if (c.mine) {
+        if (!arg) { this.claudeSay('무엇을 설명할까요? `/' + d.name + ' 로그인` 처럼 뒤에 붙여 주세요.'); return ret('claude-mine', false); }
+        var a = d.answers.filter(function (x) { return x.re.test(arg); })[0];
+        this.line('(' + d.p + ' 를 읽고, $ARGUMENTS 자리에 "' + arg + '" 를 넣었어)', 'dim');
+        this.claudeSay(a ? a.say : d.other);
+        return ret('claude-mine', true, arg);
+      }
+      if (c.n === 'help') { this.line('/ 를 치면 쓸 수 있는 명령이 전부 나와. 글자를 더 치면 좁혀져.', 'info'); return ret('claude-help'); }
+      this.line('/' + c.n + ' = ' + c.d + '  (연습장에선 여기까지. 진짜에선 바로 실행돼)', 'info');
+      return ret('claude-' + c.n);
+    }
+    if (d.make.test(line) && /만들|추가|저장/.test(line)) {
+      if (this.slMine()) { this.claudeSay('`/' + d.name + '` 는 이미 만들어 뒀어요. 바로 써 보세요.'); return ret('claude-say'); }
+      this.claudeSay('`/' + d.name + '` 명령을 만들게요. 파일 하나면 돼요.');
+      this.html('<div class="cl-ask"><b>📄 ' + esc(d.p) + '</b>\n<span class="dim">' + esc(d.c) + '</span>\n\n<b>이 파일을 만들까요?</b>\n 1. 예\n 2. 아니오</div>', 'cl-askwrap');
+      this.claude.pending = { kind: 'sl-make' };
+      return ret('claude-asked');
+    }
+    return null;
+  };
+  TerminalSim.prototype.slChoose = function (low) {
+    var d = this.opts.slashDemo, n = /^(1|예|네|y|yes)$/.test(low) ? 1 : /^(2|아니오|아니|n|no)$/.test(low) ? 2 : 0;
+    if (!n) { this.line('(1 또는 2 를 골라 줘)', 'dim'); return { cmd: low, canon: 'claude-pending', ok: false, args: [] }; }
+    this.claude.pending = null;
+    if (n === 2) { this.claudeSay('알겠어요, 안 만들게요.'); return { cmd: low, canon: 'claude-deny', ok: true, args: [] }; }
+    var segs = this.cwd.concat(d.p.split('/'));
+    if (!this.fs.find(segs.slice(0, -1))) this.fs.put(segs.slice(0, -1), dir());
+    this.fs.add(segs.slice(0, -1), segs[segs.length - 1], file(d.c));
+    this.claudeSay('만들었어요! `/` 를 치면 목록에 `/' + d.name + '` 가 보일 거예요.');
+    return { cmd: low, canon: 'claude-made', ok: true, args: [] };
+  };
+
   /* 계획서 다듬기 연습 (card.planDemo): 일부러 허점을 넣은 계획서를 내고, 말로 고치면 계획서가 바뀐다
      { match:/채팅방/, steps:[{ id, t }],
        fixes:[{ id, re:/고쳐 달라는 말/, say:'대답', drop:'단계 id' | set:{ 단계id:'새 문장' } | add:{ id, t } }],
@@ -2016,6 +2154,7 @@
   TerminalSim.prototype.claudeChoose = function (low) {
     if (this.claude.pending.kind === 'resume') return this.deskPick(low);
     if (this.rw) return this.rwChoose(low);
+    if (this.claude.pending.kind === 'sl-make') return this.slChoose(low);
     if (this.claude.pending.demo && !/^([123]|예|네|y|yes|아니오|아니|n|no)$/.test(low)) return this.demoRefine(low);
     var c = this.claude, pd = c.pending, n = /^(1|예|네|y|yes)$/.test(low) ? 1 : /^2$/.test(low) ? 2 : /^(3|아니오|아니|n|no)$/.test(low) ? 3 : 0;
     if (!n) { this.line('(지금은 결재 중이야. 번호 1 · 2 · 3 중에 골라 줘)', 'dim'); return { cmd: low, canon: 'claude-pending', ok: false, args: [] }; }

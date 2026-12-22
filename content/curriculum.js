@@ -28,7 +28,7 @@ window.CURRICULUM = [
       { id: 'p2-plan', title: 'Plan 모드', status: 'ready', mins: 13, learn: '먼저 계획 받고, 승인하고, 실행' },
       { id: 'p2-context', title: '대화 정리 /clear · /compact', status: 'ready', mins: 12, learn: '책상 정리하는 두 가지 방법' },
       { id: 'p2-rewind', title: '되돌리기 /rewind', status: 'ready', mins: 13, learn: '체크포인트와 그 한계 (git이 필요한 이유)' },
-      { id: 'p2-slash', title: '슬래시 커맨드', status: 'locked', mins: 8, learn: '/로 시작하는 단축 명령 · Claude 화면 시뮬레이터', teaser: 'Claude Code 화면 시뮬레이터가 열려요' },
+      { id: 'p2-slash', title: '슬래시 커맨드', status: 'ready', mins: 13, learn: '/ 메뉴 쓰는 법 · 나만의 명령 만들기', teaser: '진짜처럼 뜨는 / 메뉴 · /easy 명령 직접 만들기' },
       { id: 'p2-memory', title: 'CLAUDE.md와 마크다운', status: 'ready', mins: 15, learn: '마크다운 문법 · README vs CLAUDE.md · 버디챗 CLAUDE.md 세팅',
         teaser: '마크다운 실습장 · 버디챗 CLAUDE.md 완성본' },
       { id: 'p2-cli', title: 'CLI 활용', status: 'locked', mins: 8, learn: 'claude 명령의 옵션들' },
@@ -102,5 +102,6 @@ window.LEARN_PATH = [
   { id: 'p2-plan', icon: '📐', metaphor: '공사 전에 도면부터', can: '계획서를 읽고 고친 다음 일을 맡겨' },
   { id: 'p2-context', icon: '🗂️', metaphor: '책상 정리', can: '대화가 길어져도 Claude가 헷갈리지 않게 해' },
   { id: 'p2-rewind', icon: '📸', metaphor: '방 꾸미기 전에 사진 찍기', can: 'Claude가 고친 걸 방금 전으로 되돌려' },
-  { id: 'p2-slash', icon: '🎛️', metaphor: '리모컨 단축 버튼', can: '자주 쓰는 명령을 / 하나로 불러' }
+  { id: 'p2-slash', icon: '🎛️', metaphor: '리모컨 단축 버튼', can: '자주 쓰는 명령을 / 하나로 부르고, 내 명령도 만들어' },
+  { id: 'p2-skills', icon: '📖', metaphor: '요리 레시피 카드', can: 'Claude가 필요할 때 알아서 꺼내 보는 설명서를 만들어' }
 ];

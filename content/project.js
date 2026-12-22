@@ -46,6 +46,7 @@ window.PROJECT = {
     { lesson: 'p2-context', title: '🗂️ 기능 하나 끝날 때마다 책상 정리', desc: '하던 일은 /compact 로 줄이고, 다음 기능은 /clear 로 새 대화에서.' },
     { lesson: 'p4-git', title: '💾 기능마다 세이브', desc: '채팅방 화면이 되면 commit. 망가지면 돌아갈 세이브 포인트.' },
     { lesson: 'p2-rewind', title: '⏪ 디자인 실험은 과감하게', desc: '마음에 안 들면 /rewind 로 부탁 직전으로. 큰 실험 앞에는 commit 먼저.' },
+    { lesson: 'p2-slash', title: '🎛️ 버디챗 전용 버튼', desc: '새 화면 만들 때 쓰는 /new-screen 명령을 만들어 매번 같은 부탁을 한 줄로.' },
     { lesson: 'p4-github', title: '☁️ GitHub 백업 → 맥에서 이어서', desc: '비공개 저장소에 push, 맥에서 clone 해서 Xcode로 열기.' },
     { lesson: 'p3-security', title: '🔐 비밀 지키기', desc: '.env 에 API 키, .gitignore 로 안 올리기.' },
     { lesson: 'p4-web', title: '🌐 내 컴퓨터에서 테스트 → 세상에 공개', desc: 'localhost 로 서버 시험, 그다음 배포.' },

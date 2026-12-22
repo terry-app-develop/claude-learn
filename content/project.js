@@ -49,6 +49,7 @@ window.PROJECT = {
     { lesson: 'p2-slash', title: '🎛️ 버디챗 전용 버튼', desc: '새 화면 만들 때 쓰는 /new-screen 명령을 만들어 매번 같은 부탁을 한 줄로.' },
     { lesson: 'p2-skills', title: '📖 디자인 설명서', desc: '길어진 CLAUDE.md에서 디자인 규칙을 buddy-design 스킬로 옮기기.' },
     { lesson: 'p2-hooks', title: '💡 자동 정리 센서', desc: '서버 코드를 고칠 때마다 저절로 정리되는 훅 달기.' },
+    { lesson: 'p2-cli', title: '🏷️ 기능마다 이름표', desc: '로그인, 알림 대화를 이름으로 나누고, 주말엔 한 일을 파일로 정리.' },
     { lesson: 'p4-github', title: '☁️ GitHub 백업 → 맥에서 이어서', desc: '비공개 저장소에 push, 맥에서 clone 해서 Xcode로 열기.' },
     { lesson: 'p3-security', title: '🔐 비밀 지키기', desc: '.env 에 API 키, .gitignore 로 안 올리기.' },
     { lesson: 'p4-web', title: '🌐 내 컴퓨터에서 테스트 → 세상에 공개', desc: 'localhost 로 서버 시험, 그다음 배포.' },

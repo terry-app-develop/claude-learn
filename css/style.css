@@ -277,6 +277,9 @@ main { max-width: 980px; margin: 0 auto; padding: 40px 24px 96px; outline: none;
 .flip-front .tap { font-size: 13px; font-weight: 400; opacity: .6; }
 .flip-back { background: var(--surface-2); transform: rotateY(180deg); font-size: 16px; }
 .flip-back p { margin: 0 0 .55em; }
+/* 개념 카드: 지금 보이는 면이 높이를 정한다 (뒷면 글이 길어도 넘치지 않게) */
+.flip.flip-fit:not(.flipped) .flip-front, .flip.flip-fit.flipped .flip-back { position: relative; inset: auto; min-height: 200px; }
+.flip-fit .flip-back code { overflow-wrap: anywhere; }
 
 /* 타일(여러 장 뒤집기) */
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 20px; }

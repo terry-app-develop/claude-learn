@@ -379,6 +379,16 @@
     }
 
     this.lastRaw = line;
+    if (this.cli && this.os === 'win' && /^\[(system\.)?console\]::outputencoding\s*=\s*\[(system\.)?text\.encoding\]::utf-?8$/i.test(line)) {
+      this.cli.utf8 = true;
+      this.line('(이제 이 창에서는 > 로 저장해도 한글이 안 깨져. 창을 새로 열면 다시 쳐야 해)', 'dim');
+      this.last = { cmd: raw.trim(), canon: 'win-utf8', ok: true, args: [] };
+      this.checkMission(); return;
+    }
+    if (this.cli && (line = this.cliPipe(line)) === null) {   // 파이프 왼쪽에서 멈춤
+      this.last = { cmd: raw.trim(), canon: 'claude-pipe-fail', ok: false, args: [] };
+      this.checkMission(); return;
+    }
     var toks = tokenize(line, this.os), redirect = null, gt = toks.indexOf('>'), gtt = toks.indexOf('>>');
     this.append = false;
     if (gtt >= 0) { redirect = toks[gtt + 1]; toks = toks.slice(0, gtt); this.append = true; }
@@ -698,7 +708,8 @@
     return r;
   };
   TerminalSim.prototype.c_whoami = function () { this.line(this.os === 'win' ? 'my-pc\\me' : 'me'); };
-  TerminalSim.prototype.c_claude = function (args) {
+  TerminalSim.prototype.c_claude = function (args, redirect) {
+    if (this.cli) return this.cliRun(args, redirect);
     if (this.opts.pkg) return this.c_bin(args, null, 'claude');
     if (this.opts.claudeSim) return this.startClaude(args);
     this.line('(여기는 연습장이라 Claude Code가 없어. 진짜 터미널에서 claude 를 치면 실행돼. 파트 1 "Claude Code 두 가지 사용법"에서 자세히!)', 'info');
@@ -756,6 +767,7 @@
     this.slash = this.opts.slashDemo ? { sel: -1 } : null;   // 슬래시 메뉴 연습 (card.slashDemo)
     this.skill = this.opts.skillDemo ? { open: false, note: '' } : null;   // 스킬 연습 (card.skillDemo)
     this.hook = this.opts.hookDemo ? { fired: '', note: '' } : null;   // 훅 연습 (card.hookDemo)
+    this.cli = this.opts.cliDemo ? { list: this.opts.cliDemo.sessions.map(function (x) { return { n: x.n, when: x.when }; }), cur: null, piped: null } : null;   // claude 옵션 연습 (card.cliDemo)
     this.cloud = {};   // GitHub 흉내: { 'me/buddy-chat': { commits:[] } }
     (this.opts.cloud || []).forEach(function (k) { this.cloud[k] = { commits: [] }; }, this);
   };
@@ -1203,7 +1215,7 @@
     if (this.opts.panel === 'pkgs') { this.renderPkgs(); return; }
     if (this.opts.deskDemo) { this.renderDesk(); return; }
     var self = this, win = this.os === 'win';
-    var proj = this.rw || this.slash || this.skill || this.hook ? this.fs.home.concat(this.opts.startCwd.slice(2)) : null;   // 되돌리기·슬래시·스킬·훅 연습은 프로젝트 폴더만 보여 준다 (미리보기 자리 확보)
+    var proj = this.rw || this.slash || this.skill || this.hook || this.cli ? this.fs.home.concat(this.opts.startCwd.slice(2)) : null;   // 되돌리기·슬래시·스킬·훅·CLI 연습은 프로젝트 폴더만 보여 준다 (미리보기 자리 확보)
     function walk(node, segs, label) {
       var p = segs.join('/');
       var here = sameSegs(segs, self.cwd);
@@ -1219,7 +1231,7 @@
       }
       return h + '</li>';
     }
-    this.treeEl.innerHTML = (this.rw ? this.rwPhone() : '') + (this.skill ? this.skDesk() : '') + (this.hook ? this.hkDesk() : '') + '<div class="thead">📂 폴더 그림 (실시간)</div><ul>' + (proj ? walk(this.fs.find(proj), proj, proj[proj.length - 1]) : walk(this.fs.root, [], win ? 'C:\\' : '/ (맨 꼭대기)')) + '</ul>';
+    this.treeEl.innerHTML = (this.rw ? this.rwPhone() : '') + (this.skill ? this.skDesk() : '') + (this.hook ? this.hkDesk() : '') + (this.cli ? this.cliDesk() : '') + '<div class="thead">📂 폴더 그림 (실시간)</div><ul>' + (proj ? walk(this.fs.find(proj), proj, proj[proj.length - 1]) : walk(this.fs.root, [], win ? 'C:\\' : '/ (맨 꼭대기)')) + '</ul>';
     this.treeEl.classList.toggle('rw-tree', !!proj);
   };
 
@@ -2306,6 +2318,122 @@
     return ret('claude-made');
   };
 
+  /* claude 옵션 연습 (card.cliDemo): -n · -r · --model · --effort · --permission-mode 를 섞어 켜고, -p 로 한 번만 묻고, | 와 > 로 잇는다
+     { sessions:[{ n:'이름', when:'어제' }], files:[{ p:'error.txt', re:/내용에 있는 글자/, say:'설명' }], about:'그 밖의 -p 대답' }
+     공식 문서: cat 파일 | claude -p "질문" > 결과 파일. -p 는 물어볼 사람이 없어서 허락이 필요한 일은 거절된다
+     한글 윈도우(코드 페이지 949)의 PowerShell 5.1 은 claude 의 UTF-8 답을 > 로 받을 때 949 로 잘못 읽어서 한글이 깨진다.
+     [Console]::OutputEncoding=[Text.Encoding]::UTF8 을 먼저 치면 괜찮다 (2026-12-22 이 PC에서 확인)
+     윈도우 PowerShell 5.1 의 $OutputEncoding 기본값은 us-ascii 라서 | 로 넘긴 한글이 ? 로 바뀐다 (2026-12-22 이 PC에서 확인) */
+  TerminalSim.prototype.cliDesk = function () {
+    var k = this.cli, live = !!this.claude;
+    return '<div class="desk sk-desk"><div class="thead">🗂️ 대화 서랍</div><ul>' + k.list.map(function (x) {
+      var on = live && x === k.cur;
+      return '<li class="' + (on ? 'sk-on' : '') + '"><span>' + (x.n ? '<b>' + esc(x.n) + '</b>' : '이름 없는 대화') + '</span><span class="st">' + (on ? '지금 여기' : esc(x.when)) + '</span></li>';
+    }).join('') + '</ul></div>';
+  };
+  // "왼쪽 | 오른쪽" 을 처리한다. 왼쪽 결과를 this.cli.piped 에 담고 오른쪽 명령만 돌려준다. 못 하면 null
+  TerminalSim.prototype.cliPipe = function (line) {
+    var m = /^((?:"[^"]*"|'[^']*'|[^"'|])*)\|(.*)$/.exec(line), k = this.cli;
+    k.piped = null;
+    if (!m) return line;
+    var left = tokenize(m[1].trim(), this.os), right = m[2].trim();
+    if (!/^claude(\s|$)/.test(right)) { this.hint('연습장에선 `|` 오른쪽에 `claude -p "질문"` 만 이을 수 있어.'); return null; }
+    if ((this.os === 'win' ? WIN : MAC)[(left[0] || '').toLowerCase()] !== 'cat' || !left[1]) { this.hint('연습장에선 `|` 왼쪽에 `cat 파일이름` 만 쓸 수 있어. 예) `cat error.txt | claude -p "원인 알려줘"`'); return null; }
+    var segs = resolve(this.cwd, left[1], this.os, this.fs.home), n = this.fs.find(segs);
+    if (!n || n.type !== 'file') { this.notFound(this.os === 'win' ? 'Get-Content' : 'cat', segs, left[1]); return null; }
+    var c = n.content || '';
+    k.broken = this.os === 'win' && /[^\x00-\x7f]/.test(c);
+    k.piped = k.broken ? c.replace(/[^\x00-\x7f]/g, '?') : c;
+    return right;
+  };
+  TerminalSim.prototype.cliRun = function (args, redirect) {
+    var k = this.cli, d = this.opts.cliDemo, self = this, o = {}, q = [], bad = null;
+    var NEED = { '-n': 'name', '--name': 'name', '--model': 'model', '--effort': 'effort', '--permission-mode': 'mode' };
+    for (var i = 0; i < args.length; i++) {
+      var a = args[i], nx = args[i + 1];
+      if (NEED[a]) {
+        if (nx == null || nx.charAt(0) === '-') { this.err("error: option '" + ({ name: '-n, --name <name>', model: '--model <model>', effort: '--effort <level>', mode: '--permission-mode <mode>' })[NEED[a]] + "' argument missing"); this.hint('`' + a + '` 뒤에는 값이 하나 필요해. 예) `claude ' + a + ' ' + ({ name: '로그인', model: 'haiku', effort: 'low', mode: 'plan' })[NEED[a]] + '`'); return { ok: false, canon: 'claude' }; }
+        o[NEED[a]] = nx; i++;
+      } else if (a === '-r' || a === '--resume') { o.resume = nx != null && nx.charAt(0) !== '-' ? (i++, nx) : true; }
+      else if (a === '-c' || a === '--continue') o.cont = true;
+      else if (a === '-p' || a === '--print') o.print = true;
+      else if (a === '-v' || a === '--version') { this.line(VERS.claude); return { ok: true, canon: 'claude' }; }
+      else if (a === '--dangerously-skip-permissions') return this.startClaude([a]);
+      else if (a.charAt(0) === '-') { bad = bad || a; }
+      else q.push(a);
+    }
+    function fail(h) { self.hint(h); return { ok: false, canon: 'claude' }; }
+    if (bad) {
+      var near = Object.keys(NEED).concat('--resume', '--continue', '--print', '--version').filter(function (x) { return x.length > 2 && bad.indexOf('--') === 0 && lev(x, bad) <= 2; })[0];
+      this.err("error: unknown option '" + bad + "'" + (near ? '\n(Did you mean ' + near + '?)' : '')); return fail(/^-[a-z]{2,}$/.test(bad) ? '긴 이름에는 `-` 를 **두 개** 붙여. 예) `-' + bad + '`' : near ? '오타 같아. `' + near + '` 로 다시 쳐 봐.' : '연습장이 모르는 옵션이야. `-n` · `-r` · `-c` · `-p` · `--model` · `--effort` · `--permission-mode` 를 써 봐.'); }
+    if (o.model && !/^(sonnet|opus|haiku|fable|best|default|opusplan|claude-.+)$/i.test(o.model)) return fail('모델 이름은 `haiku` · `sonnet` · `opus` · `fable` 처럼 적어.');
+    if (o.effort && !/^(low|medium|high|xhigh|max)$/i.test(o.effort)) return fail('생각하는 힘은 `low` · `medium` · `high` · `xhigh` · `max` 중 하나야. (모델마다 달라)');
+    q = q.join(' ');
+    if (o.print) return this.cliPrint(q, redirect, o);
+    if (k.piped != null) return fail('넘겨받은 글에 답만 받으려면 `-p` 를 붙여. 예) `cat error.txt | claude -p "원인 알려줘"`');
+    if (redirect) return fail('`>` 로 저장하는 건 답만 뱉고 끝나는 `claude -p` 와 써.');
+
+    var res = this.startClaude((o.cont ? ['-c'] : []).concat(o.mode ? ['--permission-mode', o.mode] : []));
+    if (res.ok === false) return res;
+    if (o.model) this.line('모델: ' + o.model + ' (이번 대화만)', 'info');
+    if (o.effort) this.line('생각하는 힘: ' + o.effort + ' (이번 대화만)', 'info');
+    var hit = null;
+    if (o.resume) {
+      hit = o.resume === true ? null : k.list.filter(function (x) { return x.n === o.resume; })[0];
+      if (!hit) {
+        if (o.resume !== true) this.line('("' + o.resume + '" 이름표가 달린 대화는 없어. 목록에서 골라 줘)', 'dim');
+        this.line('어떤 대화를 이어 갈까?\n' + k.list.map(function (x, i) { return '  ' + (i + 1) + '. ' + (x.n || '이름 없는 대화') + '   ' + x.when; }).join('\n') + '\n(진짜에선 화살표로 골라)', 'info');
+        this.claude.pending = { kind: 'cli-pick' }; k.cur = null;
+      } else { k.cur = hit; this.line('↺ "' + hit.n + '" 대화를 이어서 시작했어.', 'info'); }
+    } else if (o.cont) { k.cur = k.cur || k.list[0]; }
+    else {
+      hit = o.name && k.list.filter(function (x) { return x.n === o.name; })[0];
+      k.cur = { n: o.name || '', when: '방금' }; k.list.unshift(k.cur);
+      if (hit) this.line('(같은 이름의 대화가 이미 있어. 헷갈리지 않게 다른 이름을 붙이는 게 좋아)', 'dim');
+    }
+    if (o.name) { if (k.cur) k.cur.n = o.name; this.line('🏷️ 대화 이름: ' + o.name, 'info'); }
+    if (q) { this.line('> ' + q); this.claudeAnswer(q); }
+    return { ok: true, canon: 'cli-open', sub: { name: o.name, model: o.model, mode: o.mode, effort: o.effort, resumed: k.cur && o.resume ? k.cur.n : '' } };
+  };
+  TerminalSim.prototype.cliPick = function (low) {
+    var k = this.cli, x = k.list[parseInt(low, 10) - 1] || k.list.filter(function (y) { return y.n && y.n.toLowerCase() === low; })[0];
+    if (!x) { this.line('(목록의 번호를 골라 줘)', 'dim'); return { cmd: low, canon: 'claude-pending', ok: false, args: [] }; }
+    this.claude.pending = null; k.cur = x;
+    this.line('↺ "' + (x.n || '이름 없는 대화') + '" 대화를 이어서 시작했어.', 'info');
+    return { cmd: low, canon: 'cli-open', ok: true, args: [], sub: { resumed: x.n } };
+  };
+  TerminalSim.prototype.cliPrint = function (q, redirect, o) {
+    var k = this.cli, d = this.opts.cliDemo, self = this, sub = { print: true, piped: k.piped != null, broken: false, file: '', saved: '' }, text = '';
+    if (!q && k.piped == null) { this.err('Error: Input must be provided either through stdin or as a prompt argument when using --print'); this.hint('질문을 따옴표로 감싸서 붙여. 예) `claude -p "이 프로젝트 뭐야?"`'); return { ok: false, canon: 'claude' }; }
+    if (k.piped != null) {
+      var f = d.files.filter(function (x) { return x.re.test(k.piped); })[0];
+      sub.broken = k.broken;
+      text = k.broken ? '넘겨받은 글이 "' + k.piped.split('\n')[0].slice(0, 24) + '" 처럼 물음표로 보여서 읽을 수 없어요.' : f ? f.say : '넘겨받은 글을 읽었어요. (연습장에선 정해진 파일만 설명할 줄 알아요)';
+    } else {
+      var named = d.files.filter(function (x) { return q.indexOf(x.p) >= 0; })[0], other = /([^\s"']+\.(?:txt|md|log|js))/i.exec(q);
+      if (/고쳐|수정해|만들어|지워|바꿔/.test(q) && o.mode !== 'acceptEdits') {
+        text = '파일을 바꾸려면 허락이 필요한데, `-p` 에서는 물어볼 사람이 없어서 못 했어요. 바꾸면 좋을 내용만 말씀드릴게요.'; sub.denied = true;
+      } else if (named && this.fs.find(this.cwd.concat(named.p))) { sub.file = named.p; text = named.say; }
+      else if (named || other) text = '`' + (named ? named.p : other[1]) + '` 파일을 이 폴더에서 못 찾았어요.';
+      else text = d.about;
+    }
+    k.piped = null;
+    if (redirect) {
+      sub.garbled = this.os === 'win' && !k.utf8 && /[^\x00-\x7f]/.test(text);
+      if (sub.garbled && window.TextDecoder) text = new TextDecoder('euc-kr').decode(new TextEncoder().encode(text)).replace(/\ufffd/g, '?');
+      var r = this.c_echo([text], redirect, true);
+      if (r && r.ok === false) return { ok: false, canon: 'claude' };
+      sub.saved = redirect;
+      this.line('(화면에는 아무것도 안 나와. 답이 ' + redirect + ' 파일로 들어갔어)', 'dim');
+      if (sub.garbled) {
+        this.line('앞부분: ' + text.slice(0, 26) + '…', 'dim');
+        this.hint('한글이 깨졌어! 한글 윈도우의 기본 PowerShell이 답을 옛날 글자 방식으로 읽어서 그래. 이 한 줄을 먼저 치고 다시 저장해 봐. `[Console]::OutputEncoding=[Text.Encoding]::UTF8`');
+      }
+    } else this.html(CC.mdInline(text), 'cl-say');
+    if (sub.broken) this.hint('윈도우 기본 PowerShell은 `|` 로 **한글**을 넘기면 `?` 로 바꿔 버려. 대신 파일 이름을 말로 알려 줘. 예) `claude -p "memo.txt 읽고 정리해줘"`');
+    return { ok: true, canon: 'claude-print', sub: sub };
+  };
+
   /* 계획서 다듬기 연습 (card.planDemo): 일부러 허점을 넣은 계획서를 내고, 말로 고치면 계획서가 바뀐다
      { match:/채팅방/, steps:[{ id, t }],
        fixes:[{ id, re:/고쳐 달라는 말/, say:'대답', drop:'단계 id' | set:{ 단계id:'새 문장' } | add:{ id, t } }],
@@ -2393,6 +2521,7 @@
   };
   TerminalSim.prototype.claudeChoose = function (low) {
     if (this.claude.pending.kind === 'resume') return this.deskPick(low);
+    if (this.claude.pending.kind === 'cli-pick') return this.cliPick(low);
     if (this.rw) return this.rwChoose(low);
     if (this.claude.pending.kind === 'sl-make') return this.slChoose(low);
     if (this.skill) return this.skChoose(low);

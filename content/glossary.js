@@ -399,5 +399,11 @@ window.GLOSSARY = {
     def: '정해진 순간마다 Claude Code가 자동으로 실행하는 명령. Claude의 판단이 아니라 무조건 실행된다.',
     analogy: '현관 센서등. 기억하지 않아도 사람이 지나가면 켜진다.',
     example: '.env 를 고치려고 하면 막기, 허락을 기다리면 알림 띄우기.'
+  },
+  pipe: {
+    term: '파이프( | )',
+    def: '앞 명령의 결과를 뒤 명령에 넘겨주는 기호.',
+    analogy: '주방에 재료를 건네주며 "이걸로 해 주세요" 하는 것.',
+    example: 'cat error.txt | claude -p "원인 알려줘"'
   }
 };

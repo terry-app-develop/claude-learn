@@ -760,5 +760,49 @@ window.MISSIONS = {
     why: '두 개가 보이면 설치 끝!',
     check: function (s) { return !!s.last && s.last.ok && ['hook-list2'].indexOf(s.last.canon) >= 0; },
     hints: { win: ['처음에 친 명령', '`/hooks`'], mac: ['처음에 친 명령', '`/hooks`'] }
+  },
+
+  /* ===== P2 CLI 활용 (7개) — card.cliDemo: 옵션 붙여 켜기, -p, | 와 > ===== */
+  'cl-name': {
+    goal: '새 대화를 **로그인** 이라는 이름표를 달고 켜 봐',
+    why: '서랍에 이름 없는 대화가 두 개나 있지? 이름이 없으면 나중에 못 찾아.',
+    check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'cli-open' && !!s.last.sub && s.last.sub.name === '로그인'; },
+    hints: { win: ['name의 첫 글자 옵션', '`claude -n 로그인`'], mac: ['name의 첫 글자 옵션', '`claude -n 로그인`'] }
+  },
+  'cl-resume': {
+    goal: '껐다가, **로그인** 대화를 이름으로 불러서 이어 켜 봐',
+    why: '먼저 /exit 로 나와야 터미널 명령을 칠 수 있어.',
+    check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'cli-open' && !!s.last.sub && s.last.sub.resumed === '로그인'; },
+    hints: { win: ['/exit 다음에 resume의 첫 글자', '`/exit` 치고 → `claude -r 로그인`'], mac: ['/exit 다음에 resume의 첫 글자', '`/exit` 치고 → `claude -r 로그인`'] }
+  },
+  'cl-mix': {
+    goal: '옵션 두 개를 같이! **채팅방** 이름표를 달고 **Plan 모드**로 켜',
+    why: '순서는 상관없어. 끄고 나서 쳐 봐.',
+    check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'cli-open' && !!s.last.sub && s.last.sub.name === '채팅방' && s.last.sub.mode === 'plan'; },
+    hints: { win: ['-n 과 --permission-mode 를 나란히', '`/exit` 치고 → `claude -n 채팅방 --permission-mode plan`'], mac: ['-n 과 --permission-mode 를 나란히', '`/exit` 치고 → `claude -n 채팅방 --permission-mode plan`'] }
+  },
+  'cl-ask': {
+    goal: '이번엔 포장! 대화창을 열지 말고 **memo.txt 를 읽고 정리해 달라고** 해',
+    why: '한글 파일은 이렇게 이름을 말로 알려 주면 안 깨져.',
+    check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'claude-print' && !!s.last.sub && s.last.sub.file === 'memo.txt'; },
+    hints: { win: ['/exit 다음에 -p 와 따옴표 질문', '`/exit` 치고 → `claude -p "memo.txt 읽고 정리해줘"`'], mac: ['/exit 다음에 -p 와 따옴표 질문', '`/exit` 치고 → `claude -p "memo.txt 읽고 정리해줘"`'] }
+  },
+  'cl-model': {
+    goal: '가벼운 질문은 가벼운 모델로. **haiku** 로 켜 봐',
+    why: '이번 대화만 바뀌고, 다음엔 원래대로 돌아와.',
+    check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'cli-open' && !!s.last.sub && /haiku/i.test(s.last.sub.model || ''); },
+    hints: { win: ['model 은 긴 이름이라 - 가 두 개', '`claude --model haiku`'], mac: ['model 은 긴 이름이라 - 가 두 개', '`claude --model haiku`'] }
+  },
+  'cl-pipe': {
+    goal: '**error.txt 내용을 넘겨서** 원인을 물어봐',
+    why: 'cat 으로 꺼내고, | 로 넘기고, claude -p 로 묻기. | 는 보통 Enter 근처 \\ 키에 있어 (Shift와 같이).',
+    check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'claude-print' && !!s.last.sub && s.last.sub.piped && !s.last.sub.broken; },
+    hints: { win: ['/exit 다음에 cat 파일 | claude -p', '`/exit` 치고 → `cat error.txt | claude -p "원인 알려줘"`'], mac: ['/exit 다음에 cat 파일 | claude -p', '`/exit` 치고 → `cat error.txt | claude -p "원인 알려줘"`'] }
+  },
+  'cl-save': {
+    goal: '마지막! 물어본 답을 **원인.md 파일로 저장**해',
+    why: '화면에 안 나와도 놀라지 마. 윈도우는 한글이 깨질 수 있는데, 그러면 연습장이 알려 주는 한 줄을 먼저 치고 다시 저장해.',
+    check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'claude-print' && !!s.last.sub && !!s.last.sub.saved && !s.last.sub.garbled && /\.md$/i.test(s.last.sub.saved); },
+    hints: { win: ['맨 뒤에 > 파일이름. 깨지면 알려 준 한 줄부터', '`[Console]::OutputEncoding=[Text.Encoding]::UTF8` 치고 → `claude -p "error.txt 원인 알려줘" > 원인.md`'], mac: ['맨 뒤에 > 파일이름', '`claude -p "error.txt 원인 알려줘" > 원인.md`'] }
   }
 };

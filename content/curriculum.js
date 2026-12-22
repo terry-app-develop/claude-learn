@@ -54,7 +54,7 @@ window.CURRICULUM = [
     id: 'p4', num: 4, emoji: '🎒', title: '초보 필수 지식', short: '필수 지식',
     tagline: '용어 때문에 막히지 않기',
     modules: [
-      { id: 'p4-vscode', title: 'VS Code vs 데스크톱 앱', status: 'locked', mins: 8, learn: '언제 뭘 쓰나 · 내장 터미널' },
+      { id: 'p4-vscode', title: 'VS Code vs 데스크톱 앱', status: 'ready', mins: 14, learn: '언제 뭘 쓰는지, 화면 읽는 법', teaser: '가짜 VS Code를 눌러 보며 고치고 저장하기' },
       { id: 'p4-git', title: 'Git = 세이브 포인트', status: 'ready', mins: 14, learn: 'commit · branch · 타임라인 애니메이션' },
       { id: 'p4-github', title: 'GitHub = 클라우드 백업', status: 'ready', mins: 14, learn: 'push · pull · clone' },
       { id: 'p4-tools', title: '설치 도구: winget · Homebrew', status: 'ready', mins: 12,
@@ -111,5 +111,6 @@ window.LEARN_PATH = [
   { id: 'p2-plugins', icon: '📦', metaphor: '캠핑 세트 한 상자', can: '남이 만든 스킬과 훅을 확인하고 한 번에 설치해' },
   { id: 'p4-errors', icon: '🩺', metaphor: '의사에게 증상 말하기', can: '빨간 글씨를 읽고 Claude에게 정확히 물어봐' },
   { id: 'p4-asking', icon: '🙋', metaphor: '택시 기사에게 목적지 말하기', can: '막혔을 때 한 번에 통하게 물어봐' },
-  { id: 'p4-vscode', icon: '🪟', metaphor: '작업실과 상담 창구', can: '코드를 직접 볼 때와 부탁할 때를 나눠 써' }
+  { id: 'p4-vscode', icon: '🪟', metaphor: '작업실과 상담 창구', can: '코드를 직접 볼 때와 부탁할 때를 나눠 써' },
+  { id: 'p4-web', icon: '🏪', metaphor: '우리 집 부엌과 진짜 가게', can: '내 컴퓨터에서만 보이는 사이트와 세상에 연 사이트를 구분해' }
 ];

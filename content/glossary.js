@@ -435,5 +435,17 @@ window.GLOSSARY = {
     def: 'Claude에게 보내는 글. 질문도, 부탁도, 붙여 넣은 에러 글도 모두 프롬프트다.',
     analogy: '택시를 타서 기사에게 하는 말. 목적지가 분명할수록 한 번에 간다.',
     example: '채팅방 화면의 보내기 버튼을 두 배로 키워 줘. 색은 그대로.'
+  },
+  vscode: {
+    term: 'VS Code',
+    def: 'Microsoft가 만든 무료 코드 편집기. 파일을 직접 열어 읽고 고친다.',
+    analogy: '연장이 다 걸려 있는 작업실.',
+    example: '왼쪽에서 파일을 골라 고치고 Ctrl+S (맥은 Cmd+S) 로 저장.'
+  },
+  extension: {
+    term: '확장(Extension)',
+    def: 'VS Code에 기능을 더해 주는 작은 프로그램. 내 컴퓨터에서 실행되니 만든 곳을 확인하고 깐다.',
+    analogy: '작업실에 새로 들이는 연장.',
+    example: 'Claude Code 확장을 깔면 VS Code 안에서 Claude와 이야기할 수 있다.'
   }
 };

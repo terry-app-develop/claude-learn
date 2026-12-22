@@ -60,6 +60,7 @@ window.PROJECT = {
     { lesson: 'p3-security', title: '🔐 비밀 지키기', desc: '.env 에 API 키, .gitignore 로 안 올리기.' },
     { lesson: 'p4-web', title: '🌐 내 컴퓨터에서 시험하고 세상에 공개', desc: 'localhost 로 서버를 시험하고, 비밀을 점검한 다음 배포하기.' },
     { lesson: 'p3-folders', title: '🗄️ 두 번째 앱은 옆 서랍에', desc: '버디챗 폴더는 그대로 두고, 환율 알림 앱을 새 폴더에서 시작하기.' },
+    { lesson: 'p3-onedrive', title: '☂️ 안전한 자리로 이사', desc: 'OneDrive 바탕화면에 있던 버디챗을 projects 폴더로 옮기고 다시 켜 보기.' },
     { lesson: 'p5-pm', title: '🏢 AI 팀으로 나눠서', desc: '00-총괄 · 01-iOS · 02-서버 세션 + docs/PLAN.md 로 인수인계.' }
   ]
 };

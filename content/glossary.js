@@ -477,5 +477,11 @@ window.GLOSSARY = {
     def: '앱 하나에 필요한 파일을 모두 모아 둔 폴더. Claude와 git은 이 폴더를 기준으로 일한다.',
     analogy: '이름표를 붙인 서랍 한 칸.',
     example: 'projects/buddy-chat, projects/fx-alert 처럼 나란히 둔다.'
+  },
+  cloudsync: {
+    term: '클라우드 동기화',
+    def: '폴더 안의 파일을 인터넷과 다른 기기에 자동으로 똑같이 맞춰 주는 기능. OneDrive, iCloud Drive가 대표. 지우는 것도 따라간다.',
+    analogy: '내 책상을 다른 집에도 똑같이 차려 주는 복사 도우미.',
+    example: '사진과 문서에는 좋지만 git으로 관리하는 코드 폴더는 밖에 둔다.'
   }
 };

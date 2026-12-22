@@ -1055,3 +1055,27 @@ details summary { cursor: pointer; }
 .nl-why { min-height: 78px; margin-top: 10px; font-size: 15.5px; }
 .nl-why p { margin: 0 0 6px; }
 .nl-go[hidden] { display: none; }
+
+/* ---- 동기화 폴더 연습 (synclab, pathcheck) ---- */
+.sy-ev { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 12px; }
+.sy-ev .seen { color: var(--ink-2); }
+.sy-ev .on { background: var(--accent-soft); color: var(--link); }
+.sy { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sy section { min-width: 0; padding: 14px 16px; border-radius: var(--r-sm); background: var(--surface-2); }
+.sy h3 { margin: 0; font-size: 16px; }
+.sy small { display: block; color: var(--ink-2); font-size: 13px; overflow-wrap: anywhere; }
+.sy-r { min-height: 118px; margin-top: 10px; font-size: 15.5px; }
+.sy-r p { margin: 0 0 8px; }
+.sy-bar { height: 7px; margin-bottom: 6px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.sy-bar i { display: block; width: 0; height: 100%; background: var(--bad); }
+.sy-why { min-height: 56px; margin-top: 12px; }
+.sy-why p { margin: 0 0 6px; }
+.sy-why .ok { color: var(--good); font-weight: 600; }
+.pc-p { margin: 8px 0 14px; padding: 12px 14px; border-radius: 10px; background: var(--surface); font: 500 16px/1.5 var(--mono); overflow-wrap: anywhere; }
+.pc-btn { display: flex; flex-wrap: wrap; gap: 8px; }
+.pc-btn .btn { background: var(--surface); }
+.pc-btn .hit:disabled { background: var(--good-soft); color: var(--good); opacity: 1; }
+.pc .pc-ok { color: var(--good); }
+.pc .pc-bad { color: var(--bad); }
+.pc summary { cursor: pointer; color: var(--link); }
+@media (max-width: 640px) { .sy { grid-template-columns: 1fr; } .sy-r { min-height: 84px; } }

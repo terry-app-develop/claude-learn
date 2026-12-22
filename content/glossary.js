@@ -393,5 +393,11 @@ window.GLOSSARY = {
     def: 'Claude에게 주는 작업 설명서. 설명 한 줄을 보고 필요할 때 Claude가 스스로 꺼내 읽는다. 내가 /이름 으로 부를 수도 있다.',
     analogy: '레시피 상자. 요리사는 평소에 카드 제목만 보다가, 주문이 들어오면 맞는 카드를 꺼내 읽는다.',
     example: '.claude/skills/buddy-copy/SKILL.md'
+  },
+  hook: {
+    term: '훅',
+    def: '정해진 순간마다 Claude Code가 자동으로 실행하는 명령. Claude의 판단이 아니라 무조건 실행된다.',
+    analogy: '현관 센서등. 기억하지 않아도 사람이 지나가면 켜진다.',
+    example: '.env 를 고치려고 하면 막기, 허락을 기다리면 알림 띄우기.'
   }
 };

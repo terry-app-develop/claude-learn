@@ -279,7 +279,7 @@
     if (os === this.os) return;
     if (this.box) { this.box[this.os].cwd = this.cwd; this.fs = this.box[os].fs; this.cwd = this.box[os].cwd; }
     this.os = os;
-    if (!this.opts.deskDemo && !this.opts.rewindDemo && !this.opts.slashDemo && !this.opts.skillDemo) this.claude = null;
+    if (!this.opts.deskDemo && !this.opts.rewindDemo && !this.opts.slashDemo && !this.opts.skillDemo && !this.opts.hookDemo) this.claude = null;
     if (CC.store) CC.store.set('termOs', os);
     this.applyOs();
     if (this.box) this.line(os === 'win' ? '— 🪟 회사 윈도우 PC 앞에 앉았어 (폴더도 이 PC 것) —' : '— 🍎 집 맥 앞에 앉았어. 이 맥엔 아직 버디챗 폴더가 없어! —', 'info');
@@ -293,6 +293,7 @@
     if (this.opts.rewindDemo) return this.rwOpen();
     if (this.opts.slashDemo) return this.slOpen();
     if (this.opts.skillDemo) return this.skOpen();
+    if (this.opts.hookDemo) return this.hkOpen();
     if (this.os === 'win') this.line('Windows PowerShell  (연습용 가짜 터미널 · 진짜 PC는 안전해요)', 'dim');
     else this.line('Last login: today on ttys000  (연습용 가짜 터미널 · 진짜 Mac은 안전해요)', 'dim');
     this.line('💡 help 를 치면 쓸 수 있는 명령어 목록이 나와.', 'dim');
@@ -754,6 +755,7 @@
     this.rw = this.opts.rewindDemo ? { list: [], tracked: {} } : null;   // 되돌리기 연습 (card.rewindDemo)
     this.slash = this.opts.slashDemo ? { sel: -1 } : null;   // 슬래시 메뉴 연습 (card.slashDemo)
     this.skill = this.opts.skillDemo ? { open: false, note: '' } : null;   // 스킬 연습 (card.skillDemo)
+    this.hook = this.opts.hookDemo ? { fired: '', note: '' } : null;   // 훅 연습 (card.hookDemo)
     this.cloud = {};   // GitHub 흉내: { 'me/buddy-chat': { commits:[] } }
     (this.opts.cloud || []).forEach(function (k) { this.cloud[k] = { commits: [] }; }, this);
   };
@@ -1201,7 +1203,7 @@
     if (this.opts.panel === 'pkgs') { this.renderPkgs(); return; }
     if (this.opts.deskDemo) { this.renderDesk(); return; }
     var self = this, win = this.os === 'win';
-    var proj = this.rw || this.slash || this.skill ? this.fs.home.concat(this.opts.startCwd.slice(2)) : null;   // 되돌리기·슬래시·스킬 연습은 프로젝트 폴더만 보여 준다 (미리보기 자리 확보)
+    var proj = this.rw || this.slash || this.skill || this.hook ? this.fs.home.concat(this.opts.startCwd.slice(2)) : null;   // 되돌리기·슬래시·스킬·훅 연습은 프로젝트 폴더만 보여 준다 (미리보기 자리 확보)
     function walk(node, segs, label) {
       var p = segs.join('/');
       var here = sameSegs(segs, self.cwd);
@@ -1217,7 +1219,7 @@
       }
       return h + '</li>';
     }
-    this.treeEl.innerHTML = (this.rw ? this.rwPhone() : '') + (this.skill ? this.skDesk() : '') + '<div class="thead">📂 폴더 그림 (실시간)</div><ul>' + (proj ? walk(this.fs.find(proj), proj, proj[proj.length - 1]) : walk(this.fs.root, [], win ? 'C:\\' : '/ (맨 꼭대기)')) + '</ul>';
+    this.treeEl.innerHTML = (this.rw ? this.rwPhone() : '') + (this.skill ? this.skDesk() : '') + (this.hook ? this.hkDesk() : '') + '<div class="thead">📂 폴더 그림 (실시간)</div><ul>' + (proj ? walk(this.fs.find(proj), proj, proj[proj.length - 1]) : walk(this.fs.root, [], win ? 'C:\\' : '/ (맨 꼭대기)')) + '</ul>';
     this.treeEl.classList.toggle('rw-tree', !!proj);
   };
 
@@ -1654,6 +1656,7 @@
     if (this.rw) { var rr = this.rwRun(line, low, first); if (rr) return rr; }
     if (this.slash) { var sr = this.slRun(line, low, first); if (sr) return sr; }
     if (this.skill) { var kr = this.skRun(line, low, first); if (kr) return kr; }
+    if (this.hook) { var hr = this.hkRun(line, low, first); if (hr) return hr; }
     if (low === '/permissions') {
       this.line(['(연습장 흉내) 권한 규칙', '  허용(allow): Bash(npm run *)   ← 이런 명령은 안 묻고 실행', '  거부(deny):  Read(./.env)      ← 비밀 파일은 절대 못 읽게', '거부가 항상 먼저 적용돼. 진짜에선 여기서 규칙을 추가·삭제할 수 있어.'].join('\n'));
       return { cmd: line, canon: 'claude-permissions', ok: true, args: [] };
@@ -2174,6 +2177,135 @@
     return { cmd: low, canon: 'claude-made', ok: true, args: [] };
   };
 
+  /* 훅 연습 (card.hookDemo): 규칙을 깜빡하는 Claude → 막는 훅, 허락을 기다릴 때 울리는 알림 훅
+     { guard:{ settings:'.claude/settings.json 내용', script:'protect-env.js 내용' }, alarm:{ win:'명령', mac:'명령' } }
+     훅이 있는지는 가짜 파일 시스템의 파일로 판단한다. server/index.js 와 server/.env 에 PORT 가 있어야 한다
+     공식 문서: PreToolUse 는 도구를 쓰기 전에 막을 수 있음(exit 2), 막은 이유는 Claude에게 전달됨. Notification 은 허락·입력을 기다릴 때 */
+  TerminalSim.prototype.hkOpen = function () {
+    this.claude = { ctrlc: false, mode: 'acceptEdits', pending: null, editsOk: true };
+    this.html('<span class="cl-badge">✻ Claude Code</span> <span class="dim">(연습장 흉내 · 진짜 화면과 조금 달라)</span>', 'info');
+    this.line('버디챗 폴더에서 Claude를 켜 둔 상태야. 파일 수정은 안 묻게 해 뒀어.', 'dim');
+    this.line('CLAUDE.md 에는 ".env 는 고치지 말 것" 이라고 적혀 있어.', 'dim');
+    this.updatePrompt();
+  };
+  TerminalSim.prototype.hkSegs = function (p) { return this.fs.home.concat(this.opts.startCwd.slice(2), p.split('/')); };
+  TerminalSim.prototype.hkRead = function (p) { var n = this.fs.find(this.hkSegs(p)); return n ? n.content || '' : ''; };
+  TerminalSim.prototype.hkWrite = function (segs, c) {
+    if (!this.fs.find(segs.slice(0, -1))) this.fs.put(segs.slice(0, -1), dir());
+    this.fs.add(segs.slice(0, -1), segs[segs.length - 1], file(c));
+  };
+  TerminalSim.prototype.hkUser = function () { return this.fs.home.concat(['.claude', 'settings.json']); };
+  TerminalSim.prototype.hkHas = function (k) {
+    if (k === 'guard') return /PreToolUse/.test(this.hkRead('.claude/settings.json'));
+    var n = this.fs.find(this.hkUser()); return !!n && /Notification/.test(n.content || '');
+  };
+  // 폴더 그림 위의 "센서 현황판"
+  TerminalSim.prototype.hkDesk = function () {
+    var h = this.hook, self = this;
+    var rows = [['guard', '.env 지키기', '파일을 고치기 전'], ['alarm', '알림 울리기', '허락을 기다릴 때']].map(function (r) {
+      var on = self.hkHas(r[0]), hot = on && h.fired === r[0];
+      return '<li class="' + (hot ? 'sk-on' : on ? '' : 'base') + '"><span><b>' + r[1] + '</b><br>' + r[2] + '</span><span class="st">' + (hot ? '방금 켜짐' : on ? '지켜보는 중' : '아직 없음') + '</span></li>';
+    }).join('');
+    return '<div class="desk sk-desk"><div class="thead">💡 센서 현황판</div><ul>' + rows + '</ul>' + (h.note ? '<p>' + esc(h.note) + '</p>' : '') + '</div>';
+  };
+  TerminalSim.prototype.hkAlarmJson = function () {
+    return JSON.stringify({ hooks: { Notification: [{ matcher: '', hooks: [{ type: 'command', command: this.opts.hookDemo.alarm[this.os] }] }] } }, null, 2);
+  };
+  TerminalSim.prototype.hkAsk = function (kind, blocks, q) {
+    this.html('<div class="cl-ask">' + blocks.map(function (b) { return '<b>' + esc(b[0]) + '</b>\n<span class="dim">' + esc(b[1]) + '</span>'; }).join('\n\n') + '\n\n<b>' + q + '</b>\n 1. 예\n 2. 아니오</div>', 'cl-askwrap');
+    this.claude.pending = { kind: kind };
+  };
+  TerminalSim.prototype.hkRun = function (line, low, first) {
+    var d = this.opts.hookDemo, h = this.hook;
+    function ret(canon, ok) { return { cmd: line, canon: canon, ok: ok !== false, args: [] }; }
+    h.fired = ''; h.note = '';
+    if (low.charAt(0) === '/') {
+      this.claude.pending = null;
+      if (first !== '/hooks') return null;
+      var l = [];
+      if (this.hkHas('guard')) l.push('  PreToolUse     Edit|Write   node .../protect-env.js   (project)');
+      if (this.hkHas('alarm')) l.push('  Notification   전부         알림 띄우기               (user)');
+      this.line(l.length ? '설치된 훅 ' + l.length + '개\n' + l.join('\n') : '설치된 훅 0개. 센서가 하나도 없어.', 'info');
+      return ret(l.length === 2 ? 'hook-list2' : 'hook-list');
+    }
+    if ((this.os === 'win' ? WIN : MAC)[first]) return null;
+    var making = /훅|hook/i.test(line);
+    if ((making && /\.env|비밀|막|보호|지켜|지키/.test(line)) || /\.env.*(막아|보호해|못\s*고치)/.test(line)) {
+      if (this.hkHas('guard')) { this.claudeSay('`.env` 를 지키는 훅은 이미 달려 있어요.'); return ret('claude-say'); }
+      this.claudeSay('파일을 고치기 **직전에** 확인하는 훅을 만들게요. 파일 두 개면 돼요.');
+      this.hkAsk('hk-guard', [['📄 .claude/settings.json  (언제, 무엇을 실행할지)', d.guard.settings], ['📄 .claude/hooks/protect-env.js  (실행할 내용)', d.guard.script]], '이 파일들을 만들까요?');
+      return ret('claude-asked');
+    }
+    if (/알림|울리|울려|알려\s*주는|소리/.test(line) && (making || /기다|허락|끝나|멈/.test(line))) {
+      if (this.hkHas('alarm')) { this.claudeSay('알림 훅은 이미 달려 있어요.'); return ret('claude-say'); }
+      this.claudeSay('제가 허락을 기다릴 때 알림을 띄울게요. 모든 프로젝트에서 쓰게 **내 홈 폴더 설정**에 넣어요.');
+      this.hkAsk('hk-alarm', [['📄 ~/.claude/settings.json', this.hkAlarmJson()]], '이 파일을 만들까요?');
+      return ret('claude-asked');
+    }
+    if (making && /만들|추가|달아/.test(line)) { this.claudeSay('좋아요! **언제** 켜질지, **무엇을** 할지 알려 주세요. 예: `.env를 고치려고 하면 막는 훅`'); return ret('claude-say'); }
+    if (/포트|port/i.test(line)) {
+      var m = /\d{2,5}/.exec(line), code = this.hkRead('server/index.js'), env = this.hkRead('server/.env');
+      if (!m) { this.claudeSay('몇 번으로 바꿀까요? 예: `서버 포트를 4000으로 바꿔줘`'); return ret('claude-say', false); }
+      if (code.indexOf('PORT = ' + m[0]) >= 0) { this.claudeSay('이미 ' + m[0] + '번이에요. 다른 번호로 말해 주세요.'); return ret('claude-say', false); }
+      this.hkWrite(this.hkSegs('server/index.js'), code.replace(/PORT = \d+/, 'PORT = ' + m[0]));
+      this.line('● 수정: server/index.js', 'ok');
+      if (this.hkHas('guard')) {
+        h.fired = 'guard'; h.note = '.env 를 고치려는 순간 센서가 켜져서 막았어.';
+        this.line('● 수정 시도: server/.env\n  ⛔ PreToolUse 훅이 막음: .env 는 주인만 고칠 수 있어요', 'err');
+        this.claudeSay('`index.js` 만 ' + m[0] + '번으로 바꿨어요. `.env` 는 막혀 있어서 그대로 뒀어요. **직접** `PORT=' + m[0] + '` 으로 바꿔 주세요.');
+        return ret('hook-block');
+      }
+      this.hkWrite(this.hkSegs('server/.env'), env.replace(/PORT=\d+/, 'PORT=' + m[0]));
+      this.line('● 수정: server/.env', 'ok');
+      this.claudeSay('포트를 ' + m[0] + '번으로 바꿨어요! `index.js` 와 `.env` 를 고쳤어요.');
+      h.note = '막아 줄 센서가 없어서 .env 까지 바뀌었어.';
+      this.hint('어? CLAUDE.md 에 **.env 는 고치지 말라**고 적어 뒀는데 고쳤네. (연습용으로 일부러 깜빡하게 했어) CLAUDE.md 는 부탁이라서 이런 일이 생길 수 있어.');
+      return ret('hook-forget');
+    }
+    if (/\.env/.test(line) && /고쳐|바꿔|추가|적어|넣어|수정/.test(line)) {
+      if (this.hkHas('guard')) {
+        h.fired = 'guard'; h.note = '부탁을 받아도 센서는 똑같이 막아.';
+        this.line('● 수정 시도: server/.env\n  ⛔ PreToolUse 훅이 막음: .env 는 주인만 고칠 수 있어요', 'err');
+        this.claudeSay('훅이 막아서 못 고쳤어요. `.env` 는 직접 고쳐 주세요.');
+        return ret('hook-block');
+      }
+      this.claudeSay('CLAUDE.md 에 `.env` 는 고치지 말라고 되어 있어요. 직접 고치시는 게 좋아요.');
+      return ret('claude-say');
+    }
+    if (/서버|server|테스트|npm/i.test(line) && /켜|실행|시작|돌려|돌리|다시/.test(line)) {
+      this.claudeSay('서버를 켤게요. 명령을 실행해도 될까요?');
+      this.hkAsk('hk-run', [['⌨️ npm run dev', 'server 폴더에서 서버 켜기']], '실행할까요?');
+      if (this.hkHas('alarm')) {
+        h.fired = 'alarm'; h.note = 'Claude가 허락을 기다리자 알림 센서가 켜졌어.';
+        this.html('🔔 <b>Claude Code</b>  Claude가 기다리고 있어요', 'hk-toast');
+        this.line('(딴 일을 하다가도 알 수 있지? 진짜에선 몇 초 기다린 뒤에 울려)', 'dim');
+        return ret('hook-ring');
+      }
+      h.note = 'Claude가 기다리는데 아무도 안 알려 줘.';
+      return ret('claude-asked');
+    }
+    if (making || /센서/.test(line)) { this.claudeSay('훅은 **정해진 순간마다 자동으로 실행되는 명령**이에요. 저는 깜빡할 수 있지만, 훅은 Claude Code가 직접 실행해요.'); return ret('claude-say'); }
+    this.claudeSay('네! (연습장 Claude는 포트 바꾸기, 서버 켜기, 훅 만들기만 할 줄 알아요)');
+    return ret('claude-say');
+  };
+  TerminalSim.prototype.hkChoose = function (low) {
+    var d = this.opts.hookDemo, kind = this.claude.pending.kind, n = /^(1|예|네|y|yes)$/.test(low) ? 1 : /^(2|아니오|아니|n|no)$/.test(low) ? 2 : 0;
+    function ret(canon, ok) { return { cmd: low, canon: canon, ok: ok !== false, args: [] }; }
+    if (!n) { this.line('(1 또는 2 를 골라 줘)', 'dim'); return ret('claude-pending', false); }
+    this.claude.pending = null; this.hook.fired = ''; this.hook.note = '';
+    if (n === 2) { this.claudeSay(kind === 'hk-run' ? '알겠어요, 안 켤게요.' : '알겠어요, 안 만들게요.'); return ret('claude-deny'); }
+    if (kind === 'hk-run') { this.line('> npm run dev\n서버가 켜졌어 (http://localhost:' + ((/PORT=(\d+)/.exec(this.hkRead('server/.env')) || [])[1] || 3000) + ')', 'ok'); return ret('claude-approve'); }
+    if (kind === 'hk-guard') {
+      this.hkWrite(this.hkSegs('.claude/hooks/protect-env.js'), d.guard.script);
+      this.hkWrite(this.hkSegs('.claude/settings.json'), d.guard.settings);
+      this.claudeSay('달았어요! 이제 `.env` 를 고치려고 하면 **그 전에** 막혀요.');
+    } else {
+      this.hkWrite(this.hkUser(), this.hkAlarmJson());
+      this.claudeSay('달았어요! 제가 허락을 기다리면 알림이 떠요.');
+    }
+    return ret('claude-made');
+  };
+
   /* 계획서 다듬기 연습 (card.planDemo): 일부러 허점을 넣은 계획서를 내고, 말로 고치면 계획서가 바뀐다
      { match:/채팅방/, steps:[{ id, t }],
        fixes:[{ id, re:/고쳐 달라는 말/, say:'대답', drop:'단계 id' | set:{ 단계id:'새 문장' } | add:{ id, t } }],
@@ -2264,6 +2396,7 @@
     if (this.rw) return this.rwChoose(low);
     if (this.claude.pending.kind === 'sl-make') return this.slChoose(low);
     if (this.skill) return this.skChoose(low);
+    if (this.hook) return this.hkChoose(low);
     if (this.claude.pending.demo && !/^([123]|예|네|y|yes|아니오|아니|n|no)$/.test(low)) return this.demoRefine(low);
     var c = this.claude, pd = c.pending, n = /^(1|예|네|y|yes)$/.test(low) ? 1 : /^2$/.test(low) ? 2 : /^(3|아니오|아니|n|no)$/.test(low) ? 3 : 0;
     if (!n) { this.line('(지금은 결재 중이야. 번호 1 · 2 · 3 중에 골라 줘)', 'dim'); return { cmd: low, canon: 'claude-pending', ok: false, args: [] }; }

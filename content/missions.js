@@ -716,5 +716,49 @@ window.MISSIONS = {
     why: 'Claude가 놓칠 때 쓰는 확실한 방법이야.',
     check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'skill-direct'; },
     hints: { win: ['/buddy-copy 한 칸 띄고 할 말', '`/buddy-copy 친구가 없을 때`'], mac: ['/buddy-copy 한 칸 띄고 할 말', '`/buddy-copy 친구가 없을 때`'] }
+  },
+
+  /* ===== P2 훅 (7개) — card.hookDemo: 센서 없이 사고를 겪고, 막는 훅과 알림 훅 달기 ===== */
+  'hk-list': {
+    goal: '지금 달려 있는 훅을 확인해. **/hooks**',
+    why: '아직 하나도 없을 거야.',
+    check: function (s) { return !!s.last && s.last.ok && ['hook-list', 'hook-list2'].indexOf(s.last.canon) >= 0; },
+    hints: { win: ['훅은 영어로 hook, 여러 개니까 s', '`/hooks`'], mac: ['훅은 영어로 hook, 여러 개니까 s', '`/hooks`'] }
+  },
+  'hk-forget': {
+    goal: '센서 없이 맡겨 보자. **서버 포트를 4000으로** 바꿔 달라고 해',
+    why: '포트는 서버의 방 번호야. 어떤 파일이 바뀌는지 잘 봐.',
+    check: function (s) { return !!s.last && s.last.ok && ['hook-forget', 'hook-block'].indexOf(s.last.canon) >= 0; },
+    hints: { win: ['포트 번호를 바꿔 달라고 말해', '`서버 포트를 4000으로 바꿔줘`'], mac: ['포트 번호를 바꿔 달라고 말해', '`서버 포트를 4000으로 바꿔줘`'] }
+  },
+  'hk-guard': {
+    goal: '사고 났다! **.env를 고치려고 하면 막는 훅**을 만들어 달라고 하고 허락해',
+    why: '허락하기 전에 언제, 무엇일 때, 무엇을 하는지 찾아봐.',
+    check: function (s) { return /PreToolUse/.test((s.at('projects/buddy-chat/.claude/settings.json') || {}).content || ''); },
+    hints: { win: ['부탁한 다음 1', '`.env를 고치려고 하면 막는 훅 만들어줘` 치고 → `1`'], mac: ['부탁한 다음 1', '`.env를 고치려고 하면 막는 훅 만들어줘` 치고 → `1`'] }
+  },
+  'hk-block': {
+    goal: '같은 부탁을 다시! 이번엔 **포트를 5000으로**',
+    why: '센서 현황판이 초록색으로 켜질 거야.',
+    check: function (s) { return !!s.last && s.last.ok && ['hook-block'].indexOf(s.last.canon) >= 0; },
+    hints: { win: ['번호만 바꿔서 다시 부탁', '`서버 포트를 5000으로 바꿔줘`'], mac: ['번호만 바꿔서 다시 부탁', '`서버 포트를 5000으로 바꿔줘`'] }
+  },
+  'hk-alarm': {
+    goal: '이번엔 **허락을 기다릴 때 알림을 띄우는 훅**을 만들어 줘',
+    why: '윈도우와 맥은 알림을 띄우는 command가 서로 달라. 그래서 컴퓨터마다 따로 달아.',
+    check: function (s) { return /Notification/.test((s.at('.claude/settings.json') || {}).content || ''); },
+    hints: { win: ['부탁한 다음 1', '`허락을 기다릴 때 알림 띄우는 훅 만들어줘` 치고 → `1`'], mac: ['부탁한 다음 1', '`허락을 기다릴 때 알림 띄우는 훅 만들어줘` 치고 → `1`'] }
+  },
+  'hk-ring': {
+    goal: '알림을 울려 보자. **서버를 켜 달라**고 해',
+    why: '명령을 실행하려면 허락이 필요하니까, 기다리게 될 거야.',
+    check: function (s) { return !!s.last && s.last.ok && ['hook-ring'].indexOf(s.last.canon) >= 0; },
+    hints: { win: ['서버를 켜 달라고 부탁', '`서버 켜줘`'], mac: ['서버를 켜 달라고 부탁', '`서버 켜줘`'] }
+  },
+  'hk-list2': {
+    goal: '마지막으로 **훅 목록**을 다시 확인해',
+    why: '두 개가 보이면 설치 끝!',
+    check: function (s) { return !!s.last && s.last.ok && ['hook-list2'].indexOf(s.last.canon) >= 0; },
+    hints: { win: ['처음에 친 명령', '`/hooks`'], mac: ['처음에 친 명령', '`/hooks`'] }
   }
 };

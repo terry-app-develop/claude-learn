@@ -33,7 +33,7 @@ window.CURRICULUM = [
         teaser: '마크다운 실습장 · 버디챗 CLAUDE.md 완성본' },
       { id: 'p2-cli', title: 'CLI 활용', status: 'locked', mins: 8, learn: 'claude 명령의 옵션들' },
       { id: 'p2-skills', title: '스킬', status: 'ready', mins: 14, learn: 'Claude가 알아서 꺼내 보는 설명서 만들기', teaser: '잠자는 스킬 깨우기 · 수상한 스킬 찾기' },
-      { id: 'p2-hooks', title: '훅', status: 'locked', mins: 8, learn: '"~할 때마다 자동으로" 규칙' },
+      { id: 'p2-hooks', title: '훅', status: 'ready', mins: 15, learn: '"~할 때마다 자동으로" 실행되는 센서 달기', teaser: '.env 지키는 센서 · 기다리면 울리는 알림' },
       { id: 'p2-mcp', title: 'MCP', status: 'locked', mins: 8, learn: 'Claude에 외부 서비스 연결하는 플러그' },
       { id: 'p2-subagents', title: '서브에이전트', status: 'locked', mins: 8, learn: '잠깐 쓰는 외주 직원' },
       { id: 'p2-plugins', title: '플러그인', status: 'locked', mins: 8, learn: '스킬·훅·에이전트를 한 상자에' }
@@ -104,5 +104,6 @@ window.LEARN_PATH = [
   { id: 'p2-rewind', icon: '📸', metaphor: '방 꾸미기 전에 사진 찍기', can: 'Claude가 고친 걸 방금 전으로 되돌려' },
   { id: 'p2-slash', icon: '🎛️', metaphor: '리모컨 단축 버튼', can: '자주 쓰는 명령을 / 하나로 부르고, 내 명령도 만들어' },
   { id: 'p2-skills', icon: '📖', metaphor: '요리 레시피 카드', can: 'Claude가 필요할 때 알아서 꺼내 보는 설명서를 만들어' },
-  { id: 'p2-hooks', icon: '💡', metaphor: '현관 센서등', can: '"~할 때마다 자동으로" 를 만들어' }
+  { id: 'p2-hooks', icon: '💡', metaphor: '현관 센서등', can: '"~할 때마다 자동으로" 를 만들어' },
+  { id: 'p2-cli', icon: '🍜', metaphor: '곱빼기, 덜 맵게 주문하기', can: 'claude 명령에 옵션을 붙여 원하는 대로 켜' }
 ];

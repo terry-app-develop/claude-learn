@@ -66,6 +66,7 @@ window.PROJECT = {
     { lesson: 'p5-concepts', title: '⚖️ 몇 명이 필요할까', desc: '방 하나로 시작하고, 조사는 서브에이전트에게, 정한 건 docs/PLAN.md 에.' },
     { lesson: 'p5-sidebar', title: '🏷️ 방마다 명패 달기', desc: '"버디챗 로그인 화면"처럼 이름을 붙이고, 폴더별로 묶고, 끝난 방은 보관하기.' },
     { lesson: 'p5-pm', title: '🏢 총괄 방 두고 일 나누기', desc: '00-총괄이 계획을 쓰고, 01-알림서버가 만들고, 99-리뷰가 보고, docs/HANDOFF.md 로 이어받기.' },
-    { lesson: 'p5-reels', title: '🔎 영상에서 본 것 옮기기', desc: '공식 문서에 있는지 확인하고, 부탁 한 줄로 작게 해 보고, 쓸모 있으면 규칙으로 남기기.' }
+    { lesson: 'p5-reels', title: '🔎 영상에서 본 것 옮기기', desc: '공식 문서에 있는지 확인하고, 부탁 한 줄로 작게 해 보고, 쓸모 있으면 규칙으로 남기기.' },
+    { lesson: 'p5-simulator', title: '🏗️ 친구 추가 기능 나눠 만들기', desc: '조사는 외주, 계획은 총괄, 만들기는 작업 방, 검토는 새 방. 오래 지킬 약속은 CLAUDE.md 에.' }
   ]
 };

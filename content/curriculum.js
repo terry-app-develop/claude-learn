@@ -45,7 +45,7 @@ window.CURRICULUM = [
     modules: [
       { id: 'p3-folders', title: '프로젝트 폴더 규칙', status: 'ready', mins: 15, learn: '앱 하나에 폴더 하나, 이름은 쉽게', teaser: '폴더 이름을 직접 지어 보고 바로 검사받기' },
       { id: 'p3-onedrive', title: 'OneDrive 함정', status: 'ready', mins: 14, learn: '코드를 자동 동기화 폴더 밖에 두는 이유', teaser: '내 폴더 주소를 붙여 넣고 안전한지 검사하기' },
-      { id: 'p3-claudemd', title: 'CLAUDE.md 템플릿', status: 'locked', mins: 6, learn: '복붙해서 바로 쓰는 템플릿' },
+      { id: 'p3-claudemd', title: 'CLAUDE.md 템플릿', status: 'ready', mins: 14, learn: '칸만 채우면 완성되는 내 앱 안내문', teaser: '네 앱의 CLAUDE.md를 만들어 복사해 가기' },
       { id: 'p3-security', title: '보안 체크리스트', status: 'ready', mins: 15, learn: 'API 키 · .env · .gitignore · 승인 버튼 읽는 법', teaser: '가장 중요한 모듈!' },
       { id: 'p3-recommend', title: 'iOS 바이브코더 추천 도구', status: 'locked', mins: 6, learn: '공식 문서로 확인된 것만' }
     ]
@@ -115,5 +115,6 @@ window.LEARN_PATH = [
   { id: 'p4-web', icon: '🏪', metaphor: '우리 집 부엌과 진짜 가게', can: '내 컴퓨터에서만 보이는 사이트와 세상에 연 사이트를 구분해' },
   { id: 'p3-folders', icon: '🗄️', metaphor: '이름표 붙인 서랍장', can: '프로젝트마다 폴더를 깔끔하게 나눠' },
   { id: 'p3-onedrive', icon: '☂️', metaphor: '너무 부지런한 복사 도우미', can: '프로젝트를 안전한 자리에 둬' },
-  { id: 'p3-claudemd', icon: '📋', metaphor: '신입사원 업무 매뉴얼 양식', can: '새 프로젝트마다 CLAUDE.md를 금방 채워' }
+  { id: 'p3-claudemd', icon: '📋', metaphor: '냉장고에 붙인 쪽지', can: '새 프로젝트마다 CLAUDE.md를 금방 채워' },
+  { id: 'p3-recommend', icon: '🧰', metaphor: '처음 사는 공구 세트', can: '아이폰 앱을 만들 때 쓸 도구를 골라' }
 ];

@@ -63,7 +63,7 @@ window.CURRICULUM = [
       { id: 'p4-node', title: 'Node · npm · 패키지', status: 'ready', mins: 12,
         learn: 'Node.js가 뭐고 왜 필요해? · npm install · package.json · node_modules · npm run dev',
         teaser: '받은 프로젝트 켜기: 에러 → npm install → 성공' },
-      { id: 'p4-web', title: 'localhost와 배포', status: 'locked', mins: 6, learn: '내 컴퓨터 안의 웹사이트 vs 세상에 공개' },
+      { id: 'p4-web', title: 'localhost와 배포', status: 'ready', mins: 15, learn: '나만 보는 사이트와 모두가 보는 사이트', teaser: '서버를 켜고, 친구 폰에서도 열리게 배포해 보기' },
       { id: 'p4-errors', title: '에러 메시지 읽기', status: 'ready', mins: 14, learn: '빨간 글씨에서 볼 줄만 골라 읽기', teaser: '고장 난 서버를 에러만 읽고 고치기' },
       { id: 'p4-asking', title: 'Claude에게 질문 잘하기', status: 'ready', mins: 14, learn: '한 번에 통하는 부탁 쓰기', teaser: '부탁을 직접 써서 택시를 목적지까지 보내기' }
     ]
@@ -112,5 +112,6 @@ window.LEARN_PATH = [
   { id: 'p4-errors', icon: '🩺', metaphor: '의사에게 증상 말하기', can: '빨간 글씨를 읽고 Claude에게 정확히 물어봐' },
   { id: 'p4-asking', icon: '🙋', metaphor: '택시 기사에게 목적지 말하기', can: '막혔을 때 한 번에 통하게 물어봐' },
   { id: 'p4-vscode', icon: '🪟', metaphor: '작업실과 상담 창구', can: '코드를 직접 볼 때와 부탁할 때를 나눠 써' },
-  { id: 'p4-web', icon: '🏪', metaphor: '우리 집 부엌과 진짜 가게', can: '내 컴퓨터에서만 보이는 사이트와 세상에 연 사이트를 구분해' }
+  { id: 'p4-web', icon: '🏪', metaphor: '우리 집 부엌과 진짜 가게', can: '내 컴퓨터에서만 보이는 사이트와 세상에 연 사이트를 구분해' },
+  { id: 'p3-folders', icon: '🗄️', metaphor: '이름표 붙인 서랍장', can: '프로젝트마다 폴더를 깔끔하게 나눠' }
 ];

@@ -1007,3 +1007,31 @@ details summary { cursor: pointer; }
   .vs-body textarea, .vs-chat textarea { font-size: 16px; }
   .vs-gut { font-size: 16px; padding: 0 6px 0 8px; }
 }
+
+/* ---- localhost와 배포 연습판 (weblab) ---- */
+.wl { display: grid; grid-template-columns: 210px 1fr; gap: 12px; margin-top: 12px; }
+.wl section { padding: 14px 16px; border-radius: var(--r-sm); background: var(--surface-2); min-width: 0; }
+.wl h3 { margin: 0 0 8px; font-size: 16px; }
+.wl-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 14.5px; min-height: 26px; }
+.wl-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--ink-3); }
+.wl-dot.on { background: var(--good); }
+.wl-pc .btn { display: block; width: 100%; margin-bottom: 8px; background: var(--surface); }
+.wl-pc .btn:disabled { background: transparent; }
+.wl-ver { margin: 12px 0 0; font-size: 14px; }
+.wl-ver dt { color: var(--ink-2); }
+.wl-ver dd { margin: 0 0 6px; font-weight: 600; }
+.wl-bar { display: flex; gap: 8px; margin: 12px 0 8px; }
+.wl-bar input { flex: 1; min-width: 0; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; }
+.wl-bar input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.wl-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.wl-chips button { padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+.wl-page { display: grid; place-items: center; min-height: 170px; margin: 12px auto 0; padding: 16px; border-radius: var(--r-sm); background: var(--surface); border: 1px solid var(--line); text-align: center; }
+.wl-page.phone { max-width: 210px; min-height: 230px; border-width: 5px; border-radius: 26px; }
+.wl-empty { margin: 0; color: var(--ink-2); font-size: 15px; }
+.wl-site b { font-size: 22px; }
+.wl-site p { margin: 6px 0; }
+.wl-site small, .wl-fail small { color: var(--ink-2); font-size: 13px; overflow-wrap: anywhere; }
+.wl-site.v2 b { color: var(--good); }
+.wl-fail b { display: block; color: var(--bad); }
+.wl-fail p { margin: 8px 0 0; font-size: 15px; }
+@media (max-width: 640px) { .wl { grid-template-columns: 1fr; } .wl-pc .btn { display: inline-block; width: auto; margin-right: 4px; } .wl-ver { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin-top: 4px; } .wl-ver dd { margin: 0; } }

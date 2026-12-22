@@ -269,7 +269,7 @@
     if (os === this.os) return;
     if (this.box) { this.box[this.os].cwd = this.cwd; this.fs = this.box[os].fs; this.cwd = this.box[os].cwd; }
     this.os = os;
-    if (!this.opts.deskDemo) this.claude = null;
+    if (!this.opts.deskDemo && !this.opts.rewindDemo) this.claude = null;
     if (CC.store) CC.store.set('termOs', os);
     this.applyOs();
     if (this.box) this.line(os === 'win' ? '— 🪟 회사 윈도우 PC 앞에 앉았어 (폴더도 이 PC 것) —' : '— 🍎 집 맥 앞에 앉았어. 이 맥엔 아직 버디챗 폴더가 없어! —', 'info');
@@ -280,6 +280,7 @@
 
   TerminalSim.prototype.welcome = function () {
     if (this.opts.deskDemo) return this.deskOpen();
+    if (this.opts.rewindDemo) return this.rwOpen();
     if (this.os === 'win') this.line('Windows PowerShell  (연습용 가짜 터미널 · 진짜 PC는 안전해요)', 'dim');
     else this.line('Last login: today on ttys000  (연습용 가짜 터미널 · 진짜 Mac은 안전해요)', 'dim');
     this.line('💡 help 를 치면 쓸 수 있는 명령어 목록이 나와.', 'dim');
@@ -320,6 +321,13 @@
       e.preventDefault();
       if (this.claude) { this.claudeCtrlC(); return; }
       this.html('<span class="p">' + esc(this.promptText()) + '</span>' + esc(inp.value) + '^C', 'cmd'); inp.value = '';
+    }
+    else if (e.key === 'Escape' && this.claude && this.rw) {
+      // 진짜처럼: 입력칸이 비었을 때 Esc 두 번 = 되감기 메뉴, 글자가 있으면 지우기만
+      e.preventDefault();
+      var twice = this.escAt && Date.now() - this.escAt < 900;
+      this.escAt = twice ? 0 : Date.now();
+      if (twice) { if (inp.value) inp.value = ''; else this.run('/rewind'); }
     }
     else if (e.key === 'l' && e.ctrlKey) { e.preventDefault(); this.out.innerHTML = ''; }
   };
@@ -730,6 +738,7 @@
     }
     this.planFixed = {}; this.planShown = 0;   // 계획서 다듬기 연습 (card.planDemo)
     this.desk = this.opts.deskDemo ? { talk: this.opts.deskDemo.talk.map(function (x) { return { e: x.e, t: x.t, n: x.n }; }), memo: 'full', name: this.opts.deskDemo.name, saved: [] } : null;   // 대화 정리 연습 (card.deskDemo)
+    this.rw = this.opts.rewindDemo ? { list: [], tracked: {} } : null;   // 되돌리기 연습 (card.rewindDemo)
     this.cloud = {};   // GitHub 흉내: { 'me/buddy-chat': { commits:[] } }
     (this.opts.cloud || []).forEach(function (k) { this.cloud[k] = { commits: [] }; }, this);
   };
@@ -1177,6 +1186,7 @@
     if (this.opts.panel === 'pkgs') { this.renderPkgs(); return; }
     if (this.opts.deskDemo) { this.renderDesk(); return; }
     var self = this, win = this.os === 'win';
+    var proj = this.rw ? this.fs.home.concat(this.opts.startCwd.slice(2)) : null;   // 되돌리기 연습은 프로젝트 폴더만 보여 준다 (미리보기 자리 확보)
     function walk(node, segs, label) {
       var p = segs.join('/');
       var here = sameSegs(segs, self.cwd);
@@ -1187,11 +1197,13 @@
           var da = node.children[a].type === 'dir', db = node.children[b].type === 'dir';
           return da === db ? a.localeCompare(b) : (da ? -1 : 1);
         });
+        if (proj) ks = ks.filter(function (k) { return k !== '.git'; });
         if (ks.length) h += '<ul>' + ks.map(function (k) { return walk(node.children[k], segs.concat(k), k); }).join('') + '</ul>';
       }
       return h + '</li>';
     }
-    this.treeEl.innerHTML = '<div class="thead">📂 폴더 그림 (실시간)</div><ul>' + walk(this.fs.root, [], win ? 'C:\\' : '/ (맨 꼭대기)') + '</ul>';
+    this.treeEl.innerHTML = (this.rw ? this.rwPhone() : '') + '<div class="thead">📂 폴더 그림 (실시간)</div><ul>' + (proj ? walk(this.fs.find(proj), proj, proj[proj.length - 1]) : walk(this.fs.root, [], win ? 'C:\\' : '/ (맨 꼭대기)')) + '</ul>';
+    this.treeEl.classList.toggle('rw-tree', !!proj);
   };
 
   /* ---------------- 미션 ---------------- */
@@ -1221,7 +1233,7 @@
     if (!this.missions.length || this.mIdx >= this.missions.length) return;
     var self = this, cur = this.missions[this.mIdx];
     var s = {
-      fs: this.fs, cwd: this.cwd, last: this.last, os: this.os, git: this.gitInfo(), cloud: this.cloudCount(), plan: { shown: this.planShown, fixed: this.planFixed, left: this.planLeft() }, desk: this.desk, claude: !!this.claude, claudeMode: this.claude ? this.claude.mode : null, pkg: this.pkg[this.os], home: this.fs.home,
+      fs: this.fs, cwd: this.cwd, last: this.last, os: this.os, git: this.gitInfo(), cloud: this.cloudCount(), plan: { shown: this.planShown, fixed: this.planFixed, left: this.planLeft() }, desk: this.desk, rw: this.rw, claude: !!this.claude, claudeMode: this.claude ? this.claude.mode : null, pkg: this.pkg[this.os], home: this.fs.home,
       cwdIs: function (segs) { var c = self.fs.canon(segs); return !!c && sameSegs(c, self.cwd); },
       at: function (p) { return self.fs.find(self.fs.home.concat(p.split('/'))); },  // 홈 기준 경로로 찾기
       inHome: function (p) { return s.cwdIs(self.fs.home.concat(p ? p.split('/') : [])); }
@@ -1596,6 +1608,7 @@
     }
     this.claude = { ctrlc: false, mode: mode, pending: null, editsOk: false };
     if (this.desk && a !== '-c' && a !== '--continue') this.deskFresh();
+    if (this.rw) { this.claude.editsOk = true; if (a !== '-c' && a !== '--continue') this.rw = { list: [], tracked: {} }; }
     this.html('<span class="cl-badge">✻ Claude Code</span> <span class="dim">(연습장 흉내 · 진짜 화면과 조금 달라)</span>', 'info');
     this.line('작업 폴더: ' + this.herePath(), 'dim');
     if (a === '-c' || a === '--continue') this.line('↺ 이 폴더의 가장 최근 대화를 이어서 시작했어.', 'info');
@@ -1623,6 +1636,7 @@
     var low = line.toLowerCase(), first = low.split(/\s+/)[0];
     if (this.claude.pending && low.charAt(0) !== '/') return this.claudeChoose(low);
     if (this.desk) { var dr = this.deskRun(line, low, first); if (dr) return dr; }
+    if (this.rw) { var rr = this.rwRun(line, low, first); if (rr) return rr; }
     if (low === '/permissions') {
       this.line(['(연습장 흉내) 권한 규칙', '  허용(allow): Bash(npm run *)   ← 이런 명령은 안 묻고 실행', '  거부(deny):  Read(./.env)      ← 비밀 파일은 절대 못 읽게', '거부가 항상 먼저 적용돼. 진짜에선 여기서 규칙을 추가·삭제할 수 있어.'].join('\n'));
       return { cmd: line, canon: 'claude-permissions', ok: true, args: [] };
@@ -1797,6 +1811,123 @@
     return { cmd: low, canon: 'claude-resumed', ok: true, args: [] };
   };
 
+  /* 되돌리기 연습 (card.rewindDemo): 말을 걸 때마다 체크포인트가 생기고 /rewind 로 돌아간다. card.git 과 같이 쓰면 "/rewind로 못 살리는 파일"을 git으로 살리는 데까지 연습
+     { edits:[{ re, p:'파일', c:'바뀐 내용', say }]  (편집 도구 = 추적됨),
+       cmds:[{ re, p:'지울 파일', win:'명령', mac:'명령', ask, say }] (터미널 명령 = 추적 안 됨),
+       screen:{ p:'파일', looks:[{ re, cls:'mess'|'green' }] } (앱 미리보기) }
+     rw = { list:[{ t:부탁, snap:{파일:내용|null} }], tracked:{ 편집 도구로 고친 파일 } } */
+  TerminalSim.prototype.rwOpen = function () {
+    this.claude = { ctrlc: false, mode: 'default', pending: null, editsOk: true };
+    this.html('<span class="cl-badge">✻ Claude Code</span> <span class="dim">(연습장 흉내 · 진짜 화면과 조금 달라)</span>', 'info');
+    this.line('버디챗 폴더에서 Claude를 켜 둔 상태야. 파일 수정은 안 묻게 해 뒀어.', 'dim');
+    this.line('쓸 수 있는 명령은 /help', 'dim');
+    this.updatePrompt();
+  };
+  TerminalSim.prototype.rwAt = function (p) { return this.cwd.concat(p.split('/')); };
+  TerminalSim.prototype.rwRead = function (p) { var n = this.fs.find(this.rwAt(p)); return n ? n.content : null; };
+  TerminalSim.prototype.rwWrite = function (p, c) {
+    var segs = this.rwAt(p), par = segs.slice(0, -1), base = segs[segs.length - 1], old = this.fs.find(segs);
+    if (c == null) { if (old) this.fs.remove(par, base); return; }
+    if (old) { old.content = c; this.fs.emit(); } else { if (!this.fs.find(par)) this.fs.put(par, dir()); this.fs.add(par, base, file(c)); }
+  };
+  TerminalSim.prototype.rwPhone = function () {
+    var sc = this.opts.rewindDemo.screen, n = this.fs.find(this.fs.home.concat(this.opts.startCwd.slice(2), sc.p.split('/'))), c = n ? n.content : '';
+    var hit = sc.looks.filter(function (l) { return l.re.test(c); })[0], cls = hit ? hit.cls : 'plain', mess = cls === 'mess';
+    return '<div class="rw-wrap"><div class="thead">📱 앱 미리보기</div><div class="rw-phone ' + cls + '" role="img" aria-label="로그인 화면: ' + (mess ? '어수선하게 바뀜' : cls === 'green' ? '버튼만 초록색' : '원래 모습') + '"><b>' + (mess ? '🎉버디챗🎉' : '버디챗') + '</b><i>아이디</i><i>비밀번호</i>' +
+      (mess ? '<u>로그인!!</u><u>이벤트</u><u>친구 초대</u>' : '<u>로그인</u>') + '</div></div>';
+  };
+  TerminalSim.prototype.rwSnap = function () {
+    var self = this, d = this.opts.rewindDemo, out = {};
+    d.edits.concat(d.cmds).forEach(function (x) { out[x.p] = self.rwRead(x.p); });
+    return out;
+  };
+  // k번째 부탁 직전과 비교해서 달라진 "추적된" 파일들 (now=true 면 지금과, 아니면 다음 부탁 직전과 비교)
+  TerminalSim.prototype.rwDiff = function (k, now) {
+    var r = this.rw, a = r.list[k].snap, b = !now && r.list[k + 1] ? r.list[k + 1].snap : this.rwSnap();
+    return Object.keys(r.tracked).filter(function (p) { return a[p] !== b[p]; });
+  };
+  TerminalSim.prototype.rwRun = function (line, low, first) {
+    var self = this, d = this.opts.rewindDemo, r = this.rw;
+    function ret(canon, ok) { return { cmd: line, canon: canon, ok: ok !== false, args: [] }; }
+    if (low.charAt(0) === '/') this.claude.pending = null;
+    if (low === '/help') {
+      this.line(['/rewind       되감기 메뉴 열기 (/undo 도 같아)', 'Esc 두 번     입력칸이 비었을 때, 같은 메뉴', '/exit         Claude Code 끝내기', 'claude -c     (끝낸 뒤) 하던 대화 이어서 켜기'].join('\n'));
+      return ret('claude-help');
+    }
+    if (first === '/rewind' || first === '/undo' || first === '/checkpoint') {
+      if (!r.list.length) { this.line('(아직 돌아갈 곳이 없어. Claude에게 뭔가 부탁하면 저장점이 생겨)', 'dim'); return ret('claude-rw-empty', false); }
+      this.html('<div class="cl-ask"><b>⏪ 어느 부탁 직전으로 돌아갈까요?</b>\n' + r.list.map(function (x, i) {
+        var n = self.rwDiff(i).length;
+        return ' ' + (i + 1) + '. ' + esc(x.t) + '  <span class="dim">' + (n ? '파일 ' + n + '개 바뀜' : '바뀐 파일 없음') + '</span>';
+      }).join('\n') + '</div>', 'cl-askwrap');
+      this.line('(번호를 쳐. 진짜에선 화살표로 골라)', 'dim');
+      this.claude.pending = { kind: 'rw-list' };
+      return ret('claude-rw-open');
+    }
+    if (low.charAt(0) === '/' || low.charAt(0) === '!') return null;
+    if ((this.os === 'win' ? WIN : MAC)[first]) return null;
+    r.list.push({ t: line, snap: this.rwSnap() });
+    if (/되돌려|취소해|원래대로/.test(line)) {
+      r.list.pop();
+      this.claudeSay('말로 부탁해도 되돌려 볼 수 있어요. 오늘은 **확실한 방법**인 `/rewind` 를 연습해 봐요.');
+      return ret('claude-say', false);
+    }
+    var cm = d.cmds.filter(function (x) { return x.re.test(line); })[0], e = d.edits.filter(function (x) { return x.re.test(line); })[0];
+    if (cm) {
+      if (this.rwRead(cm.p) == null) { this.claudeSay('정리할 파일이 더 없어요.'); return ret('claude-say'); }
+      this.claudeSay(cm.ask);
+      this.html('<div class="cl-ask"><b>이 터미널 명령을 실행할까요?</b>\n <code>' + esc(cm[this.os]) + '</code>\n 1. 예\n 2. 아니오</div>', 'cl-askwrap');
+      this.claude.pending = { kind: 'rw-cmd', cm: cm };
+      return ret('claude-asked');
+    }
+    if (e) {
+      this.rwWrite(e.p, e.c); r.tracked[e.p] = true;
+      this.claudeSay(e.say);
+      return ret('claude-edit');
+    }
+    this.claudeSay('이번 연습에서는 **로그인 화면**과 **파일 정리**만 도와줄 수 있어요.');
+    return ret('claude-say');
+  };
+  TerminalSim.prototype.rwChoose = function (low) {
+    var self = this, c = this.claude, pd = c.pending, r = this.rw, n = /^(예|네|y|yes)$/.test(low) ? 1 : /^(아니오|아니|n|no)$/.test(low) ? 2 : parseInt(low, 10);
+    function ret(canon, ok) { return { cmd: low, canon: canon, ok: ok !== false, args: [] }; }
+    function again() { self.line('(목록에 있는 번호를 골라 줘)', 'dim'); return ret('claude-pending', false); }
+    if (pd.kind === 'rw-cmd') {
+      if (n !== 1 && n !== 2) return again();
+      c.pending = null;
+      if (n === 2) { this.claudeSay('알겠어요, 실행하지 않을게요.'); this.hint('실제라면 잘 막은 거야! 이번엔 **사고를 겪어 보는 연습**이니까, 다시 부탁하고 `1` 로 허락해 봐.'); return ret('claude-deny'); }
+      this.rwWrite(pd.cm.p, null);
+      this.claudeSay(pd.cm.say);
+      return ret('claude-cmd-ran');
+    }
+    if (pd.kind === 'rw-list') {
+      if (!r.list[n - 1]) return again();
+      var code = this.rwDiff(n - 1, true).length > 0;
+      var acts = (code ? [['both', '코드와 대화 둘 다 되돌리기']] : []).concat([['conv', '대화만 되돌리기']], code ? [['code', '코드만 되돌리기']] : [], [['sum', '여기부터 요약하기'], ['sum', '여기까지 요약하기'], ['none', '그만두기']]);
+      this.html('<div class="cl-ask"><b>「' + esc(r.list[n - 1].t) + '」 직전으로</b>\n' + acts.map(function (a, i) { return ' ' + (i + 1) + '. ' + a[1]; }).join('\n') + '</div>', 'cl-askwrap');
+      if (!code) this.line('(되돌릴 파일이 없어서 "코드 되돌리기"가 메뉴에 없어)', 'dim');
+      c.pending = { kind: 'rw-act', k: n - 1, acts: acts };
+      return ret(code ? 'claude-rw-pick' : 'claude-rw-nocode');
+    }
+    var act = pd.acts[n - 1];
+    if (!act) return again();
+    c.pending = null;
+    if (act[0] === 'none') { this.line('(아무것도 안 바꿨어)', 'dim'); return ret('claude-rw-none'); }
+    if (act[0] === 'sum') { this.line('(연습장에선 생략. 대화 정리 레슨의 /compact 를 대화 일부에만 하는 기능이야)', 'dim'); return ret('claude-rw-none'); }
+    var cp = r.list[pd.k], files = this.rwDiff(pd.k, true);
+    if (act[0] !== 'conv') {
+      files.forEach(function (p) { self.rwWrite(p, cp.snap[p]); });
+      this.line('(⏪ 파일 ' + files.length + '개를 「' + cp.t + '」 직전 모습으로 되돌렸어)', 'info');
+    }
+    if (act[0] !== 'code') {
+      r.list = r.list.slice(0, pd.k);
+      this.line('(⏪ 대화도 그때로 돌아갔어. 그때 한 부탁이 입력칸에 다시 들어왔으니 고쳐서 보내면 돼)', 'info');
+      this.input.value = cp.t;
+      if (act[0] === 'conv' && files.length) this.hint('대화만 되돌려서 **화면은 바뀐 그대로**야. 다시 해 보려면 `↺ 처음 상태로` 버튼을 눌러.');
+    } else this.line('(대화는 그대로야. Claude는 뭘 했었는지 계속 기억해)', 'dim');
+    return ret('claude-rewound-' + act[0]);
+  };
+
   /* 계획서 다듬기 연습 (card.planDemo): 일부러 허점을 넣은 계획서를 내고, 말로 고치면 계획서가 바뀐다
      { match:/채팅방/, steps:[{ id, t }],
        fixes:[{ id, re:/고쳐 달라는 말/, say:'대답', drop:'단계 id' | set:{ 단계id:'새 문장' } | add:{ id, t } }],
@@ -1884,6 +2015,7 @@
   };
   TerminalSim.prototype.claudeChoose = function (low) {
     if (this.claude.pending.kind === 'resume') return this.deskPick(low);
+    if (this.rw) return this.rwChoose(low);
     if (this.claude.pending.demo && !/^([123]|예|네|y|yes|아니오|아니|n|no)$/.test(low)) return this.demoRefine(low);
     var c = this.claude, pd = c.pending, n = /^(1|예|네|y|yes)$/.test(low) ? 1 : /^2$/.test(low) ? 2 : /^(3|아니오|아니|n|no)$/.test(low) ? 3 : 0;
     if (!n) { this.line('(지금은 결재 중이야. 번호 1 · 2 · 3 중에 골라 줘)', 'dim'); return { cmd: low, canon: 'claude-pending', ok: false, args: [] }; }

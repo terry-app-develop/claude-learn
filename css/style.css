@@ -861,3 +861,19 @@ details summary { cursor: pointer; }
 .desk-saved { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 13px; display: grid; gap: 4px; }
 .desk-saved span { color: var(--ink); font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .desk-bar i { transition: none; } }
+
+/* 되돌리기 연습: 미리보기와 폴더가 한눈에 */
+.tree.rw-tree { max-height: none; }
+/* 되돌리기 연습: 폴더 그림 위에 보이는 앱 미리보기 (mess = 일부러 못생기게) */
+.rw-wrap { margin-bottom: 14px; }
+.rw-phone { width: 148px; margin: 0 auto; padding: 18px 14px 16px; border: 5px solid #1d1d1f; border-radius: 22px; background: #fff; color: #1d1d1f; display: grid; gap: 7px; text-align: center; font-family: var(--font); font-size: 12.5px; transition: background .4s; }
+.rw-phone b { font-size: 16px; margin-bottom: 4px; }
+.rw-phone i { font-style: normal; text-align: left; padding: 6px 9px; border-radius: 8px; background: #f0f0f3; color: #86868b; }
+.rw-phone u { text-decoration: none; padding: 7px 0; border-radius: 8px; background: #6e6e73; color: #fff; font-weight: 600; transition: background .4s; }
+.rw-phone.green u { background: #1d8a3a; }
+.rw-phone.mess { background: #ffe14d; }
+.rw-phone.mess b { color: #d70015; transform: rotate(-5deg); }
+.rw-phone.mess i { background: #8fe3ff; transform: rotate(2deg); }
+.rw-phone.mess u { background: #ff3b7f; transform: rotate(-3deg); }
+.rw-phone.mess u:nth-of-type(2) { background: #0a9b4a; transform: rotate(3deg); }
+.rw-phone.mess u:nth-of-type(3) { background: #e86100; transform: rotate(-1deg); }

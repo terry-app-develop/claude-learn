@@ -590,5 +590,49 @@ window.MISSIONS = {
     why: '목록이 뜨면 번호를 골라.',
     check: function (s) { return s.last && s.last.canon === 'claude-resumed' && !!s.desk && s.desk.memo !== 'none'; },
     hints: { win: ['영어로 "이어서 하다"', '`/resume` 치고 → `1`'], mac: ['영어로 "이어서 하다"', '`/resume` 치고 → `1`'] }
+  },
+
+  /* ===== P2 되돌리기 (7개) — card.rewindDemo + card.git: /rewind 로 살리고, 못 살리는 건 git으로 ===== */
+  'rw-ask': {
+    goal: 'Claude에게 **로그인 화면을 더 예쁘게** 해 달라고 해',
+    why: '일부러 애매하게 부탁하는 거야. 미리보기를 잘 봐!',
+    check: function (s) { return s.last && s.last.canon === 'claude-edit' && /노란/.test((s.at('projects/buddy-chat/ios/LoginView.swift') || {}).content || ''); },
+    hints: { win: ['한국어로 그냥 부탁해', '`로그인 화면 더 예쁘게 해줘`'], mac: ['한국어로 그냥 부탁해', '`로그인 화면 더 예쁘게 해줘`'] }
+  },
+  'rw-open': {
+    goal: '으악, 이게 뭐야. **되감기 메뉴**를 열어',
+    why: '부탁하기 직전의 모습이 자동으로 남아 있어.',
+    check: function (s) { return s.last && s.last.canon === 'claude-rw-open'; },
+    hints: { win: ['/ 로 시작. "되감다"를 영어로', '`/rewind` (또는 빈 입력칸에서 Esc 두 번)'], mac: ['/ 로 시작. "되감다"를 영어로', '`/rewind` (또는 빈 입력칸에서 Esc 두 번)'] }
+  },
+  'rw-both': {
+    goal: '방금 부탁을 고르고 **코드와 대화 둘 다** 되돌려',
+    why: '번호를 두 번 골라. 어느 부탁인지, 그다음 뭘 되돌릴지.',
+    check: function (s) { return !!s.rw && !s.rw.list.length && !!s.last && /^claude-rewound/.test(s.last.canon) && !/노란/.test((s.at('projects/buddy-chat/ios/LoginView.swift') || {}).content || ''); },
+    hints: { win: ['목록에서 1번, 그다음 "둘 다"', '`1` 을 두 번 (메뉴가 안 보이면 /rewind 부터)'], mac: ['목록에서 1번, 그다음 "둘 다"', '`1` 을 두 번 (메뉴가 안 보이면 /rewind 부터)'] }
+  },
+  'rw-again': {
+    goal: '아까 부탁이 입력칸에 돌아왔지? 지우고 **콕 집어서** 다시 부탁해. 버튼만 초록색으로!',
+    why: '애매한 부탁은 애매한 결과. 바꿀 것과 그대로 둘 것을 말해.',
+    check: function (s) { return /초록/.test((s.at('projects/buddy-chat/ios/LoginView.swift') || {}).content || ''); },
+    hints: { win: ['색깔을 정확히 말해', '`버튼만 초록색으로 바꾸고 나머지는 그대로 둬`'], mac: ['색깔을 정확히 말해', '`버튼만 초록색으로 바꾸고 나머지는 그대로 둬`'] }
+  },
+  'rw-cmd': {
+    goal: '이번엔 사고를 쳐 보자. **안 쓰는 파일을 정리**해 달라고 하고 허락해',
+    why: '허락 창에 나온 게 "명령"이라는 걸 봐 둬. 폴더 그림에서 docs 를 지켜봐.',
+    check: function (s) { return !!s.last && s.last.canon === 'claude-cmd-ran' && !s.at('projects/buddy-chat/docs/ideas.md'); },
+    hints: { win: ['정리해 달라고 한 다음 1', '`안 쓰는 파일 정리해줘` 치고 → `1`'], mac: ['정리해 달라고 한 다음 1', '`안 쓰는 파일 정리해줘` 치고 → `1`'] }
+  },
+  'rw-limit': {
+    goal: '앗, 내 아이디어 메모였는데! **/rewind** 를 열고 방금 부탁(파일 정리)을 골라 봐',
+    why: '메뉴에 "코드 되돌리기"가 있는지 잘 봐.',
+    check: function (s) { return !!s.last && s.last.canon === 'claude-rw-nocode'; },
+    hints: { win: ['/rewind 치고 파일 정리 부탁의 번호', '`/rewind` 치고 → `2` ("바뀐 파일 없음"이라고 적힌 번호)'], mac: ['/rewind 치고 파일 정리 부탁의 번호', '`/rewind` 치고 → `2` ("바뀐 파일 없음"이라고 적힌 번호)'] }
+  },
+  'rw-git': {
+    goal: '되돌릴 코드가 없대. 그럼 Git! Claude를 끄고 **docs/ideas.md 를 세이브에서** 꺼내',
+    why: '먼저 /exit 로 나가야 터미널 명령을 칠 수 있어.',
+    check: function (s) { return !!s.last && s.last.sub === 'restore' && !!s.at('projects/buddy-chat/docs/ideas.md'); },
+    hints: { win: ['/exit 다음에 git restore', '`/exit` 치고 → `git restore docs\\ideas.md`'], mac: ['/exit 다음에 git restore', '`/exit` 치고 → `git restore docs/ideas.md`'] }
   }
 };

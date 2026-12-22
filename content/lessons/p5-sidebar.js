@@ -140,7 +140,7 @@ window.LESSONS = window.LESSONS || {};
         answer: 1,
         explain: '데스크톱 앱의 Claude는 Code 탭의 **다른 방들을 살펴볼 수 있어.** 단, 터미널에서 따로 연 방은 여기서 못 봐.',
         hint: '찾는 일도 부탁할 수 있어.',
-        back: 2
+        back: 6
       },
       {
         type: 'project',

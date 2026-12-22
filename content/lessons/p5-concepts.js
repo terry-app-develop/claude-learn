@@ -135,7 +135,7 @@ window.LESSONS = window.LESSONS || {};
         answer: 1,
         explain: '셋이 달라붙은 김밥이 되는 거야. 같은 파일이면 **한 세션에서 차례로.** 꼭 동시에 해야 하면 [[worktree]]로 작업 폴더를 나눠. 데스크톱 앱에서 이 스위치는 처음에 **꺼져 있어.**',
         hint: '김밥 한 줄에 셋이 붙었을 때를 떠올려 봐.',
-        back: 5
+        back: 1
       },
       {
         type: 'spot',

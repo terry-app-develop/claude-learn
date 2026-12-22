@@ -81,7 +81,7 @@ window.LESSONS = window.LESSONS || {};
         answer: 0,
         explain: '공식 문서가 알려 주는 신호야. **지난 대화에서 고쳐 준 걸 또 고쳐 주고 있다면** 그 말을 그대로 한 줄로 적으면 돼.',
         hint: '"또 말해야 해?" 기억나지?',
-        back: 2
+        back: 1
       },
       {
         type: 'spot',
@@ -142,7 +142,7 @@ window.LESSONS = window.LESSONS || {};
         answer: 2,
         explain: '크게 적어도 **부탁은 부탁**이야. 예외가 없어야 하는 일은 훅이나 거부 규칙이 대신 막아 줘. 훅 레슨에서 만들어 본 그 자물쇠!',
         hint: '쪽지를 크게 쓰는 것과 문을 잠그는 것의 차이.',
-        back: 2
+        back: 5
       },
       {
         type: 'project',

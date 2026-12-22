@@ -65,6 +65,6 @@ window.PROJECT = {
     { lesson: 'p3-recommend', title: '🧰 맥에서 첫 화면 띄우기', desc: 'Xcode와 시뮬레이터를 준비하고 "안녕, 버디챗" 글자 하나 띄우기.' },
     { lesson: 'p5-concepts', title: '⚖️ 몇 명이 필요할까', desc: '방 하나로 시작하고, 조사는 서브에이전트에게, 정한 건 docs/PLAN.md 에.' },
     { lesson: 'p5-sidebar', title: '🏷️ 방마다 명패 달기', desc: '"버디챗 로그인 화면"처럼 이름을 붙이고, 폴더별로 묶고, 끝난 방은 보관하기.' },
-    { lesson: 'p5-pm', title: '🏢 AI 팀으로 나눠서', desc: '00-총괄 · 01-iOS · 02-서버 세션 + docs/PLAN.md 로 인수인계.' }
+    { lesson: 'p5-pm', title: '🏢 총괄 방 두고 일 나누기', desc: '00-총괄이 계획을 쓰고, 01-알림서버가 만들고, 99-리뷰가 보고, docs/HANDOFF.md 로 이어받기.' }
   ]
 };

@@ -507,5 +507,17 @@ window.GLOSSARY = {
     def: '끝난 세션을 목록에서 치우는 것. 지우는 게 아니라서 Archived 목록에서 다시 꺼낼 수 있다.',
     analogy: '끝난 서류를 보관함에 넣기.',
     example: '다 만든 "버디챗 친구 추가" 방을 보관하기.'
+  },
+  handoff: {
+    term: 'HANDOFF.md(인수인계 노트)',
+    def: '한 일, 남은 일, 조심할 것을 적어 두는 글 파일. 다음 세션이 읽고 이어서 일한다. 이름은 우리가 정한 것이고 저절로 읽히지는 않는다.',
+    analogy: '간호사 교대 시간의 인수인계 노트.',
+    example: '"docs/HANDOFF.md 에 한 일과 남은 일을 적어 줘."'
+  },
+  conflict: {
+    term: '충돌(conflict)',
+    def: '두 갈래가 같은 줄을 서로 다르게 고쳐서, 합칠 때 git이 멈추고 어느 쪽을 쓸지 묻는 것.',
+    analogy: '같은 자리에 두 사람이 다른 약속을 적은 달력.',
+    example: 'CONFLICT (content): Merge conflict in settings.js'
   }
 };

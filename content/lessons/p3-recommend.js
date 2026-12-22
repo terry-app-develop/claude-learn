@@ -118,7 +118,7 @@ window.LESSONS = window.LESSONS || {};
         answer: 1,
         explain: '맥에 연결해서 **다시 설치**하면 또 7일 동안 쓸 수 있어. 코드가 망가진 게 아니니까 고치려고 애쓰지 마!',
         hint: '공구함에서 "한 달 뒤" 카드에 나온 말이야.',
-        back: 3
+        back: 2
       },
       {
         type: 'sort',

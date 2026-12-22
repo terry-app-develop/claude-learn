@@ -1173,3 +1173,21 @@ details summary { cursor: pointer; }
 .sb-msg { min-height: 48px; margin-top: 12px; font-size: 15px; }
 .sb-none { color: var(--ink-2); padding: 0 8px; }
 @media (max-width: 640px) { .sb { grid-template-columns: 1fr; } .sb-list { min-height: 0; } .sb-room { min-height: 260px; padding: 16px; } }
+
+/* ---- 두 방이 같은 파일을 고치면 (crashlab) ---- */
+.cr-set { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.cr-set small { display: block; margin-bottom: 6px; color: var(--ink-2); font-size: 13.5px; }
+.cr-seg { display: flex; padding: 3px; border-radius: 10px; background: var(--bg); }
+.cr-seg button { flex: 1; min-width: 0; padding: 8px 4px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: inherit; font-size: 14.5px; cursor: pointer; }
+.cr-seg button[aria-pressed="true"] { background: var(--surface); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .14); }
+.cr-view { display: flex; gap: 12px; margin-top: 14px; }
+.cr-file { flex: 1; min-width: 0; padding: 14px; border-radius: var(--r-sm); background: var(--bg); }
+.cr-file b { font-size: 14px; font-weight: 600; }
+.cr-file pre { margin: 8px 0 0; padding: 0; background: none; color: var(--ink); font-size: 13.5px; line-height: 1.6; overflow-x: auto; }
+.cr-file pre span { display: block; padding: 0 6px; border-radius: 4px; }
+.cr-file .add { background: var(--good-soft); color: var(--good); }
+.cr-file .del { background: var(--bad-soft); color: var(--bad); }
+.cr-file .mk { color: var(--ink-2); }
+.cr-say { min-height: 150px; margin-top: 14px; font-size: 15.5px; }
+.cr-btn { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+@media (max-width: 640px) { .cr-set { grid-template-columns: 1fr; } .cr-view { flex-direction: column; } }

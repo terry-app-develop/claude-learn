@@ -405,5 +405,17 @@ window.GLOSSARY = {
     def: '앞 명령의 결과를 뒤 명령에 넘겨주는 기호.',
     analogy: '주방에 재료를 건네주며 "이걸로 해 주세요" 하는 것.',
     example: 'cat error.txt | claude -p "원인 알려줘"'
+  },
+  plugin: {
+    term: '플러그인',
+    def: '스킬, 훅, 서브에이전트, MCP 서버를 한 덩어리로 묶어 한 번에 설치하는 상자. 내 컴퓨터에서 코드를 실행할 수 있다.',
+    analogy: '캠핑 세트. 하나씩 고르지 않아도 상자 하나에 다 들어 있다. 모르는 사람이 준 상자는 열기 전에 확인.',
+    example: '/plugin 으로 둘러보고, /commit-commands:commit 처럼 상자 이름을 붙여 쓰기.'
+  },
+  marketplace: {
+    term: '마켓플레이스',
+    def: '플러그인 이름과 받아 올 곳을 적어 둔 목록.',
+    analogy: '캠핑 가게의 상품 목록. 목록에 있다고 다 가게가 만든 건 아니다.',
+    example: 'claude-plugins-official 이 Anthropic의 공식 목록.'
   }
 };

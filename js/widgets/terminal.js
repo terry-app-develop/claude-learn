@@ -711,6 +711,7 @@
   TerminalSim.prototype.c_claude = function (args, redirect) {
     if (this.cli) return this.cliRun(args, redirect);
     if (this.ag) { if (!/^(-c|--continue)$/.test(args[0] || '')) this.ag.talk = []; this.ag.jobs = []; }
+    if (this.plug && /^plugins?$/.test(args[0] || '')) return this.plRun(args.slice(1));
     if (this.mcp) return args[0] === 'mcp' ? this.mcRun(args.slice(1)) : this.mcOpen(args);
     if (this.opts.pkg) return this.c_bin(args, null, 'claude');
     if (this.opts.claudeSim) return this.startClaude(args);
@@ -772,6 +773,7 @@
     this.cli = this.opts.cliDemo ? { list: this.opts.cliDemo.sessions.map(function (x) { return { n: x.n, when: x.when }; }), cur: null, piped: null } : null;   // claude 옵션 연습 (card.cliDemo)
     this.mcp = this.opts.mcpDemo ? { list: [], always: {} } : null;   // MCP 연결 연습 (card.mcpDemo)
     this.ag = this.opts.agentDemo ? { talk: [], jobs: [], limit: false, fixed: false } : null;   // 서브에이전트 연습 (card.agentDemo)
+    this.plug = this.opts.pluginDemo ? { inst: [] } : null;   // 플러그인 연습 (card.pluginDemo)
     this.cloud = {};   // GitHub 흉내: { 'me/buddy-chat': { commits:[] } }
     (this.opts.cloud || []).forEach(function (k) { this.cloud[k] = { commits: [] }; }, this);
   };
@@ -1219,7 +1221,7 @@
     if (this.opts.panel === 'pkgs') { this.renderPkgs(); return; }
     if (this.opts.deskDemo) { this.renderDesk(); return; }
     var self = this, win = this.os === 'win';
-    var proj = this.rw || this.slash || this.skill || this.hook || this.cli || this.mcp || this.ag ? this.fs.home.concat(this.opts.startCwd.slice(2)) : null;   // 되돌리기·슬래시·스킬·훅·CLI·MCP 연습은 프로젝트 폴더만 보여 준다 (미리보기 자리 확보)
+    var proj = this.rw || this.slash || this.skill || this.hook || this.cli || this.mcp || this.ag || this.plug ? this.fs.home.concat(this.opts.startCwd.slice(2)) : null;   // 되돌리기·슬래시·스킬·훅·CLI·MCP 연습은 프로젝트 폴더만 보여 준다 (미리보기 자리 확보)
     function walk(node, segs, label) {
       var p = segs.join('/');
       var here = sameSegs(segs, self.cwd);
@@ -1235,7 +1237,7 @@
       }
       return h + '</li>';
     }
-    this.treeEl.innerHTML = (this.rw ? this.rwPhone() : '') + (this.skill ? this.skDesk() : '') + (this.hook ? this.hkDesk() : '') + (this.cli ? this.cliDesk() : '') + (this.mcp ? this.mcDesk() : '') + (this.ag ? this.agDesk() : '') + '<div class="thead">📂 폴더 그림 (실시간)</div><ul>' + (proj ? walk(this.fs.find(proj), proj, proj[proj.length - 1]) : walk(this.fs.root, [], win ? 'C:\\' : '/ (맨 꼭대기)')) + '</ul>';
+    this.treeEl.innerHTML = (this.rw ? this.rwPhone() : '') + (this.skill ? this.skDesk() : '') + (this.hook ? this.hkDesk() : '') + (this.cli ? this.cliDesk() : '') + (this.mcp ? this.mcDesk() : '') + (this.ag ? this.agDesk() : '') + (this.plug ? this.plDesk() : '') + '<div class="thead">📂 폴더 그림 (실시간)</div><ul>' + (proj ? walk(this.fs.find(proj), proj, proj[proj.length - 1]) : walk(this.fs.root, [], win ? 'C:\\' : '/ (맨 꼭대기)')) + '</ul>';
     this.treeEl.classList.toggle('rw-tree', !!proj);
   };
 
@@ -1675,6 +1677,7 @@
     if (this.hook) { var hr = this.hkRun(line, low, first); if (hr) return hr; }
     if (this.mcp) { var mr = this.mcAsk(line, low, first); if (mr) return mr; }
     if (this.ag) { var ar = this.agRun(line, low, first); if (ar) return ar; }
+    if (this.plug) { var pr = this.plAsk(line, low, first); if (pr) return pr; }
     if (low === '/permissions') {
       this.line(['(연습장 흉내) 권한 규칙', '  허용(allow): Bash(npm run *)   ← 이런 명령은 안 묻고 실행', '  거부(deny):  Read(./.env)      ← 비밀 파일은 절대 못 읽게', '거부가 항상 먼저 적용돼. 진짜에선 여기서 규칙을 추가·삭제할 수 있어.'].join('\n'));
       return { cmd: line, canon: 'claude-permissions', ok: true, args: [] };
@@ -2752,6 +2755,159 @@
     return ret('agent-fixed', true, { limit: this.ag.limit });
   };
 
+  /* 플러그인 연습 (card.pluginDemo): /plugin 으로 상자를 열어 보고, 설치하고, 쓰고, 끄고, 뺀다
+     { market:'마켓플레이스 이름', src:'주인/저장소', list:[{ n, d:'설명', v:'버전', parts:[['명령', ['commit']], …], cmds:{ commit:{d,say} }, cost }] }
+     공식 문서: 이름만 치면 내용이 먼저 보이고, 이름@마켓플레이스 로 치면 확인 없이 바로 설치(user). 출력 문구는 claude 2.1.334 로 확인 */
+  TerminalSim.prototype.plInfo = function (n) { return this.opts.pluginDemo.list.filter(function (p) { return p.n === n; })[0]; };
+  TerminalSim.prototype.plGet = function (n) { return this.plug.inst.filter(function (x) { return x.n === n; })[0]; };
+  TerminalSim.prototype.plId = function (n) { return n + '@' + this.opts.pluginDemo.market; };
+  TerminalSim.prototype.plDesk = function () {
+    var self = this;
+    return '<div class="desk sk-desk"><div class="thead">📦 설치한 상자</div><ul>' + (this.plug.inst.map(function (x) {
+      return '<li class="' + (x.on ? 'sk-on' : 'base') + '"><span><b>' + esc(x.n) + '</b>' + self.plInfo(x.n).parts.map(function (p) { return '<br><small>' + esc(p[0]) + ' ' + p[1].length + '개: ' + esc(p[1].join(', ')) + '</small>'; }).join('') + '</span><span class="st">' + (x.on ? '켜짐' : '꺼짐') + '</span></li>';
+    }).join('') || '<li class="base"><span>아직 하나도 없어</span></li>') + '</ul>' +
+      this.plug.inst.filter(function (x) { return x.on; }).map(function (x) {
+        var c = Object.keys(self.plInfo(x.n).cmds);
+        return c.length ? '<p>새로 생긴 명령</p><ul class="mc-memo">' + c.map(function (k) { return '<li><span><code>/' + esc(x.n + ':' + k) + '</code><br>' + esc(self.plInfo(x.n).cmds[k].d) + '</span></li>'; }).join('') + '</ul>' : '';
+      }).join('') + '</div>';
+  };
+  TerminalSim.prototype.plSave = function () {   // project 범위는 .claude/settings.json 으로 보인다
+    var self = this, at = this.fs.home.concat(this.opts.startCwd.slice(2), '.claude'), o = {}, n = 0;
+    this.plug.inst.forEach(function (x) { if (x.scope === 'project') { n++; o[self.plId(x.n)] = x.on; } });
+    if (!n && !this.fs.find(at)) return;
+    if (!this.fs.find(at)) this.fs.put(at, dir());
+    this.fs.add(at, 'settings.json', file(JSON.stringify({ enabledPlugins: o }, null, 2)));
+  };
+  TerminalSim.prototype.plAdd = function (n, scope) {
+    this.plug.inst.push({ n: n, scope: scope, on: true }); this.plSave();
+  };
+  // 이름@마켓플레이스 를 나눠서 { p:정보, bad:모르는 이름 }
+  TerminalSim.prototype.plName = function (id) {
+    var a = String(id || '').split('@'), p = this.plInfo(a[0]);
+    return { p: a[1] && a[1] !== this.opts.pluginDemo.market ? null : p, n: a[0], full: a.length > 1 };
+  };
+  // 터미널에서: claude plugin …
+  TerminalSim.prototype.plRun = function (args) {
+    var d = this.opts.pluginDemo, self = this, sub = args[0], scope = 'user', pos = [], i;
+    function no(h) { if (h) self.hint(h); return { ok: false, canon: 'plugin' }; }
+    for (i = 1; i < args.length; i++) { if (args[i] === '--scope' || args[i] === '-s') scope = args[++i] || ''; else pos.push(args[i]); }
+    if (!sub || /^(help|--help|-h)$/.test(sub)) {
+      this.line(['claude plugin list            설치한 플러그인 보기', 'claude plugin details 이름    상자 안 내용물 보기', 'claude plugin install 이름    설치', 'claude plugin disable 이름    잠깐 끄기 (enable 로 다시 켜기)', 'claude plugin uninstall 이름  빼기'].join('\n'));
+      return { ok: true, canon: 'plug-help' };
+    }
+    if (sub === 'list') {
+      if (!this.plug.inst.length) { this.line('(직접 설치한 플러그인이 없어)'); this.hint('Claude를 켜고 `/plugin` 부터 열어 봐.'); return { ok: true, canon: 'plug-list', sub: { n: 0 } }; }
+      this.line('Installed plugins:\n');
+      this.plug.inst.forEach(function (x) { self.line('  ❯ ' + self.plId(x.n) + '\n    Version: ' + self.plInfo(x.n).v + '\n    Scope: ' + x.scope + '\n    Status: ' + (x.on ? '✔ enabled' : '✘ disabled') + '\n', x.on ? 'ok' : ''); });
+      this.line('(진짜에선 처음부터 들어 있는 Built-in plugins 목록도 같이 나와)', 'dim');
+      return { ok: true, canon: 'plug-list', sub: { n: this.plug.inst.length } };
+    }
+    if (sub === 'marketplace' || sub === 'market') {
+      if (pos[0] && pos[0] !== 'list') return no('연습장에선 `claude plugin marketplace list` 만 돼. 새 가게를 더하는 일은 만든 사람을 확인하고 나서!');
+      this.line('Configured marketplaces:\n\n  ❯ ' + d.market + '\n    Source: GitHub (' + d.src + ')');
+      return { ok: true, canon: 'plug-market' };
+    }
+    if (!/^(install|i|details|disable|enable|uninstall|remove)$/.test(sub)) { this.err("error: unknown command '" + sub + "'"); return no('연습장에선 `list` · `details` · `install` · `disable` · `enable` · `uninstall` 을 쓸 수 있어.'); }
+    if (!pos[0]) { this.err("error: missing required argument 'plugin'"); return no('뒤에 이름을 붙여. 이름은 `claude plugin list` 에 나와.'); }
+    var t = this.plName(pos[0]), x = t.p && this.plGet(t.p.n);
+    if (sub === 'install' || sub === 'i') {
+      if (!t.p) { this.err('✘ Failed to install plugin "' + pos[0] + '": Plugin "' + t.n + '" not found in marketplace "' + d.market + '".'); return no('이름을 다시 봐. 목록은 Claude 안에서 `/plugin`.'); }
+      if (x) { this.line('(이미 설치돼 있어)', 'dim'); return { ok: true, canon: 'plug-have' }; }
+      if (!/^(user|project|local)$/.test(scope)) return no('`--scope` 뒤에는 `user` · `project` · `local` 중 하나야.');
+      this.plAdd(t.p.n, scope);
+      this.line('✔ Successfully installed plugin: ' + this.plId(t.p.n) + ' (scope: ' + scope + ')', 'ok');
+      return { ok: true, canon: 'plug-install', sub: { n: t.p.n, scope: scope } };
+    }
+    if (!x) { this.err('✘ Plugin "' + t.n + '" is not installed'); return no(this.plug.inst.length ? '`claude plugin list` 로 이름을 확인해 봐.' : '설치한 플러그인이 아직 없어.'); }
+    if (sub === 'details') {
+      var KO = { '명령': 'Skills', '스킬': 'Skills', '서브에이전트': 'Agents', '훅': 'Hooks' }, cnt = { Skills: [], Agents: [], Hooks: [], 'MCP servers': [] };
+      t.p.parts.forEach(function (p) { cnt[KO[p[0]]] = cnt[KO[p[0]]].concat(p[1]); });
+      this.line(t.p.n + ' ' + t.p.v + '\n  Description: ' + t.p.d + '\n  Source: ' + this.plId(t.p.n) + '\n\nComponent inventory\n' + Object.keys(cnt).map(function (k) { return '  ' + k + ' (' + cnt[k].length + ')  ' + cnt[k].join(', '); }).join('\n') + '\n\nProjected token cost\n  Always-on:   ~' + t.p.cost + ' tok   added to every session');
+      this.line('(Always-on 은 안 써도 매번 내 책상에 올라오는 양이야. 이 숫자는 연습용)', 'dim');
+      return { ok: true, canon: 'plug-details', sub: { n: t.p.n } };
+    }
+    if (sub === 'disable' || sub === 'enable') {
+      x.on = sub === 'enable'; this.plSave();
+      this.line('✔ Successfully ' + sub + 'd plugin: ' + x.n + ' (scope: ' + x.scope + ')', 'ok');
+      if (!x.on) this.hint('빼지 않고 **꺼 두기만** 했어. 다시 쓰려면 `claude plugin enable ' + x.n + '`.');
+      return { ok: true, canon: x.on ? 'plug-on' : 'plug-off', sub: { n: x.n } };
+    }
+    this.plug.inst.splice(this.plug.inst.indexOf(x), 1); this.plSave();
+    this.line('✔ Successfully uninstalled plugin: ' + x.n + ' (scope: ' + x.scope + ')', 'ok');
+    return { ok: true, canon: 'plug-rm', sub: { n: x.n } };
+  };
+  TerminalSim.prototype.plBox = function (title, body, opts) {
+    this.html('<div class="cl-ask"><b>' + esc(title) + '</b>\n' + body + '\n\n' + opts.map(function (t, i) { return ' ' + (i + 1) + '. ' + esc(t); }).join('\n') + '</div>', 'cl-askwrap');
+  };
+  TerminalSim.prototype.plShow = function (p) {   // 상자를 열어 보는 창
+    var x = this.plGet(p.n);
+    if (x) {
+      this.line('📦 ' + p.n + ' (설치됨, ' + x.scope + ' scope, ' + (x.on ? '켜짐' : '꺼짐') + ')\n' + p.parts.map(function (a) { return '  ' + a[0] + ': ' + a[1].join(', '); }).join('\n'), 'info');
+      this.hint('범위를 바꾸거나 다시 설치하려면 먼저 빼야 해. `/exit` → `claude plugin uninstall ' + p.n + '`');
+      return true;
+    }
+    this.plBox('📦 ' + p.n, esc(p.d) + '\n\n<b>Will install</b> <span class="dim">(상자 안 내용물)</span>\n' + p.parts.map(function (a) { return '  ' + esc(a[0]) + ': ' + esc(a[1].join(', ')); }).join('\n') +
+      '\n\n<span class="err">플러그인은 내 컴퓨터에서 코드를 실행할 수 있어. 믿을 수 있는 것만 설치해.</span>', ['나만, 모든 프로젝트에서 (user scope)', '이 저장소를 같이 쓰는 사람 모두 (project scope)', '나만, 이 저장소에서만 (local scope)', '설치 안 하고 닫기']);
+    this.claude.pending = { kind: 'pl-scope', n: p.n };
+    return true;
+  };
+  // Claude 안에서: /plugin … 과 플러그인이 준 명령
+  TerminalSim.prototype.plAsk = function (line, low, first) {
+    var d = this.opts.pluginDemo, self = this, a = line.split(/\s+/);
+    function ret(canon, ok, sub) { return { cmd: line, canon: canon, ok: ok !== false, args: [], sub: sub || {} }; }
+    if (/^claude\s+plugins?\b/.test(low)) { this.claudeSay('`claude plugin …` 는 **터미널 명령**이에요. `/exit` 로 나가서 쳐 주세요. 여기서는 `/plugin` 이에요.'); return ret('claude-say', false); }
+    if (low.charAt(0) !== '/') return null;
+    this.claude.pending = null;
+    if (first === '/reload-plugins') { this.line('(플러그인을 다시 읽었어)', 'info'); return ret('plug-reload'); }
+    if (first === '/plugin' || first === '/plugins') {
+      var sub = (a[1] || '').toLowerCase(), t = this.plName(a[2]);
+      if (sub === 'install' && a[2]) {
+        if (!t.p) { this.err('Plugin "' + t.n + '" not found in any marketplace'); this.hint('이름이 맞는지 `/plugin` 목록에서 확인해 봐.'); return ret('plug-detail', false); }
+        if (!t.full || this.plGet(t.p.n)) return ret('plug-detail', this.plShow(t.p), { n: t.p.n });
+        this.plAdd(t.p.n, 'user');
+        this.line('✔ Installed ' + t.p.n + '. Plugin is now active.', 'ok');
+        this.hint('`@가게이름` 까지 다 치면 **묻지 않고 바로** 설치돼. 처음 보는 상자는 이름만 쳐서 먼저 열어 보자.');
+        return ret('plug-install', true, { n: t.p.n, scope: 'user' });
+      }
+      if (/^(uninstall|remove|disable|enable)$/.test(sub)) { this.line('(진짜에선 설치 목록 창이 열려. 연습장에선 /exit 로 나가서 claude plugin ' + sub + ' 이름 으로 해 봐)', 'dim'); return ret('plug-panel', false); }
+      this.plBox('🏪 Discover  ' + d.market, '<span class="dim">번호를 고르면 상자를 열어 봐 (진짜에선 화살표로 골라. 고르기만 해선 설치 안 돼)</span>', d.list.map(function (p) { return p.n + (self.plGet(p.n) ? ' (설치됨)' : '') + ' : ' + p.d; }));
+      this.claude.pending = { kind: 'pl-list' };
+      return ret('plug-panel');
+    }
+    var m = first.slice(1).split(':'), p = this.plInfo(m[0]), x = p && this.plGet(p.n);
+    if (m.length === 2 && p) {
+      if (!x || !x.on || !p.cmds[m[1]]) {
+        this.err('Unknown command: ' + first);
+        this.hint(!x ? '`' + p.n + '` 상자를 아직 설치 안 했어.' : !x.on ? '지금 꺼져 있어서 그래. `/exit` 로 나가서 `claude plugin enable ' + p.n + '`.' : '상자 안에 그런 명령은 없어. 옆의 목록을 봐.');
+        return ret('plug-use', false);
+      }
+      this.claudeSay(p.cmds[m[1]].say);
+      return ret('plug-use', true, { n: p.n, c: m[1] });
+    }
+    var own = this.plug.inst.filter(function (y) { return y.on && self.plInfo(y.n).cmds[first.slice(1)]; })[0];
+    if (own) { this.err('Unknown command: ' + first); this.hint('상자에 든 명령은 앞에 **상자 이름**이 붙어. `/' + own.n + ':' + first.slice(1) + '`'); return ret('plug-use', false); }
+    return null;
+  };
+  TerminalSim.prototype.plChoose = function (low) {
+    var pd = this.claude.pending, n = parseInt(low, 10) || 0;
+    function ret(canon, ok, sub) { return { cmd: low, canon: canon, ok: ok !== false, args: [], sub: sub || {} }; }
+    if (pd.kind === 'pl-list') {
+      var p = this.opts.pluginDemo.list[n - 1] || this.plInfo(low);
+      if (!p) { this.line('(목록의 번호를 골라 줘)', 'dim'); return ret('claude-pending', false); }
+      this.claude.pending = null;
+      return ret('plug-detail', this.plShow(p), { n: p.n });
+    }
+    if (n < 1 || n > 4) { this.line('(1 · 2 · 3 · 4 중에 골라 줘)', 'dim'); return ret('claude-pending', false); }
+    this.claude.pending = null;
+    if (n === 4) { this.line('(설치하지 않고 닫았어)', 'dim'); return ret('claude-deny'); }
+    var scope = ['user', 'project', 'local'][n - 1];
+    this.plAdd(pd.n, scope);
+    this.line('✔ Installed ' + pd.n + '. Plugin is now active.', 'ok');
+    if (scope === 'project') this.hint('`.claude/settings.json` 에 적혔어. GitHub에 올리면 같이 쓰는 사람에게도 켜지는데, **설치는 각자 한 번씩** 해야 해.');
+    if (scope === 'local') this.hint('**이 프로젝트에서만** 쓸 수 있어. 다른 프로젝트에서도 쓰려면 빼고 `user` 로 다시 설치해.');
+    return ret('plug-install', true, { n: pd.n, scope: scope });
+  };
+
   /* 계획서 다듬기 연습 (card.planDemo): 일부러 허점을 넣은 계획서를 내고, 말로 고치면 계획서가 바뀐다
      { match:/채팅방/, steps:[{ id, t }],
        fixes:[{ id, re:/고쳐 달라는 말/, say:'대답', drop:'단계 id' | set:{ 단계id:'새 문장' } | add:{ id, t } }],
@@ -2842,6 +2998,7 @@
     if (this.claude.pending.kind === 'cli-pick') return this.cliPick(low);
     if (this.mcp) return this.mcChoose(low);
     if (this.ag) return this.agChoose(low);
+    if (this.plug) return this.plChoose(low);
     if (this.rw) return this.rwChoose(low);
     if (this.claude.pending.kind === 'sl-make') return this.slChoose(low);
     if (this.skill) return this.skChoose(low);

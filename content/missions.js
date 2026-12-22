@@ -892,5 +892,49 @@ window.MISSIONS = {
     why: '서로 상관없는 일은 나누면 빨리 끝나.',
     check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'agent-team'; },
     hints: { win: ['"세 명이 나눠서 동시에"를 넣어 봐', '`iOS, 서버, 문서를 서브에이전트 세 명이 나눠서 동시에 살펴봐줘`'], mac: ['"세 명이 나눠서 동시에"를 넣어 봐', '`iOS, 서버, 문서를 서브에이전트 세 명이 나눠서 동시에 살펴봐줘`'] }
+  },
+
+  /* ===== P2 플러그인 (7개) — card.pluginDemo: 열어 보기, 설치, 쓰기, 목록, 끄기, 빼기 ===== */
+  'pg-open': {
+    goal: 'Claude를 켜고 `/plugin` 목록에서 **commit-commands** 상자를 열어 봐',
+    why: '고르기만 해서는 설치되지 않아. 안에 뭐가 들었는지 먼저 보는 거야.',
+    check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'plug-detail' && s.last.sub.n === 'commit-commands'; },
+    hints: { win: ['claude 로 켜고 /plugin, 그다음 번호', '`claude` → `/plugin` → `1`'], mac: ['claude 로 켜고 /plugin, 그다음 번호', '`claude` → `/plugin` → `1`'] }
+  },
+  'pg-install': {
+    goal: '내용물을 읽었으면 **나만, 모든 프로젝트에서** 쓰게 설치해',
+    why: '명령 세 개뿐이고 훅은 없네. 만든 곳도 Anthropic이야.',
+    check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'plug-install' && s.last.sub.n === 'commit-commands' && s.last.sub.scope === 'user'; },
+    hints: { win: ['설치 창이 떠 있으면 번호만. 닫혔으면 이름만 쳐서 다시 열어. 다른 범위로 설치했다면 빼고 다시', '`/plugin install commit-commands` → `1`'], mac: ['설치 창이 떠 있으면 번호만. 닫혔으면 이름만 쳐서 다시 열어', '`/plugin install commit-commands` → `1`'] }
+  },
+  'pg-use': {
+    goal: '새로 생긴 **commit 명령**을 써 봐',
+    why: '상자에 든 명령은 앞에 상자 이름이 붙어. 옆의 그림에 적혀 있어.',
+    check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'plug-use' && s.last.sub.n === 'commit-commands'; },
+    hints: { win: ['/상자이름:명령이름', '`/commit-commands:commit`'], mac: ['/상자이름:명령이름', '`/commit-commands:commit`'] }
+  },
+  'pg-list': {
+    goal: '나가서 **설치한 플러그인 목록**을 봐',
+    why: '뭐가 깔려 있는지 가끔 확인하는 습관!',
+    check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'plug-list' && s.last.sub.n > 0; },
+    hints: { win: ['/exit 다음에 claude plugin 으로 시작하는 명령', '`/exit` → `claude plugin list`'], mac: ['/exit 다음에 claude plugin 으로 시작하는 명령', '`/exit` → `claude plugin list`'] }
+  },
+  'pg-details': {
+    goal: '상자의 **내용물과 차지하는 자리**를 자세히 봐',
+    why: 'Always-on 은 안 써도 매번 책상에 올라오는 양이야.',
+    check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'plug-details'; },
+    hints: { win: ['list 자리에 details, 그 뒤에 이름', '`claude plugin details commit-commands`'], mac: ['list 자리에 details, 그 뒤에 이름', '`claude plugin details commit-commands`'] }
+  },
+  'pg-off': {
+    goal: '당분간 안 쓸 거야. 빼지 말고 **꺼 둬**',
+    why: '꺼 두면 책상 자리도 안 차지해.',
+    check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'plug-off'; },
+    hints: { win: ['끄기는 disable', '`claude plugin disable commit-commands`'], mac: ['끄기는 disable', '`claude plugin disable commit-commands`'] }
+  },
+  'pg-remove': {
+    goal: '이제 필요 없어. **완전히 빼** 봐',
+    why: '안 쓰는 상자는 치우는 게 안전해.',
+    check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'plug-rm'; },
+    hints: { win: ['빼기는 uninstall', '`claude plugin uninstall commit-commands`'], mac: ['빼기는 uninstall', '`claude plugin uninstall commit-commands`'] }
   }
 };

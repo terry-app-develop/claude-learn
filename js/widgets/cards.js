@@ -186,12 +186,13 @@
        card.cliDemo = claude 명령에 옵션을 붙이고 | 와 > 로 잇는 연습 + 대화 서랍 (모양은 terminal.js 의 cliDemo 설명)
        card.mcpDemo = claude mcp add/list/remove 와 /mcp 로그인, 쓸 때 허락 창 + 멀티탭 그림 (모양은 terminal.js 의 mcpDemo 설명)
        card.agentDemo = 서브에이전트에게 맡기고 보고서만 받는 연습 + 내 책상과 외주 직원 그림 (모양은 terminal.js 의 agentDemo 설명)
+       card.pluginDemo = /plugin 으로 상자를 열어 보고 설치하고 쓰고 끄고 빼는 연습 + 설치한 상자 그림 (모양은 terminal.js 의 pluginDemo 설명)
        card.claude = true 면 claude 를 쳤을 때 Claude Code 대화 흉내 (켜기·말 걸기·/exit)
        card.pkg   = 처음부터 설치돼 있는 도구 { win:{installed:['git']}, mac:{brew:false} } */
     terminal: function (card, ctx) {
       var el = CC.el('<div>' + head(card) + '<div class="tsim"></div></div>');
       new CC.TerminalSim(el.querySelector('.tsim'), {
-        missions: card.missions, seed: card.seed, lockOs: card.os, panel: card.panel, pkg: card.pkg, claudeSim: !!card.claude, planDemo: card.planDemo, deskDemo: card.deskDemo, rewindDemo: card.rewindDemo, slashDemo: card.slashDemo, skillDemo: card.skillDemo, hookDemo: card.hookDemo, cliDemo: card.cliDemo, mcpDemo: card.mcpDemo, agentDemo: card.agentDemo, gitSim: !!card.git, gitSeed: card.gitSeed, machines: !!card.machines, seedMac: card.seedMac, cloud: card.cloud,
+        missions: card.missions, seed: card.seed, lockOs: card.os, panel: card.panel, pkg: card.pkg, claudeSim: !!card.claude, planDemo: card.planDemo, deskDemo: card.deskDemo, rewindDemo: card.rewindDemo, slashDemo: card.slashDemo, skillDemo: card.skillDemo, hookDemo: card.hookDemo, cliDemo: card.cliDemo, mcpDemo: card.mcpDemo, agentDemo: card.agentDemo, pluginDemo: card.pluginDemo, gitSim: !!card.git, gitSeed: card.gitSeed, machines: !!card.machines, seedMac: card.seedMac, cloud: card.cloud,
         startCwd: card.start ? ['Users', 'me'].concat(card.start.split('/')) : null,
         onAllDone: function () { ctx.done({ xp: 20 }); }
       });

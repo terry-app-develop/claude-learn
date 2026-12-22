@@ -52,6 +52,7 @@ window.PROJECT = {
     { lesson: 'p2-cli', title: '🏷️ 기능마다 이름표', desc: '로그인, 알림 대화를 이름으로 나누고, 주말엔 한 일을 파일로 정리.' },
     { lesson: 'p2-mcp', title: '🔌 노션 기획서 연결', desc: '노션에 적은 기획을 Claude가 직접 읽고 docs/PLAN.md 로 정리.' },
     { lesson: 'p2-subagents', title: '🧳 검토 담당 두기', desc: '읽기만 하는 reviewer 를 만들어, 기능이 끝날 때마다 새 눈으로 검토.' },
+    { lesson: 'p2-plugins', title: '📦 commit 도우미 들이기', desc: '내용물을 확인하고 commit-commands 를 설치해 세이브를 한 줄로.' },
     { lesson: 'p4-github', title: '☁️ GitHub 백업 → 맥에서 이어서', desc: '비공개 저장소에 push, 맥에서 clone 해서 Xcode로 열기.' },
     { lesson: 'p3-security', title: '🔐 비밀 지키기', desc: '.env 에 API 키, .gitignore 로 안 올리기.' },
     { lesson: 'p4-web', title: '🌐 내 컴퓨터에서 테스트 → 세상에 공개', desc: 'localhost 로 서버 시험, 그다음 배포.' },

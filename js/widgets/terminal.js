@@ -710,6 +710,7 @@
   TerminalSim.prototype.c_whoami = function () { this.line(this.os === 'win' ? 'my-pc\\me' : 'me'); };
   TerminalSim.prototype.c_claude = function (args, redirect) {
     if (this.cli) return this.cliRun(args, redirect);
+    if (this.ag) { if (!/^(-c|--continue)$/.test(args[0] || '')) this.ag.talk = []; this.ag.jobs = []; }
     if (this.mcp) return args[0] === 'mcp' ? this.mcRun(args.slice(1)) : this.mcOpen(args);
     if (this.opts.pkg) return this.c_bin(args, null, 'claude');
     if (this.opts.claudeSim) return this.startClaude(args);
@@ -770,6 +771,7 @@
     this.hook = this.opts.hookDemo ? { fired: '', note: '' } : null;   // 훅 연습 (card.hookDemo)
     this.cli = this.opts.cliDemo ? { list: this.opts.cliDemo.sessions.map(function (x) { return { n: x.n, when: x.when }; }), cur: null, piped: null } : null;   // claude 옵션 연습 (card.cliDemo)
     this.mcp = this.opts.mcpDemo ? { list: [], always: {} } : null;   // MCP 연결 연습 (card.mcpDemo)
+    this.ag = this.opts.agentDemo ? { talk: [], jobs: [], limit: false, fixed: false } : null;   // 서브에이전트 연습 (card.agentDemo)
     this.cloud = {};   // GitHub 흉내: { 'me/buddy-chat': { commits:[] } }
     (this.opts.cloud || []).forEach(function (k) { this.cloud[k] = { commits: [] }; }, this);
   };
@@ -1217,7 +1219,7 @@
     if (this.opts.panel === 'pkgs') { this.renderPkgs(); return; }
     if (this.opts.deskDemo) { this.renderDesk(); return; }
     var self = this, win = this.os === 'win';
-    var proj = this.rw || this.slash || this.skill || this.hook || this.cli || this.mcp ? this.fs.home.concat(this.opts.startCwd.slice(2)) : null;   // 되돌리기·슬래시·스킬·훅·CLI·MCP 연습은 프로젝트 폴더만 보여 준다 (미리보기 자리 확보)
+    var proj = this.rw || this.slash || this.skill || this.hook || this.cli || this.mcp || this.ag ? this.fs.home.concat(this.opts.startCwd.slice(2)) : null;   // 되돌리기·슬래시·스킬·훅·CLI·MCP 연습은 프로젝트 폴더만 보여 준다 (미리보기 자리 확보)
     function walk(node, segs, label) {
       var p = segs.join('/');
       var here = sameSegs(segs, self.cwd);
@@ -1233,7 +1235,7 @@
       }
       return h + '</li>';
     }
-    this.treeEl.innerHTML = (this.rw ? this.rwPhone() : '') + (this.skill ? this.skDesk() : '') + (this.hook ? this.hkDesk() : '') + (this.cli ? this.cliDesk() : '') + (this.mcp ? this.mcDesk() : '') + '<div class="thead">📂 폴더 그림 (실시간)</div><ul>' + (proj ? walk(this.fs.find(proj), proj, proj[proj.length - 1]) : walk(this.fs.root, [], win ? 'C:\\' : '/ (맨 꼭대기)')) + '</ul>';
+    this.treeEl.innerHTML = (this.rw ? this.rwPhone() : '') + (this.skill ? this.skDesk() : '') + (this.hook ? this.hkDesk() : '') + (this.cli ? this.cliDesk() : '') + (this.mcp ? this.mcDesk() : '') + (this.ag ? this.agDesk() : '') + '<div class="thead">📂 폴더 그림 (실시간)</div><ul>' + (proj ? walk(this.fs.find(proj), proj, proj[proj.length - 1]) : walk(this.fs.root, [], win ? 'C:\\' : '/ (맨 꼭대기)')) + '</ul>';
     this.treeEl.classList.toggle('rw-tree', !!proj);
   };
 
@@ -1672,6 +1674,7 @@
     if (this.skill) { var kr = this.skRun(line, low, first); if (kr) return kr; }
     if (this.hook) { var hr = this.hkRun(line, low, first); if (hr) return hr; }
     if (this.mcp) { var mr = this.mcAsk(line, low, first); if (mr) return mr; }
+    if (this.ag) { var ar = this.agRun(line, low, first); if (ar) return ar; }
     if (low === '/permissions') {
       this.line(['(연습장 흉내) 권한 규칙', '  허용(allow): Bash(npm run *)   ← 이런 명령은 안 묻고 실행', '  거부(deny):  Read(./.env)      ← 비밀 파일은 절대 못 읽게', '거부가 항상 먼저 적용돼. 진짜에선 여기서 규칙을 추가·삭제할 수 있어.'].join('\n'));
       return { cmd: line, canon: 'claude-permissions', ok: true, args: [] };
@@ -2610,6 +2613,145 @@
     return this.mcUse(low, p.x, p.job);
   };
 
+  /* 서브에이전트 연습 (card.agentDemo): 직접 시키면 내 대화 책상이 차고, 맡기면 보고서만 쌓인다
+     { base:기본 책상 %, self:{t,n,say} 직접 찾았을 때, find:{desc,papers,rep} Explore 에게 맡겼을 때,
+       agent:{ n, p:'.claude/agents/이름.md', c:'파일 내용' }, review:{desc,papers,rep}, fix:{ p, from, to },
+       team:[{desc,papers}], teamSay:'모아서 하는 말', rest:[{re,say}] (마지막은 기본값) }
+     공식 문서: 새 대화창에서 시작하고 요약만 돌려준다. 기본은 뒤에서 일해서 기다리는 동안 다른 일을 할 수 있다. 책상 % 는 연습용 숫자 */
+  TerminalSim.prototype.agUsed = function () {
+    return Math.min(100, this.ag.talk.reduce(function (a, x) { return a + x.n; }, this.opts.agentDemo.base));
+  };
+  TerminalSim.prototype.agHas = function () { return !!this.fs.find(this.fs.home.concat(this.opts.startCwd.slice(2), this.opts.agentDemo.agent.p.split('/'))); };
+  TerminalSim.prototype.agDesk = function () {
+    var used = this.agUsed();
+    return '<div class="desk sk-desk"><div class="thead">🗂️ 내 대화 책상 ' + used + '%</div>' +
+      '<div class="desk-bar' + (used >= 70 ? ' full' : '') + '" role="img" aria-label="책상 사용량 ' + used + '%"><i style="width:' + used + '%"></i></div>' +
+      '<ul>' + (this.ag.talk.map(function (x) { return '<li><span>' + esc(x.t) + '</span><span class="st">+' + x.n + '%</span></li>'; }).join('') || '<li class="base"><span>아직 깨끗해</span></li>') + '</ul>' +
+      '<div class="thead ag-head">👷 외주 직원</div><ul>' + (this.ag.jobs.slice(-3).map(function (j) {
+        return '<li class="' + (j.done ? 'sk-on' : '') + '"><span><b>' + esc(j.n) + '</b> ' + esc(j.desc) + '<br><small>자기 책상에 서류 ' + j.papers + '장</small></span><span class="st">' + (j.done ? '보고 끝' : '일하는 중') + '</span></li>';
+      }).join('') || '<li class="base"><span>지금은 아무도 없어</span></li>') + '</ul></div>';
+  };
+  TerminalSim.prototype.agStart = function (n, o, ms) {   // ms 가 없으면 다음 부탁을 할 때까지 뒤에서 일한다
+    var j = { n: n, desc: o.desc, papers: o.papers, rep: o.rep, add: o.add || 3, done: false, wait: !ms };
+    this.ag.jobs.push(j);
+    this.html('<span class="cl-dot">●</span> <b>' + esc(n) + '</b><span class="dim">(' + esc(o.desc) + ')</span>', 'cl-say');
+    if (ms) this.agLater(j, ms);
+    return j;
+  };
+  TerminalSim.prototype.agLater = function (j, ms) {
+    var self = this, ag = this.ag;
+    j.wait = false;
+    setTimeout(function () { if (self.ag === ag && self.claude && ag.jobs.indexOf(j) >= 0) self.agDone(j); }, ms);
+  };
+  TerminalSim.prototype.agDone = function (j) {
+    if (j.done) return;
+    j.done = true;
+    this.ag.talk.push({ t: j.n + ' 보고서', n: j.add });
+    this.line('✔ ' + j.n + '(' + j.desc + ') 보고 도착', 'ok');
+    if (j.rep) this.claudeSay(j.rep);
+    if (j.team && j.team.every(function (x) { return x.done; })) this.claudeSay(this.opts.agentDemo.teamSay);
+    this.renderTree();
+  };
+  TerminalSim.prototype.agBox = function (title, body, q) {
+    this.html('<div class="cl-ask"><b>📄 ' + esc(title) + '</b>\n' + body + '\n\n<b>' + q + '</b>\n 1. 예\n 2. 아니오</div>', 'cl-askwrap');
+  };
+  TerminalSim.prototype.agRun = function (line, low, first) {
+    var d = this.opts.agentDemo, ag = this.ag, self = this, name = d.agent.n;
+    ag.jobs.forEach(function (j) { if (!j.done && !j.wait) self.agDone(j); });   // 아직 안 온 보고는 새 부탁 전에 먼저 받는다
+    var bg = ag.jobs.filter(function (j) { return j.wait && !j.done; })[0];
+    function ret(canon, ok, sub) { return { cmd: line, canon: canon, ok: ok !== false, args: [], sub: sub || {} }; }
+    if (low.charAt(0) === '/') {
+      this.claude.pending = null;
+      if (first === '/clear') { ag.talk = []; return null; }
+      if (first === '/exit') { ag.jobs = []; return null; }
+      if (first === '/agents') { this.line('(예전엔 여기서 만들었는데, 지금은 안내 글만 나와. Claude에게 만들어 달라고 하거나 .claude/agents/ 폴더의 파일을 고치면 돼)', 'info'); return ret('agent-list'); }
+      if (first === '/tasks') {
+        var on = ag.jobs.filter(function (j) { return !j.done; });
+        this.line(on.length ? on.map(function (j) { return '● ' + j.n + '  ' + j.desc + '  (일하는 중)'; }).join('\n') : '(지금 뒤에서 일하는 직원이 없어)', on.length ? 'info' : 'dim');
+        return ret('agent-tasks');
+      }
+      return null;
+    }
+    if (low.charAt(0) === '!' || (this.os === 'win' ? WIN : MAC)[first]) return null;
+    var r = this.agDo(line, low, name, d, ag, ret);
+    if (bg && r.ok) { r.sub.meanwhile = true; this.agLater(bg, 1200); }
+    return r;
+  };
+  TerminalSim.prototype.agDo = function (line, low, name, d, ag, ret) {
+    var self = this, has = this.agHas(), named = low.indexOf(name) >= 0, sub = named || /서브\s*에이전트|sub-?\s*agent|explore|외주|직원|맡겨|맡기/i.test(line);
+    if (/만들|만드|create|make/i.test(line) && (sub || /담당/.test(line))) {
+      if (has) { this.claudeSay('`' + name + '` 는 이미 있어요. `' + d.agent.p + '` 파일을 고치면 바뀌어요.'); return ret('claude-say', false); }
+      this.claudeSay('검토만 하는 직원이니까 **읽는 도구만** 줄게요. 이 프로젝트에서 쓰도록 `.claude/agents/` 에 저장할게요.');
+      this.agBox(d.agent.p + ' (새 파일)', '<span class="dim">' + esc(d.agent.c) + '</span>', '이 파일을 만들까요?');
+      this.claude.pending = { kind: 'ag-make' };
+      return ret('claude-asked');
+    }
+    if (/동시|나눠|각각|따로따로|병렬|세\s*명|3\s*명|여러\s*명/.test(line) && (sub || /명/.test(line))) {
+      this.claudeSay('서로 상관없는 일이라 세 명에게 나눠 맡길게요.');
+      var team = d.team.map(function (o, i) { return self.agStart('Explore', { desc: o.desc, papers: o.papers, add: 2 }, 900 + i * 700); });
+      team.forEach(function (j) { j.team = team; });
+      return ret('agent-team');
+    }
+    if (/고쳐|고치|수정|바꿔|지워|빼\s*줘|fix/i.test(line)) {
+      if (ag.fixed) { this.claudeSay('그 줄은 이미 고쳤어요.'); return ret('agent-fixed', true, { limit: true }); }
+      if (sub && has) { ag.limit = true; this.claudeSay('`' + name + '` 는 **읽는 도구만** 있어서 못 고쳐요. 고치는 건 제가 할게요.'); }
+      else if (!/비밀번호|로그|auth|줄|문제|그거|이거/i.test(line)) return null_(this);
+      this.agBox(d.fix.p, '<span class="err">- ' + esc(d.fix.from) + '</span>\n<span class="ok">+ ' + esc(d.fix.to) + '</span>', '이렇게 고칠까요?');
+      this.claude.pending = { kind: 'ag-fix' };
+      return ret('claude-asked');
+    }
+    if (/검토|리뷰|review|점검|봐\s*(줘|달라)|살펴/i.test(line)) {
+      if (named && !has) { this.claudeSay('`' + name + '` 라는 서브에이전트는 아직 없어요. 먼저 만들어 달라고 해 주세요.'); return ret('claude-say', false); }
+      if (has) {
+        if (!named) this.claudeSay('검토는 `' + name + '` 가 할 일이네요. 설명을 보고 맡겼어요.');
+        this.agStart(name, d.review, 1800);
+        this.line('(뒤에서 일하는 중. 곧 보고서가 와)', 'dim');
+        return ret('agent-start', true, { n: name });
+      }
+    }
+    if (/로그인|login/i.test(line) && /찾|어디|검색|파일|find/i.test(line)) {
+      if (!sub) {
+        this.claudeSay(d.self.say);
+        ag.talk.push({ t: d.self.t, n: d.self.n });
+        this.hint('답은 한 줄인데 **읽은 파일이 전부 내 책상에** 남았어. `/clear` 로 치우고, 이번엔 **서브에이전트에게** 맡겨 봐.');
+        return ret('agent-self');
+      }
+      if (ag.jobs.some(function (j) { return j.wait; })) { this.claudeSay('그 일은 이미 Explore가 하고 있어요. 다른 걸 물어보셔도 돼요.'); return ret('claude-say', false); }
+      this.agStart('Explore', d.find);
+      this.claudeSay('Explore에게 맡겼어요. 끝나면 알려 드릴게요. 그동안 다른 일을 하셔도 돼요.');
+      return ret('agent-start', true, { n: 'Explore' });
+    }
+    return null_(this);
+    function null_(t) {
+      if (sub) { t.claudeSay('무엇을 맡길까요? **할 일과 받고 싶은 결과**를 같이 말해 주세요. 예) 서브에이전트에게 로그인 관련 파일을 찾아 달라고 해줘'); return ret('claude-say', false); }
+      var a = d.rest.filter(function (x) { return !x.re || x.re.test(line); })[0];
+      t.claudeSay(a.say); ag.talk.push({ t: '짧은 질문과 답', n: 1 });
+      return ret('claude-say');
+    }
+  };
+  TerminalSim.prototype.agChoose = function (low) {
+    var d = this.opts.agentDemo, kind = this.claude.pending.kind, n = /^(1|예|네|y|yes)$/.test(low) ? 1 : /^(2|아니오|아니|n|no)$/.test(low) ? 2 : 0;
+    function ret(canon, ok, sub) { return { cmd: low, canon: canon, ok: ok !== false, args: [], sub: sub || {} }; }
+    if (!n) { this.line('(1 또는 2 를 골라 줘)', 'dim'); return ret('claude-pending', false); }
+    this.claude.pending = null;
+    if (n === 2) { this.claudeSay('알겠어요, 그대로 둘게요.'); return ret('claude-deny'); }
+    var root = this.fs.home.concat(this.opts.startCwd.slice(2)), segs, at;
+    if (kind === 'ag-make') {
+      segs = root.concat(d.agent.p.split('/')); at = segs.slice(0, -1);
+      if (!this.fs.find(at)) this.fs.put(at, dir());
+      this.fs.add(at, segs[segs.length - 1], file(d.agent.c));
+      this.claudeSay('`' + d.agent.n + '` 를 만들었어요. 이제 "' + d.agent.n + '에게 검토시켜줘" 라고 하시면 돼요.');
+      return ret('agent-made');
+    }
+    segs = root.concat(d.fix.p.split('/'));
+    var f = this.fs.find(segs);
+    if (f) this.fs.add(segs.slice(0, -1), segs[segs.length - 1], file(f.content.replace(d.fix.from, d.fix.to)));
+    this.ag.fixed = true;
+    this.claudeSay('고쳤어요. 이제 비밀번호가 기록에 남지 않아요.');
+    if (!this.ag.limit) this.hint('이번엔 Claude가 직접 고쳤어. `' + d.agent.n + '에게 고쳐 달라고 해줘` 라고 하면 어떻게 될까?');
+    return ret('agent-fixed', true, { limit: this.ag.limit });
+  };
+
   /* 계획서 다듬기 연습 (card.planDemo): 일부러 허점을 넣은 계획서를 내고, 말로 고치면 계획서가 바뀐다
      { match:/채팅방/, steps:[{ id, t }],
        fixes:[{ id, re:/고쳐 달라는 말/, say:'대답', drop:'단계 id' | set:{ 단계id:'새 문장' } | add:{ id, t } }],
@@ -2699,6 +2841,7 @@
     if (this.claude.pending.kind === 'resume') return this.deskPick(low);
     if (this.claude.pending.kind === 'cli-pick') return this.cliPick(low);
     if (this.mcp) return this.mcChoose(low);
+    if (this.ag) return this.agChoose(low);
     if (this.rw) return this.rwChoose(low);
     if (this.claude.pending.kind === 'sl-make') return this.slChoose(low);
     if (this.skill) return this.skChoose(low);

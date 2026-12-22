@@ -901,3 +901,5 @@ details summary { cursor: pointer; }
 .hk-toast { margin: 8px 0; padding: 8px 12px; border-radius: 10px; background: #f5f5f7; color: #1d1d1f; font-family: var(--font); font-size: 13.5px; }
 .sk-desk .mc-memo li { font-size: 13px; }
 .sk-desk .mc-memo code { overflow-wrap: anywhere; user-select: all; }
+.sk-desk .ag-head { margin-top: 16px; }
+.sk-desk small { color: var(--ink-3); font-size: 12.5px; }

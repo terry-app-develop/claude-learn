@@ -848,5 +848,49 @@ window.MISSIONS = {
     why: '안 쓰는 플러그는 뽑아 두는 게 안전해.',
     check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'mcp-remove'; },
     hints: { win: ['/exit 다음에 claude mcp remove 이름', '`/exit` → `claude mcp remove claude-code-docs`'], mac: ['/exit 다음에 claude mcp remove 이름', '`/exit` → `claude mcp remove claude-code-docs`'] }
+  },
+
+  /* ===== P2 서브에이전트 (7개) — card.agentDemo: 직접 시키기와 맡기기, 직원 만들기, 동시에 ===== */
+  'sa-self': {
+    goal: 'Claude를 켜고 **로그인 관련 파일을 찾아 달라고** 해 봐',
+    why: '먼저 직접 시켜 보자. 옆의 책상이 얼마나 차는지 잘 봐.',
+    check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'agent-self'; },
+    hints: { win: ['claude 로 켜고, 평소처럼 말로 부탁해', '`claude` → `로그인 관련 파일 전부 찾아줘`'], mac: ['claude 로 켜고, 평소처럼 말로 부탁해', '`claude` → `로그인 관련 파일 전부 찾아줘`'] }
+  },
+  'sa-ask': {
+    goal: '책상을 비우고, 같은 일을 **서브에이전트에게** 맡겨',
+    why: '이번엔 서류가 직원 책상에 쌓여.',
+    check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'agent-start' && s.last.sub.n === 'Explore'; },
+    hints: { win: ['/clear 다음에, 말에 "서브에이전트에게"를 넣어', '`/clear` → `서브에이전트에게 로그인 관련 파일을 찾아 달라고 해줘`'], mac: ['/clear 다음에, 말에 "서브에이전트에게"를 넣어', '`/clear` → `서브에이전트에게 로그인 관련 파일을 찾아 달라고 해줘`'] }
+  },
+  'sa-while': {
+    goal: '직원이 일하는 동안 **서버 포트가 몇 번인지** 물어봐',
+    why: '기다릴 필요 없어. 대답을 듣고 있으면 보고서가 와.',
+    check: function (s) { return !!s.last && s.last.ok && !!s.last.sub && !!s.last.sub.meanwhile; },
+    hints: { win: ['직원이 "일하는 중"일 때 다른 걸 물어. 아무도 없으면 다시 맡기고', '`서버 포트가 몇 번이야?`'], mac: ['직원이 "일하는 중"일 때 다른 걸 물어. 아무도 없으면 다시 맡기고', '`서버 포트가 몇 번이야?`'] }
+  },
+  'sa-make': {
+    goal: '**읽기만 하는 검토 담당** 서브에이전트를 만들어 달라고 해',
+    why: '자주 맡길 일이면 전용 직원을 두는 게 편해. 창에서 tools 줄을 꼭 읽어 봐.',
+    check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'agent-made'; },
+    hints: { win: ['"검토 담당 서브에이전트 만들어줘", 그다음 번호로 승인', '`읽기만 하는 검토 담당 서브에이전트 만들어줘` → `1`'], mac: ['"검토 담당 서브에이전트 만들어줘", 그다음 번호로 승인', '`읽기만 하는 검토 담당 서브에이전트 만들어줘` → `1`'] }
+  },
+  'sa-review': {
+    goal: '**reviewer** 에게 로그인 코드를 검토시켜',
+    why: '코드를 만든 과정을 못 본 새 눈이라 실수를 잘 찾아.',
+    check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'agent-start' && s.last.sub.n === 'reviewer'; },
+    hints: { win: ['이름을 말하면서 검토를 부탁해', '`reviewer에게 로그인 코드 검토시켜줘`'], mac: ['이름을 말하면서 검토를 부탁해', '`reviewer에게 로그인 코드 검토시켜줘`'] }
+  },
+  'sa-limit': {
+    goal: '보고서를 읽고, **reviewer 에게 고쳐 달라고** 해 봐',
+    why: '읽는 도구만 준 직원에게 고치라고 하면 어떻게 될까?',
+    check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'agent-fixed' && s.last.sub.limit; },
+    hints: { win: ['이름을 넣어서 "고쳐 달라고 해줘", 그다음 번호', '`reviewer에게 고쳐 달라고 해줘` → `1`'], mac: ['이름을 넣어서 "고쳐 달라고 해줘", 그다음 번호', '`reviewer에게 고쳐 달라고 해줘` → `1`'] }
+  },
+  'sa-team': {
+    goal: 'iOS, 서버, 문서를 **세 명이 동시에** 살펴보게 해',
+    why: '서로 상관없는 일은 나누면 빨리 끝나.',
+    check: function (s) { return !!s.last && s.last.ok && s.last.canon === 'agent-team'; },
+    hints: { win: ['"세 명이 나눠서 동시에"를 넣어 봐', '`iOS, 서버, 문서를 서브에이전트 세 명이 나눠서 동시에 살펴봐줘`'], mac: ['"세 명이 나눠서 동시에"를 넣어 봐', '`iOS, 서버, 문서를 서브에이전트 세 명이 나눠서 동시에 살펴봐줘`'] }
   }
 };

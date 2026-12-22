@@ -289,8 +289,7 @@
       '<h3>"AI 회사" · 멀티 에이전트</h3><ul>' + R.videos.map(function (v) { return yt({ id: v.id, title: v.title, channel: v.channel, note: v.subs ? '자막' : '설명란만 · 확인 필요' }); }).join('') + '</ul></section>' +
       '<section><h2>아직 "확인 필요"인 것</h2><ul>' +
       '<li>데스크톱 앱에서 권한 모드 메뉴를 여는 <strong>윈도우</strong> 단축키 (맥은 Cmd+Shift+M)</li>' +
-      '<li>사이드바의 "Group and sort" 메뉴 안의 정확한 옵션 이름 → 스크린샷으로 확인 예정</li>' +
-      '<li>"Anthropic이 서브에이전트를 스킬로 합치라고 권한다"는 영상 주장 → 공식 원문 대조 예정</li></ul></section>' +
+      '<li>사이드바의 "Group and sort" 메뉴 안의 정확한 옵션 이름 → 스크린샷으로 확인 예정</li></ul></section>' +
       '</div>';
   };
 })();

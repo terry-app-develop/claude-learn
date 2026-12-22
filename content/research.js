@@ -78,7 +78,7 @@ window.RESEARCH = {
     {
       title: 'Anthropic Says Delete Your Subagents', channel: 'Rob Shocks', id: 'KwmrSON2n-g', subs: false,
       how: ['서브에이전트 → 스킬'],
-      useful: '설명란 주장: "Anthropic 팀 가이드가 서브에이전트를 스킬로 합치라고 권한다." **확인 필요** — 공식 원문을 아직 대조하지 못함.',
+      useful: '설명란 주장: "Anthropic 팀 가이드가 서브에이전트를 스킬로 합치라고 권한다." 공식 문서와 공식 블로그를 찾아봤지만 **그런 권고는 못 찾음** (2026-12-22). 스킬은 지금 대화에서 펼치는 설명서, 서브에이전트는 따로 일하고 결과만 주는 직원으로 쓰임이 다르다고 설명함.',
       hype: '자극적인 제목 + 유료 강의 링크.'
     },
     {
